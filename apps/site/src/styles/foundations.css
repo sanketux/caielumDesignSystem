@@ -137,10 +137,14 @@
 }
 
 /* These are visual lists, not text lists: opt out of the long-form list spacing. */
-.prose :is(.tiles, .ramp ol, .size-scale) {
+.prose .tiles,
+.prose .ramp ol,
+.prose .size-scale {
   padding-left: 0;
 }
-.prose :is(.tiles, .ramp ol, .size-scale) > li {
+.prose .tiles > li,
+.prose .ramp ol > li,
+.prose .size-scale > li {
   max-width: none;
   margin-top: 0;
 }
