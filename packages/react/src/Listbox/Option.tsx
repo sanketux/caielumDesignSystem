@@ -2,6 +2,7 @@ import { forwardRef, type LiHTMLAttributes, type ReactNode } from 'react';
 import { CaielumIcons } from '../CaielumIcons';
 import { Check } from '../CaielumIcons/glyphs';
 import { CheckboxControl } from '../Checkbox';
+import { RadioControl } from '../Radio';
 import { cx } from '../utils/cx';
 
 export type OptionIndicator = 'check' | 'radio' | 'checkbox';
@@ -58,13 +59,7 @@ export const Option = forwardRef<HTMLLIElement, OptionProps>(function Option(
           {indicator === 'checkbox' ? (
             <CheckboxControl checked={selected} disabled={disabled} />
           ) : (
-            <span
-              className={cx(
-                'cai-radio__control',
-                selected && 'cai-radio__control--checked',
-                disabled && 'cai-radio__control--disabled',
-              )}
-            />
+            <RadioControl checked={selected} disabled={disabled} />
           )}
         </span>
       )}

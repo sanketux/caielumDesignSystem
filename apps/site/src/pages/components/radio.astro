@@ -1,0 +1,715 @@
+---
+import '../../styles/component-page.css';
+import RadioPlayground from '../../components/radio/RadioPlayground';
+import {
+  STATE_NAMES,
+  STATES,
+  toHtml,
+  toJsx,
+  type RadioConfig,
+} from '../../components/radio/radioCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const c = (cfg: RadioConfig) => toHtml(cfg, { pseudo: true });
+
+const tiers = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'deluxe', label: 'Deluxe', checked: true },
+  { value: 'luxury', label: 'Luxury' },
+];
+
+/** A group of radios under a legend, as HTML and React. */
+function group(legend: string, name: string, items: typeof tiers, required = false) {
+  const html = [
+    '<fieldset class="check-group">',
+    `  <legend>${legend}</legend>`,
+    ...items.map((i, n) => {
+      const one = toHtml({ label: i.label, name, value: i.value, checked: i.checked });
+      return (
+        required && n === 0
+          ? one.replace(`value="${i.value}"`, `value="${i.value}" required=""`)
+          : one
+      )
+        .split('\n')
+        .map((l) => `  ${l}`)
+        .join('\n');
+    }),
+    '</fieldset>',
+  ].join('\n');
+  const react = [
+    '<fieldset>',
+    `  <legend>${legend}</legend>`,
+    ...items.map(
+      (i, n) =>
+        `  <Radio label="${i.label}" name="${name}" value="${i.value}"${i.checked ? ' defaultChecked' : ''}${required && n === 0 ? ' required' : ''} />`,
+    ),
+    '</fieldset>',
+  ].join('\n');
+  return { html, react };
+}
+
+const hotelTier = group('Hotel tier', 'tier', tiers);
+// Radios group by name across the whole page, so each example needs its own.
+const hotelTierExample = group('Hotel tier', 'tier-example', tiers);
+const travellers = group(
+  'Who is travelling?',
+  'party',
+  [
+    { value: 'couple', label: 'A couple' },
+    { value: 'family', label: 'A family' },
+    { value: 'friends', label: 'Friends' },
+  ],
+  true,
+);
+
+const choose = [
+  {
+    name: 'Radio',
+    text: 'Exactly one choice from a short list, all shown at once. Up to about five options.',
+    stage: c({ label: 'Deluxe', checked: true }),
+  },
+  {
+    name: 'Checkbox',
+    text: 'Any number of choices, including none. Also a single yes or no, such as agreeing to terms.',
+    stage: '<a class="soon-stage" href="/components/checkbox/">Checkbox</a>',
+  },
+  {
+    name: 'Listbox, Single radio mode',
+    text: 'One choice from a longer list in a panel. It draws this radio in each row.',
+    stage: '<a class="soon-stage" href="/components/listbox/">Listbox</a>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: hotelTierExample.html,
+    text: 'Group the radios under a legend that asks the question they answer.',
+  },
+  {
+    kind: 'dont',
+    stage: [c({ label: 'Standard', name: 'loose' }), c({ label: 'Deluxe', name: 'loose' })].join(
+      '',
+    ),
+    text: 'Loose radios with no question leave people guessing what they are choosing.',
+  },
+  {
+    kind: 'do',
+    stage: [
+      c({ label: 'Pay in full', name: 'pay', checked: true }),
+      c({ label: 'Pay a deposit', name: 'pay' }),
+    ].join(''),
+    text: 'Use radios for two or more options where only one can be true.',
+  },
+  {
+    kind: 'dont',
+    stage: c({ label: 'I agree to the booking terms' }),
+    text: 'A lone radio cannot be cleared once picked. Use a checkbox for a single yes or no.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'One of a few choices',
+    text: 'Radios that share a name form one group: picking one clears the others, and the form submits the picked value.',
+    stage: hotelTier.html,
+    react: `import { Radio } from '@caielum/react';\n\n${hotelTier.react}`,
+    html: hotelTier.html,
+  },
+  {
+    title: 'A choice that must be made',
+    text: 'With nothing picked to start, mark one radio in the group required, so the browser stops a submit until people choose.',
+    stage: travellers.html,
+    react: `import { Radio } from '@caielum/react';\n\n${travellers.react}`,
+    html: travellers.html,
+  },
+  {
+    title: 'A label from the card',
+    text: 'With Show label off, the label is hidden on screen but still read out, for a choice card whose own text names the option.',
+    stage: c({ label: 'Choose Deluxe', hideLabel: true, checked: true }),
+    react: `import { Radio } from '@caielum/react';\n\n${toJsx({ label: 'Choose Deluxe', hideLabel: true, checked: true })}`,
+    html: toHtml({ label: 'Choose Deluxe', hideLabel: true, checked: true }),
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Box',
+    note: 'The focus wrap and tap target',
+    specs: [
+      { property: 'Size', token: 'scale.28' },
+      { property: 'Corner radius', token: 'radius.full' },
+      { property: 'Focus ring', token: 'stroke-width.lg' },
+      { property: 'Focus ring colour', token: 'radio.focus.ring' },
+    ],
+  },
+  {
+    name: 'Control',
+    specs: [
+      { property: 'Size', token: 'scale.20' },
+      { property: 'Corner radius', token: 'radius.full' },
+      { property: 'Border', token: 'stroke-width.md' },
+      { property: 'Border colour', token: 'radio.unchecked.border.default' },
+      { property: 'Border colour, hover', token: 'radio.unchecked.border.hover' },
+      { property: 'Border colour, checked', token: 'radio.checked.border' },
+      { property: 'Border colour, checked hover', token: 'radio.checked.hover' },
+      { property: 'Border colour, disabled', token: 'radio.disabled.border' },
+      { property: 'Fill', token: 'radio.unchecked.bg' },
+      { property: 'Fill, disabled', token: 'radio.disabled.bg' },
+    ],
+  },
+  {
+    name: 'Dot',
+    note: 'Shown when checked',
+    specs: [
+      { property: 'Size', token: 'scale.10' },
+      { property: 'Colour', token: 'radio.checked.dot' },
+      { property: 'Colour, hover', token: 'radio.checked.hover' },
+      { property: 'Colour, disabled', token: 'radio.disabled.dot' },
+    ],
+  },
+  {
+    name: 'Label',
+    optional: true,
+    specs: [
+      { property: 'Gap from the box', token: 'spacing.10' },
+      { property: 'Size', token: 'typography.body.md.size' },
+      { property: 'Colour', token: 'radio.label.default' },
+      { property: 'Disabled colour', token: 'radio.label.disabled' },
+    ],
+  },
+];
+
+const props = [
+  ['label', 'ReactNode', '—', 'Names the radio. Always set it, even when it is hidden.', true],
+  ['hideLabel', 'boolean', 'false', 'Hides the label on screen, as Show label off does in Figma.'],
+  ['name', 'string', '—', 'Radios with the same name form one group. Set it on every radio.'],
+  ['value', 'string', '—', 'What the form submits when this radio is picked.'],
+  ['checked', 'boolean', '—', 'Picked, when you control the group. Pair with onChange.'],
+  ['defaultChecked', 'boolean', 'false', 'Picked to start with, when the group keeps its own.'],
+  ['disabled', 'boolean', 'false', 'Cannot be picked, skipped by the keyboard, not submitted.'],
+  [
+    'className',
+    'string',
+    '—',
+    'Classes for the wrapping label. Every other prop goes to the input.',
+  ],
+] as const;
+
+const controlProps = [
+  ['checked', 'boolean', 'false', 'Draws the dot.'],
+  ['disabled', 'boolean', 'false', 'Greys the circle.'],
+] as const;
+
+const classes = [
+  ['cai-radio', '<label>', 'The whole row. Clicking anywhere on it picks the radio.', true],
+  ['cai-radio__box', '<span>', 'The 28px round box: tap target and focus ring.', true],
+  ['cai-radio__input', '<input type="radio">', 'The real input, invisible over the box.', true],
+  [
+    'cai-radio__control',
+    '<span aria-hidden="true">',
+    'The 20px circle that is drawn. Its dot shows when checked.',
+    true,
+  ],
+  ['cai-radio__label', '<span>', 'The text. Add --hidden to hide it on screen only.', true],
+  ['checked / disabled', '<input>', 'The states. Hover and focus come from the browser.'],
+  [
+    '--checked / --disabled',
+    '__control',
+    'The same looks on a control with no input, as in a listbox.',
+  ],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/Radio/Radio.tsx', 'caielum/Radio/Radio.tsx'),
+  source('packages/react/src/Radio/index.ts', 'caielum/Radio/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/radio.css', 'radio.css')];
+const usage = `import { Radio } from './caielum/Radio';
+
+<fieldset>
+  <legend>Hotel tier</legend>
+  <Radio label="Standard" name="tier" value="standard" />
+  <Radio label="Deluxe" name="tier" value="deluxe" defaultChecked />
+</fieldset>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml({ label: 'Deluxe', name: 'tier', value: 'deluxe' });
+---
+
+<DocsLayout
+  title="Radio"
+  crumbs="Components"
+  lede="Picks exactly one option from a short list. Radios that share a name form a group, and picking one clears the others."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Box', value: 'scale.28 · control scale.20' },
+        { label: 'Dot', value: 'scale.10' },
+        { label: 'Border', value: 'stroke-width.md' },
+        { label: 'Script', value: 'None: a native input' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <RadioPlayground client:load />
+
+  <Tabs label="Radio documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right control</h2>
+      <p class="sub">Match the control to how many answers people can give.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--field" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real radios, rendered with the shipped stylesheet. They work.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token. The ring sits on the 28px box, 2px outside the control, rather
+        than thickening it.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="60 0 360 120"
+          role="img"
+          aria-label="A checked radio with its four parts numbered. The table below lists each part's tokens."
+        >
+          <circle cx="148" cy="68" r="26" fill="none" stroke="#133d63" stroke-width="4"></circle>
+          <circle cx="148" cy="68" r="18.5" fill="#fff" stroke="#133d63" stroke-width="3"></circle>
+          <circle cx="148" cy="68" r="10" fill="#133d63"></circle>
+          <text x="196" y="76" font-family="Aspekta, sans-serif" font-size="28" fill="#110f0e">
+            Deluxe
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M101 68H120M166 20L158 52M190 20L152 64M250 20V46"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [90, 68],
+              [166, 12],
+              [198, 12],
+              [250, 12],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a radio: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        Checked or not, at rest, hovered, focused and disabled: the eight Figma variants. Hover and
+        focus come from the browser.
+      </p>
+      <div class="table-wrap">
+        <table class="table matrix check-matrix">
+          <thead>
+            <tr>
+              <th></th>
+              {STATES.map((s) => (
+                <th>{STATE_NAMES[s]}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {[false, true].map((checked) => (
+              <tr>
+                <td>{checked ? 'Checked' : 'Not checked'}</td>
+                {STATES.map((state) => (
+                  <td set:html={c({ label: 'Label', state, checked })} />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Radio has no state of its own, so it works as a server component.
+              Add <code>'use client';</code> only if you pass it event handlers.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup. It is a real radio, so forms submit it and the keyboard works. No
+              script is needed.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Radio props</h2>
+      <p class="sub">
+        Also accepts every native <code>&lt;input&gt;</code> attribute, such as{' '}
+        <code>required</code> and <code>onChange</code>. The ref points to the input.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>RadioControl props</h2>
+      <p class="sub">
+        The drawn circle on its own, hidden from screen readers, for a row that carries the meaning
+        itself. Listbox uses it in Single radio mode.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {controlProps.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>
+                  <code>{def}</code>
+                </td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">For HTML and PHP pages. States come from the input's own attributes.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        A native <code>&lt;input type="radio"&gt;</code>, so the browser provides all of this. A
+        group is one stop in the Tab order.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key or action</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">
+                Moves into the group, to the picked radio, or the first one if none is picked. The
+                ring appears on the 28px box. Tab again leaves the group.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">↓</span> <span class="kbd">→</span>
+              </td>
+              <td class="desc">Moves to the next radio and picks it, wrapping at the end.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">↑</span> <span class="kbd">←</span>
+              </td>
+              <td class="desc">Moves to the previous radio and picks it.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Space</span>
+              </td>
+              <td class="desc">Picks the focused radio, when none is picked yet.</td>
+            </tr>
+            <tr>
+              <td>Clicking the label</td>
+              <td class="desc">Picks it, so the whole row is the target.</td>
+            </tr>
+            <tr>
+              <td>Disabled</td>
+              <td class="desc">Skipped by the arrow keys and Tab, and cannot be picked.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Name and state</td>
+              <td class="desc">
+                The label, then checked or not checked, and its place in the group, such as 2 of 3.
+                A hidden label is still read.
+              </td>
+            </tr>
+            <tr>
+              <td>Group</td>
+              <td class="desc">
+                Put the radios in a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>{' '}
+                that asks the question. The legend is read when people enter the group.
+              </td>
+            </tr>
+            <tr>
+              <td>Colour</td>
+              <td class="desc">
+                Checked is a dot inside the ring, not colour alone, so it reads in greyscale too.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                The ring and dot use system colours, with a system focus outline.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Naming, grouping, clicking, Tab and arrow keys, controlled use, hidden label, disabled
+            and form data.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>
+            Automated accessibility checks on a single radio, a group under a legend and a hidden
+            label.
+          </span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>
+            The unchecked border (radio.unchecked.border.default) is 3.07:1 on white, just over the
+            3:1 minimum for controls. Manual screen reader review is still to do.
+          </span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Override these on a container to restyle the radios inside it, including those in listboxes.
+      </p>
+      <TokenTable prefix="radio" groups={['unchecked', 'checked', 'disabled', 'label']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
