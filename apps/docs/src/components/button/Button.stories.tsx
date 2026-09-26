@@ -144,6 +144,53 @@ export const Disabled: Story = {
   ),
 };
 
+const intents = ['primary', 'secondary', 'tertiary', 'destructive'] as const;
+const sizes = ['xs', 'sm', 'md', 'lg'] as const;
+const resting = [
+  { name: 'Default', props: {} },
+  { name: 'Loading', props: { loading: true } },
+  { name: 'Disabled', props: { disabled: true } },
+] as const;
+
+/**
+ * Every intent, size and resting state, labelled and icon-only, so the Accessibility panel
+ * checks them all at once. Hover, pressed and focus are checked in a real browser by the
+ * variant audit on the docs site (Button, Accessibility tab).
+ */
+export const AllVariants: Story = {
+  name: 'All variants',
+  parameters: { controls: { disable: true }, layout: 'padded' },
+  render: () => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      {intents.map((intent) => (
+        <section key={intent} style={{ display: 'grid', gap: 12 }}>
+          <h3 style={{ margin: 0, textTransform: 'capitalize' }}>{intent}</h3>
+          {resting.map((state) => (
+            <div key={state.name} className="docs-row" style={{ alignItems: 'center' }}>
+              <span style={{ width: 72, fontSize: 13 }}>{state.name}</span>
+              {sizes.map((size) => (
+                <Button key={size} intent={intent} size={size} iconLeft={<Plus />} {...state.props}>
+                  Send enquiry
+                </Button>
+              ))}
+              {sizes.map((size) => (
+                <IconButton
+                  key={`icon-${size}`}
+                  intent={intent}
+                  size={size}
+                  icon={<ArrowRight />}
+                  aria-label="Next step"
+                  {...state.props}
+                />
+              ))}
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  ),
+};
+
 /** The same stylesheet renders plain HTML, for PHP and other server-rendered pages. */
 export const HtmlMarkup: Story = {
   name: 'HTML markup',

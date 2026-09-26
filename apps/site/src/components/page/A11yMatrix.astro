@@ -1,0 +1,235 @@
+---
+// Results of a component's accessibility audit (src/data/a11y/*.json): what is checked,
+// the lowest value measured for each check, and a pass or fail for every variant.
+interface Result {
+  surface: string;
+  intent: string;
+  size: string;
+  content: string;
+  state: string;
+  contrast: number;
+  contrastRequired: number | null;
+  focusContrast: number | null;
+  height: number;
+  touchTarget: number;
+  axe: string[];
+  failures: string[];
+  known?: string;
+}
+interface Report {
+  component: string;
+  standard: string;
+  axe: string;
+  surfaces: Array<{ id: string; label: string }>;
+  summary: { variants: number; passed: number; failed: number; known: number };
+  results: Result[];
+}
+interface Props {
+  report: Report;
+  intents: readonly string[];
+  sizes: readonly string[];
+  states: readonly string[];
+  stateNames: Record<string, string>;
+}
+const { report, intents, sizes, states, stateNames } = Astro.props;
+const { results, summary } = report;
+
+const min = (values: number[]) => Math.min(...values);
+const passing = (check: string) => results.filter((r) => !r.failures.includes(check)).length;
+const rated = results.filter((r) => r.contrastRequired !== null);
+const checks = [
+  {
+    name: 'Automated rules',
+    criterion: 'axe-core, WCAG 2.0–2.2 A and AA',
+    detail: 'Name, role, colour contrast and every other rule axe can test.',
+    lowest: `${passing('axe')} of ${results.length} with no violations`,
+    id: 'axe',
+  },
+  {
+    name: 'Label contrast',
+    criterion: '1.4.3 and 1.4.11',
+    detail:
+      'Label against the button, blended over the surface: 4.5:1 for text, 3:1 for a lone icon. Disabled buttons are exempt.',
+    lowest: `Lowest label ${min(rated.filter((r) => r.content === 'label').map((r) => r.contrast))}:1, lowest icon ${min(rated.filter((r) => r.content === 'icon').map((r) => r.contrast))}:1`,
+    id: 'contrast',
+  },
+  {
+    name: 'Focus ring',
+    criterion: '2.4.7 and 1.4.11',
+    detail: 'Visible, at least 2px, and 3:1 against the surface it sits on.',
+    lowest: `Lowest ${min(results.flatMap((r) => (r.focusContrast ? [r.focusContrast] : [])))}:1`,
+    id: 'focus',
+  },
+  {
+    name: 'Target size',
+    criterion: '2.5.8, and 2.5.5 on touch',
+    detail: 'At least 24px with a mouse, and a 44px tap area on touch screens.',
+    lowest: `Smallest ${min(results.map((r) => r.height))}px, tap area ${min(results.map((r) => r.touchTarget))}px`,
+    id: 'target',
+  },
+  {
+    name: 'Semantics',
+    criterion: '4.1.2',
+    detail: 'Focusable unless disabled. Loading announces busy and stays in the tab order.',
+    lowest: `${passing('semantics')} of ${results.length} pass`,
+    id: 'semantics',
+  },
+].map((c) => ({ ...c, failed: results.length - passing(c.id) }));
+
+const known = [...new Set(results.flatMap((r) => (r.known ? [r.known] : [])))];
+const cell = (surface: string, intent: string, content: string, size: string, state: string) =>
+  results.find(
+    (r) =>
+      r.surface === surface &&
+      r.intent === intent &&
+      r.content === content &&
+      r.size === size &&
+      r.state === state,
+  )!;
+const describe = (r: Result) =>
+  [
+    `Label contrast ${r.contrast}:1${r.contrastRequired ? ` (needs ${r.contrastRequired}:1)` : ' (exempt)'}`,
+    r.focusContrast ? `focus ring ${r.focusContrast}:1` : null,
+    `${r.height}px high, ${r.touchTarget}px tap area`,
+    r.failures.length ? `fails: ${r.failures.join(', ')}` : 'all checks pass',
+  ]
+    .filter(Boolean)
+    .join('. ');
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+---
+
+<div class="audit-summary">
+  <div>
+    <b>{summary.variants}</b>
+    <span>variants checked</span>
+  </div>
+  <div>
+    <b>{summary.passed}</b>
+    <span>pass every check</span>
+  </div>
+  <div class:list={{ 'is-warn': summary.known > 0 }}>
+    <b>{summary.known}</b>
+    <span>known issues</span>
+  </div>
+  <div class:list={{ 'is-bad': summary.failed - summary.known > 0 }}>
+    <b>{summary.failed - summary.known}</b>
+    <span>new failures</span>
+  </div>
+</div>
+<p class="audit-how">
+  {report.standard}. Every intent, size, content and state, on both page surfaces, rendered with the
+  shipped stylesheet in Chromium. Hover, pressed and focus are the browser's real states.
+  {`axe-core ${report.axe}.`} It runs on every pull request, and a new failure blocks the merge.
+  React renders the same markup, so these results cover both.
+</p>
+
+{known.length > 0 && (
+  <div class="audit-known" role="note">
+    <b>Known issue</b>
+    {known.map((k) => (
+      <p>{k}</p>
+    ))}
+  </div>
+)}
+
+<ul class="audit-checks">
+  {checks.map((c) => (
+    <li class:list={{ 'has-fail': c.failed > 0 }}>
+      <span class="audit-mark" aria-hidden="true">
+        {c.failed ? '!' : '✓'}
+      </span>
+      <div>
+        <b>{c.name}</b> <span class="audit-crit">WCAG {c.criterion}</span>
+        <p>{c.detail}</p>
+        <p class="audit-low">
+          {c.lowest}
+          {c.failed > 0 && ` · ${c.failed} failing`}
+        </p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<div data-formats>
+  <div class="section-head audit-head">
+    <p class="sub">
+      Each cell is one variant: a tick when every check passes, and its label contrast. Hover a cell
+      for its tap area and focus ring; screen readers read them with the cell.
+    </p>
+    <div class="seg-mini" role="group" aria-label="Surface">
+      {report.surfaces.map((s) => (
+        <button type="button" data-format-btn={s.id}>
+          {s.label}
+        </button>
+      ))}
+    </div>
+  </div>
+  {report.surfaces.map((s) => (
+    <div data-format={s.id} hidden={s.id !== report.surfaces[0]!.id}>
+      <div class="table-wrap">
+        <table class="table audit-table">
+          <caption class="visually-hidden">
+            {`Accessibility results for every ${report.component} variant on the ${s.label} surface`}
+          </caption>
+          <thead>
+            <tr>
+              <td rowspan="2" />
+              <th scope="colgroup" colspan={sizes.length}>
+                With label
+              </th>
+              <th scope="colgroup" colspan={sizes.length}>
+                Icon only
+              </th>
+            </tr>
+            <tr>
+              {['label', 'icon'].flatMap((content) =>
+                sizes.map((size) => (
+                  <th scope="col" class="audit-size">
+                    <span class="visually-hidden">{content === 'icon' ? 'Icon only, ' : ''}</span>
+                    {size}
+                  </th>
+                )),
+              )}
+            </tr>
+          </thead>
+          {intents.map((intent) => (
+            <tbody>
+              <tr class="audit-group">
+                <th scope="rowgroup" colspan={sizes.length * 2 + 1}>
+                  {cap(intent)}
+                </th>
+              </tr>
+              {states.map((state) => (
+                <tr>
+                  <th scope="row">
+                    {stateNames[state]}
+                    {state === 'disabled' && <span class="audit-exempt">contrast exempt</span>}
+                  </th>
+                  {['label', 'icon'].flatMap((content) =>
+                    sizes.map((size) => {
+                      const r = cell(s.id, intent, content, size, state);
+                      const ok = r.failures.length === 0;
+                      return (
+                        <td
+                          class:list={[
+                            'audit-cell',
+                            ok ? 'is-pass' : r.known ? 'is-known' : 'is-fail',
+                            { 'is-exempt': r.contrastRequired === null },
+                          ]}
+                          title={describe(r)}
+                        >
+                          <span aria-hidden="true">{ok ? '✓' : '✗'}</span> {r.contrast}
+                          <span class="visually-hidden">. {describe(r)}</span>
+                        </td>
+                      );
+                    }),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+    </div>
+  ))}
+</div>

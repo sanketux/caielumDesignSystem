@@ -19,6 +19,7 @@ Before you open a pull request, run everything CI runs:
 ```bash
 pnpm check       # format, lint, build, typecheck, test
 pnpm docs:build && pnpm site:build  # the workshop and the site must build too
+pnpm --filter @caielum/site a11y    # accessibility audit of every variant (needs Chromium)
 ```
 
 ## Where things live
@@ -50,6 +51,7 @@ A change is complete when every affected part moves together: token source, CSS,
 - Style with tokens only. `packages/web` tests fail if a stylesheet uses a variable that does not exist.
 - Class names start with `cai-` and follow `block__part--modifier`. Internal custom properties start with `--_` and are not public API.
 - Add tests for behaviour (keyboard, focus, states) and an axe check for each state.
+- Add the component to the variant audit (`apps/site/src/components/<component>/a11y.audit.ts`, with Button as the reference). It renders every intent, size, content and state in Chromium with the shipped stylesheet and checks axe rules, contrast, the focus ring, target size and semantics. Run `pnpm --filter @caielum/site a11y` and commit the results in `apps/site/src/data/a11y/`; the component page shows them, and CI fails on a new failure or on results that are out of date. A failure can only be listed as known with a note saying who decides the fix.
 - Document the component on the site with the component page template (`apps/site/src/components/page`, with Button as the reference), and add workshop stories in `apps/docs/src/components/`. The page covers purpose, do's and don'ts, anatomy, states, the source code (read from the packages at build time), accessibility, React API, HTML markup, tokens and known limitations.
 
 ## Branches

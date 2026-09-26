@@ -5,10 +5,13 @@ import {
   INTENTS,
   LOADING_SCRIPT,
   SIZES,
+  STATES,
   toHtml,
   toJsx,
   type ButtonConfig,
 } from '../../components/button/buttonCode';
+import a11yReport from '../../data/a11y/button.json';
+import A11yMatrix from '../../components/page/A11yMatrix.astro';
 import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
 import CodeBlock from '../../components/page/CodeBlock.astro';
 import DoDont from '../../components/page/DoDont.astro';
@@ -829,6 +832,26 @@ const tabs = componentSections;
 
   <Panel id="accessibility">
     <div>
+      <h2>Checked in every variant</h2>
+      <p class="sub">
+        Every combination is audited automatically, not a sample. These are the latest results.
+      </p>
+      <A11yMatrix
+        report={a11yReport}
+        intents={INTENTS}
+        sizes={SIZES}
+        states={STATES}
+        stateNames={{
+          default: 'Default',
+          hover: 'Hover',
+          pressed: 'Pressed',
+          focus: 'Focus',
+          loading: 'Loading',
+          disabled: 'Disabled',
+        }}
+      />
+    </div>
+    <div>
       <h2>Keyboard</h2>
       <p class="sub">
         A native <code>&lt;button&gt;</code>, so the browser provides all of this.
@@ -885,7 +908,10 @@ const tabs = componentSections;
             </tr>
             <tr>
               <td>Label contrast</td>
-              <td class="desc">Primary 11.2:1, secondary 11.2:1, destructive 5.16:1.</td>
+              <td class="desc">
+                Measured for every variant, above. At rest: primary 11.2:1, secondary and tertiary
+                at least 9.88:1, destructive 5.16:1.
+              </td>
             </tr>
             <tr>
               <td>Focus ring</td>
@@ -920,8 +946,17 @@ const tabs = componentSections;
           </span>
         </div>
         <div class="ev">
-          <b>axe checks</b>
-          <span>Automated accessibility checks run against each state.</span>
+          <b>Variant audit</b>
+          <span>
+            Every variant in a real browser, on every pull request: rules, contrast, focus, target
+            size and semantics.
+          </span>
+        </div>
+        <div class="ev">
+          <b>Workshop</b>
+          <span>
+            The Accessibility panel re-runs axe on any story you open, including All variants.
+          </span>
         </div>
         <div class="ev ev--pending">
           <b>Pending</b>

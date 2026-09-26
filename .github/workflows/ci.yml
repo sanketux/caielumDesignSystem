@@ -45,6 +45,16 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Install Chromium for the accessibility audit
+        run: pnpm --filter @caielum/site exec playwright install --with-deps chromium
+      - name: Audit every component variant for accessibility
+        run: pnpm --filter @caielum/site a11y
+      - name: The published audit results are up to date
+        run: |
+          git diff --exit-code apps/site/src/data/a11y || {
+            echo "::error::Accessibility results changed. Run 'pnpm --filter @caielum/site a11y' and commit apps/site/src/data/a11y."
+            exit 1
+          }
       - name: Build the examples against the built packages
         run: pnpm --filter "./examples/**" build
       - name: Check the PHP example renders
