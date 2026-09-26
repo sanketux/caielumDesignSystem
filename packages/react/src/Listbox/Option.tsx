@@ -1,5 +1,6 @@
 import { forwardRef, type LiHTMLAttributes, type ReactNode } from 'react';
 import { CaielumIcons } from '../CaielumIcons';
+import { Check } from '../CaielumIcons/glyphs';
 import { cx } from '../utils/cx';
 
 export type OptionIndicator = 'check' | 'radio' | 'checkbox';
@@ -20,12 +21,6 @@ export interface OptionProps extends Omit<LiHTMLAttributes<HTMLLIElement>, 'chil
   /** Short text after the label, such as a package count. */
   meta?: ReactNode;
 }
-
-const Check = () => (
-  <svg viewBox="0 0 256 256" fill="currentColor">
-    <path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z" />
-  </svg>
-);
 
 /** One row of a listbox. Listbox renders these for you; use Option directly only to show one. */
 export const Option = forwardRef<HTMLLIElement, OptionProps>(function Option(
