@@ -1,0 +1,39 @@
+---
+layout: ../../layouts/DocsLayout.astro
+title: Typography
+crumbs: Foundations
+lede: Two families. Ubuntu Bold sets display text. Aspekta sets everything else, at 400 (regular), 600 (semibold) and 800 (bold).
+---
+
+import TokenList from '../../components/foundations/TokenList.astro';
+import TypeScale from '../../components/foundations/TypeScale.astro';
+
+Each text style is a class, such as `.cai-text-body-md-regular`, built from the size and line-height tokens at the end of this page.
+
+## Choose by size, not by name
+
+Label and Heading sizes sit between Body sizes: Heading/sm and Body/sm are both 15px, and Label/lg (14px) sits between Body/xs (13px) and Body/sm (15px). Picking a style by its name alone can invert a hierarchy. Always check the number.
+
+## Display
+
+<TypeScale group="display" />
+
+## Heading
+
+<TypeScale group="heading" />
+
+## Body
+
+<TypeScale group="body" />
+
+## Label
+
+<TypeScale group="label" />
+
+## Overline
+
+<TypeScale group="overline" />
+
+## Size and line-height tokens
+
+<TokenList prefix="typography" />

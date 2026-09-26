@@ -1,9 +1,13 @@
-import { Meta } from '@storybook/addon-docs/blocks';
-import { SizeScale, TokenTable, Tiles } from './blocks';
+---
+layout: ../../layouts/DocsLayout.astro
+title: Spacing and shape
+crumbs: Foundations
+lede: One numeric spacing ladder for padding and gaps, responsive page rhythm, and corner radii by role.
+---
 
-<Meta title="Foundations/Spacing and shape" />
-
-# Spacing and shape
+import TokenList from '../../components/foundations/TokenList.astro';
+import SizeScale from '../../components/foundations/SizeScale.astro';
+import Tiles from '../../components/foundations/Tiles.astro';
 
 ## Spacing
 
@@ -11,17 +15,21 @@ Spacing is numeric, not t-shirt sized, so a step can be added later without rena
 
 Component internals use `--cai-spacing-*`. Page rhythm uses the responsive tokens below.
 
-<SizeScale prefix="spacing" />
+<SizeScale prefix="spacing" exclude={['section', 'page-x', 'page-y', 'card-gap', 'stack']} />
 
 ## Responsive spacing
 
 These five tokens change value at the tablet and desktop breakpoints, so anything that uses them adapts without extra variants.
 
-<TokenTable prefix="spacing.section" />
-<TokenTable prefix="spacing.page-x" />
-<TokenTable prefix="spacing.page-y" />
-<TokenTable prefix="spacing.card-gap" />
-<TokenTable prefix="spacing.stack" />
+<TokenList
+  prefix={[
+    'spacing.section',
+    'spacing.page-x',
+    'spacing.page-y',
+    'spacing.card-gap',
+    'spacing.stack',
+  ]}
+/>
 
 ## Radius
 
@@ -33,4 +41,4 @@ These five tokens change value at the tablet and desktop breakpoints, so anythin
 
 ## Stroke widths
 
-<TokenTable prefix="stroke-width" />
+<TokenList prefix="stroke-width" />

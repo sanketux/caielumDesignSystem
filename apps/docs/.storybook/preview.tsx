@@ -20,11 +20,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: [
-          'Foundations',
-          ['Colour', 'Typography', 'Spacing and shape', 'Elevation and gradients', 'Layout'],
-          'Components',
-        ],
+        order: ['Components'],
       },
     },
   },

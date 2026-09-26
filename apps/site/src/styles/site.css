@@ -78,6 +78,15 @@ a {
   border-radius: 6px;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip-link {
   position: absolute;
   left: 16px;
@@ -408,7 +417,7 @@ a {
   font-size: 13px;
   line-height: 1.7;
 }
-.prose table {
+.prose table:not(.table) {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -420,7 +429,7 @@ a {
   border-spacing: 0;
   font-size: 14px;
 }
-.prose th {
+.prose table:not(.table) th {
   padding: 12px 16px;
   border-bottom: 1px solid var(--site-line);
   background: var(--site-soft);
@@ -430,15 +439,15 @@ a {
   color: var(--site-quiet);
   white-space: nowrap;
 }
-.prose td {
+.prose table:not(.table) td {
   padding: 12px 16px;
   border-bottom: 1px solid var(--site-line);
   vertical-align: top;
 }
-.prose tr:last-child td {
+.prose table:not(.table) tr:last-child td {
   border-bottom: 0;
 }
-.prose td:first-child {
+.prose table:not(.table) td:first-child {
   font-weight: 600;
   white-space: nowrap;
 }
