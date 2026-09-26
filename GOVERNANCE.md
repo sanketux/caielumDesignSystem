@@ -47,6 +47,7 @@ Use the issue templates for each. A core addition must solve a generic interface
 - The released behaviour is whatever is in this repository.
 - An approved change arrives through one pull request that updates the token source or code, the examples, the tests and the documentation together.
 - Draft design work never silently changes a published package.
+- `main` is always releasable, and production is the latest tagged release. Work reaches `main` through short-lived branches; experiments never merge. The branch rules are in [CONTRIBUTING.md](CONTRIBUTING.md#branches).
 - Internal design-file references stay out of this repository. Public documentation explains design rationale without linking to the design source.
 
 ## Component lifecycle

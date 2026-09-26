@@ -13,6 +13,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  branch:
+    name: Branch can merge
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Experiment branches never merge into main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            experiment/*)
+              echo "::error::$HEAD_REF is an experiment branch. Rebuild the idea on a feature/ branch from main. See CONTRIBUTING.md."
+              exit 1
+              ;;
+          esac
+
   check:
     name: Build, lint and test
     runs-on: ubuntu-latest

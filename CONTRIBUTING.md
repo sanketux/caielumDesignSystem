@@ -51,23 +51,45 @@ A change is complete when every affected part moves together: token source, CSS,
 
 ## Branches
 
-`main` is the only permanent branch and holds reviewed work for the next release. Do each task on its own short-lived branch, starting from an up-to-date `main`.
+`main` is the only permanent branch. It is always releasable: everything on it has been reviewed and passes CI. What is in production is the latest tagged release (the npm packages and the documentation for that version), not whatever is on `main` today.
 
-| Branch                         | Purpose                                        |
-| ------------------------------ | ---------------------------------------------- |
-| `feature/button`               | Create or extend a component and its material. |
-| `feature/date-picker-keyboard` | Add a coherent capability.                     |
-| `fix/dialog-focus-return`      | Correct a specific defect.                     |
-| `docs/button-usage`            | Improve documentation.                         |
-| `tokens/focus-ring`            | Change shared design values.                   |
-| `chore/project-setup`          | Tooling and repository maintenance.            |
+All other branches are short-lived. Each holds one coherent change, starts from an up-to-date `main`, and is deleted once it merges. Never reuse a merged branch; start a new one.
 
-Keep a branch small enough to review as a whole. Split a large component into complete steps before you start.
+| Prefix        | Use it for                                       | Example                        | Merges into `main` |
+| ------------- | ------------------------------------------------ | ------------------------------ | ------------------ |
+| `feature/`    | Building or extending a component or capability. | `feature/date-picker-keyboard` | Yes                |
+| `fix/`        | Correcting a specific defect.                    | `fix/dialog-focus-return`      | Yes                |
+| `tokens/`     | Changing shared design values.                   | `tokens/scrim-opacity`         | Yes                |
+| `docs/`       | Documentation only.                              | `docs/button-usage`            | Yes                |
+| `chore/`      | Tooling, CI, dependencies and repository upkeep. | `chore/ci-cache`               | Yes                |
+| `experiment/` | Trying an idea that may be thrown away.          | `experiment/date-picker-swipe` | No                 |
+
+Name the branch after the task, not the person: `feature/input-field`, not `feature/aniket-work`.
+
+### Component work
+
+A component is built in several short branches, not one long-lived one. Split it into complete steps before you start, for example:
+
+1. `feature/input-field` — the component, its states, tests and documentation page.
+2. `feature/input-field-prefix` — an added capability.
+3. `fix/input-field-error-announcement` — a later defect.
+
+Each step merges on its own. Work that is usable but not settled merges with the **Experimental** status, so people can try it while the API may still change.
+
+### Experiments
+
+`experiment/` branches are for exploring. They never merge into `main`, and CI fails any pull request from one. If an experiment works, start a `feature/` branch from `main` and rebuild it properly, with tests and documentation, taking what you learned rather than the throwaway code.
+
+### Releases
+
+Release branches are not created by hand. When changesets are waiting on `main`, the release workflow opens a release pull request with the version bumps and changelogs; merging it publishes the packages and tags the version (see [Releasing](#releasing)).
+
+If an older major version ever needs fixes after a new major ships, a `release/<major>.x` branch (for example `release/1.x`) will be created for it at that point. Until then there are none.
 
 ## Daily routine
 
 1. Update your local `main`.
-2. Create a branch with one clear purpose.
+2. Create a branch with the right prefix and one clear purpose.
 3. Make the complete change, committing as you go with descriptive messages.
 4. Add a changeset if consumers will notice the change (see below).
 5. Open a pull request using the template. Include a screenshot or preview for interface changes.
@@ -92,6 +114,7 @@ A pull request is the review record, even for a solo maintainer. Explain:
 | Status checks | The CI workflow must pass.                                                                 |
 | Conversations | Resolved before merging.                                                                   |
 | History       | Force pushes and deletion of `main` are blocked.                                           |
+| Experiments   | Pull requests from `experiment/` branches fail CI, so they cannot merge.                   |
 | Approvals     | Zero while there is one maintainer. Require one when a second dependable maintainer joins. |
 | Merge method  | Squash and merge.                                                                          |
 
