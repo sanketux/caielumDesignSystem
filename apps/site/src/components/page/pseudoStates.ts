@@ -21,6 +21,10 @@ export function mirrorPseudoStates(): void {
         if (!selector.includes('.cai-') || !MAP.some(([p]) => selector.includes(p))) continue;
         const mirrored = MAP.reduce((s, [p, c]) => s.split(p).join(c), selector);
         rules.push(`${mirrored} { ${rule.style.cssText} }`);
+      } else if (rule instanceof CSSMediaRule && rule.conditionText.includes('forced-colors')) {
+        // High-contrast rules are for that mode only; copying them would draw its system-colour
+        // rings, such as the Highlight focus outline, on top of the normal preview.
+        continue;
       } else if ('cssRules' in rule) {
         // Media queries such as (hover: hover) are flattened: forced states show everywhere.
         walk((rule as CSSGroupingRule).cssRules);
