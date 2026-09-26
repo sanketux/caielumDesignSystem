@@ -17,6 +17,8 @@ interface Props {
   /** Set to false for pages that bring their own layout, such as component pages. */
   prose?: boolean;
   headings?: Heading[];
+  /** Component pages: an "On this page" rail that follows the open tab. */
+  sectionToc?: boolean;
   // Set when the layout wraps an MDX page.
   frontmatter?: { title: string; lede?: string; crumbs?: string; wide?: boolean };
 }
@@ -24,9 +26,11 @@ interface Props {
 const page = Astro.props.frontmatter ?? Astro.props;
 const { title, lede, crumbs, wide } = page;
 const prose = Astro.props.prose ?? true;
+const sectionToc = Astro.props.sectionToc ?? false;
 const toc = (Astro.props.headings ?? []).filter((h) => h.depth === 2 || h.depth === 3);
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const isCurrent = (href: string) => href !== '' && href.replace(/\/?$/, '/') === path;
+const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const docTitle = title === 'Caielum Design System' ? title : `${title} · Caielum Design System`;
 ---
 
@@ -107,31 +111,93 @@ const docTitle = title === 'Caielum Design System' ? title : `${title} · Caielu
 
     <div class="shell">
       <nav class="sidebar" id="sidebar" aria-label="Documentation">
-        {nav.map((group) => (
-          <div class="nav-group">
-            <p class="nav-title">{group.title}</p>
-            <ul>
-              {group.items.map((item) => (
-                <li>
-                  {item.href ? (
-                    <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                      {item.label}
-                      {item.tag && <span class="nav-tag">{item.tag}</span>}
-                    </a>
-                  ) : (
-                    <span class="nav-soon">
-                      {item.label}
-                      <span class="nav-tag">{item.tag}</span>
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {nav.map((group) => {
+          const ready = group.items.filter((item) => item.href);
+          const soon = group.items.filter((item) => !item.href);
+          return (
+            <div class="nav-group">
+              <p class="nav-title">{group.title}</p>
+              <ul>
+                {ready.map((item) => {
+                  const current = isCurrent(item.href);
+                  if (!item.sections) {
+                    return (
+                      <li>
+                        <a href={item.href} aria-current={current ? 'page' : undefined}>
+                          {item.label}
+                        </a>
+                      </li>
+                    );
+                  }
+                  const id = `nav-${slug(item.label)}`;
+                  return (
+                    <li class="nav-folder">
+                      <div class="nav-row">
+                        <a href={item.href} aria-current={current ? 'page' : undefined}>
+                          {item.label}
+                        </a>
+                        <button
+                          type="button"
+                          class="nav-toggle"
+                          aria-expanded={current ? 'true' : 'false'}
+                          aria-controls={id}
+                        >
+                          <span class="visually-hidden">{item.label} sections</span>
+                          <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <path
+                              d="m6 4 4 4-4 4"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.6"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                      <ul class="nav-sub" id={id} hidden={!current}>
+                        {item.sections.map((section) => (
+                          <li>
+                            <a href={`${item.href}#${section.id}`} data-nav-section={section.id}>
+                              {section.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  );
+                })}
+                {soon.length > 0 && (
+                  <li class="nav-soon-group">
+                    <details>
+                      <summary>
+                        Coming soon <span class="nav-count">{soon.length}</span>
+                      </summary>
+                      <ul>
+                        {soon.map((item) => (
+                          <li>
+                            <span class="nav-soon">{item.label}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                )}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
 
-      <div class:list={['content', { 'content--wide': wide || toc.length === 0 }]}>
+      <div
+        class:list={[
+          'content',
+          {
+            'content--wide': !sectionToc && (wide || toc.length === 0),
+            'content--rail': sectionToc,
+          },
+        ]}
+      >
         <main class="page" id="main">
           {crumbs && <div class="crumbs">{crumbs}</div>}
           <h1 class="page-title">{title}</h1>
@@ -148,7 +214,13 @@ const docTitle = title === 'Caielum Design System' ? title : `${title} · Caielu
             Caielum Design System. Maintained by Aniket. Nothing is published to npm yet.
           </footer>
         </main>
-        {toc.length > 0 && !wide && (
+        {sectionToc && (
+          <aside class="toc toc--sections" aria-labelledby="toc-title" data-section-toc>
+            <p id="toc-title">On this page</p>
+            <ul></ul>
+          </aside>
+        )}
+        {!sectionToc && toc.length > 0 && !wide && (
           <aside class="toc" aria-label="On this page">
             <p>On this page</p>
             <ul>
@@ -170,15 +242,36 @@ const docTitle = title === 'Caielum Design System' ? title : `${title} · Caielu
         menu.setAttribute('aria-expanded', String(open));
       });
 
+      document.querySelectorAll<HTMLButtonElement>('.nav-toggle').forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+          const open = toggle.getAttribute('aria-expanded') !== 'true';
+          toggle.setAttribute('aria-expanded', String(open));
+          const list = document.getElementById(toggle.getAttribute('aria-controls')!);
+          if (list) list.hidden = !open;
+        });
+      });
+
       const search = document.getElementById('nav-search') as HTMLInputElement | null;
       search?.addEventListener('input', () => {
         const query = search.value.trim().toLowerCase();
+        const matches = (el: Element) =>
+          !query || (el.textContent ?? '').toLowerCase().includes(query);
         document.querySelectorAll<HTMLElement>('.nav-group').forEach((group) => {
           let visible = 0;
-          group.querySelectorAll<HTMLLIElement>('li').forEach((li) => {
-            const match = !query || (li.textContent ?? '').toLowerCase().includes(query);
-            li.hidden = !match;
-            if (match) visible += 1;
+          group.querySelectorAll<HTMLLIElement>(':scope > ul > li').forEach((li) => {
+            const soon = li.querySelector('details');
+            if (soon) {
+              let found = 0;
+              soon.querySelectorAll('li').forEach((item) => {
+                item.hidden = !matches(item);
+                if (!item.hidden) found += 1;
+              });
+              soon.open = Boolean(query) && found > 0;
+              li.hidden = found === 0;
+            } else {
+              li.hidden = !matches(li);
+            }
+            if (!li.hidden) visible += 1;
           });
           group.hidden = visible === 0;
         });

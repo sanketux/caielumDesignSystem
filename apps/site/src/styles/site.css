@@ -223,8 +223,8 @@ a {
 /* Shell */
 .shell {
   display: grid;
-  grid-template-columns: 256px minmax(0, 1fr);
-  max-width: 1360px;
+  grid-template-columns: 224px minmax(0, 1fr);
+  max-width: 1440px;
   margin: 0 auto;
 }
 .sidebar {
@@ -233,7 +233,8 @@ a {
   align-self: start;
   height: calc(100vh - var(--site-topbar));
   overflow-y: auto;
-  padding: 28px 16px 40px 24px;
+  padding: 24px 12px 40px 16px;
+  border-right: 1px solid var(--site-line);
 }
 .nav-group {
   margin-bottom: 24px;
@@ -252,13 +253,15 @@ a {
   list-style: none;
 }
 .nav-group a,
-.nav-group .nav-soon {
+.nav-group .nav-soon,
+.nav-soon-group summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 8px;
   font-size: 14px;
   color: var(--site-muted);
   text-decoration: none;
@@ -273,12 +276,103 @@ a {
   font-weight: 600;
 }
 .nav-group .nav-soon {
-  color: var(--cai-color-neutral-600);
+  color: var(--site-quiet);
 }
-.nav-tag {
+
+/* A component is a folder: its page, then the sections inside it. */
+.nav-row {
+  display: flex;
+  align-items: center;
+}
+.nav-row a {
+  flex: 1;
+}
+.nav-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--site-quiet);
+  cursor: pointer;
+}
+.nav-toggle:hover {
+  background: var(--site-soft);
+  color: var(--site-text);
+}
+.nav-toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 150ms ease;
+}
+.nav-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.nav-group ul[hidden] {
+  display: none;
+}
+.nav-group .nav-sub {
+  margin: 2px 0 6px 14px;
+  padding-left: 8px;
+  border-left: 1px solid var(--site-line);
+}
+.nav-group .nav-sub a {
+  min-height: 30px;
+  font-size: 13.5px;
+}
+.nav-group .nav-sub a[aria-current='true'] {
+  background: none;
+  color: var(--site-brand);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--site-brand);
+  border-radius: 0 8px 8px 0;
+  margin-left: -9px;
+  padding-left: 19px;
+}
+/* On a component page, the section carries the highlight; the page link stays quiet. */
+.nav-folder:has(.nav-sub a[aria-current='true']) > .nav-row a[aria-current='page'] {
+  background: none;
+  color: var(--site-text);
+}
+
+.nav-soon-group summary {
+  list-style: none;
+  color: var(--site-quiet);
+  cursor: pointer;
+}
+.nav-soon-group summary::-webkit-details-marker {
+  display: none;
+}
+.nav-soon-group summary:hover {
+  background: var(--site-soft);
+  color: var(--site-text);
+}
+.nav-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--cai-color-neutral-100);
   font-size: 11px;
-  font-weight: 500;
-  color: var(--cai-color-neutral-700);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  color: var(--site-muted);
+}
+.nav-soon-group ul {
+  display: grid;
+  gap: 1px;
+  margin: 2px 0 0 14px;
+  padding: 0 0 0 8px;
+  border-left: 1px solid var(--site-line);
+  list-style: none;
+}
+.nav-group :is(a, summary, .nav-toggle):focus-visible {
+  outline: 2px solid var(--site-brand);
+  outline-offset: -2px;
 }
 
 .content {
@@ -290,6 +384,13 @@ a {
 }
 .content--wide {
   grid-template-columns: minmax(0, 1fr);
+}
+.content--rail {
+  grid-template-columns: minmax(0, 1fr) 184px;
+  gap: 40px;
+}
+.content--rail .page {
+  max-width: none;
 }
 .page {
   min-width: 0;
@@ -329,6 +430,16 @@ a {
 }
 .toc .depth-3 {
   padding-left: 12px;
+}
+.toc a[aria-current='location'] {
+  margin-left: -13px;
+  padding-left: 12px;
+  border-left: 2px solid var(--site-brand);
+  color: var(--site-brand);
+  font-weight: 600;
+}
+.toc--sections {
+  top: calc(var(--site-topbar) + 88px);
 }
 
 /* Page header */
@@ -516,6 +627,14 @@ a {
 }
 
 /* Responsive */
+@media (max-width: 1279px) {
+  .content--rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .content--rail .toc {
+    display: none;
+  }
+}
 @media (max-width: 1200px) {
   .content {
     grid-template-columns: minmax(0, 1fr);
@@ -532,7 +651,7 @@ a {
     position: fixed;
     inset: var(--site-topbar) auto 0 0;
     z-index: 30;
-    width: 280px;
+    width: 264px;
     height: auto;
     background: #fff;
     border-right: 1px solid var(--site-line);
@@ -578,6 +697,7 @@ a {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .nav-toggle svg,
   .sidebar,
   .card-link {
     transition: none;
