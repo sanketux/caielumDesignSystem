@@ -1,0 +1,59 @@
+{
+  "spacing": {
+    "section": {
+      "$type": "dimension",
+      "$value": "{scale.24}",
+      "$extensions": {
+        "com.caielum.modes": {
+          "tablet": "{scale.32}",
+          "desktop": "{scale.48}"
+        }
+      },
+      "$description": "Mobile value; tablet and desktop values apply at their breakpoints."
+    },
+    "page-x": {
+      "$type": "dimension",
+      "$value": "{scale.16}",
+      "$extensions": {
+        "com.caielum.modes": {
+          "tablet": "{scale.24}",
+          "desktop": "{scale.32}"
+        }
+      },
+      "$description": "Mobile value; tablet and desktop values apply at their breakpoints."
+    },
+    "page-y": {
+      "$type": "dimension",
+      "$value": "{scale.24}",
+      "$extensions": {
+        "com.caielum.modes": {
+          "tablet": "{scale.24}",
+          "desktop": "{scale.32}"
+        }
+      },
+      "$description": "Mobile value; tablet and desktop values apply at their breakpoints."
+    },
+    "card-gap": {
+      "$type": "dimension",
+      "$value": "{scale.12}",
+      "$extensions": {
+        "com.caielum.modes": {
+          "tablet": "{scale.16}",
+          "desktop": "{scale.20}"
+        }
+      },
+      "$description": "Mobile value; tablet and desktop values apply at their breakpoints."
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": "{scale.16}",
+      "$extensions": {
+        "com.caielum.modes": {
+          "tablet": "{scale.20}",
+          "desktop": "{scale.24}"
+        }
+      },
+      "$description": "Mobile value; tablet and desktop values apply at their breakpoints."
+    }
+  }
+}

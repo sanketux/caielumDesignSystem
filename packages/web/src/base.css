@@ -1,0 +1,21 @@
+/*
+ * Optional page defaults: Caielum body text, colours and box sizing.
+ * Load after caielum.css. Skip it when the host application already sets these.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cai-surface-bg-page);
+  color: var(--cai-surface-text-primary);
+  font-family: var(--cai-typography-body-family);
+  font-weight: var(--cai-typography-body-weight);
+  font-size: var(--cai-typography-body-md-size);
+  line-height: var(--cai-typography-body-md-line-height);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}

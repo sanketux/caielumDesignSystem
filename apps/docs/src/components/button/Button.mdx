@@ -1,0 +1,160 @@
+import { ArgTypes, Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import { IconButton } from '@caielum/react';
+import { TokenTable } from '../../foundations/blocks';
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+# Button
+
+A button triggers an action: submitting a form, opening a dialog, saving a choice. For navigation to another page, use a link.
+
+<div className="docs-status">
+  <span className="cai-text-label-md-semibold">React: Experimental</span>
+  <span className="cai-text-label-md-semibold">HTML and CSS: Experimental</span>
+  <span className="cai-text-label-md-regular">Not yet published to npm</span>
+</div>
+
+<Canvas of={ButtonStories.Playground} />
+<Controls of={ButtonStories.Playground} />
+
+## When to use it
+
+| Intent      | Use it for                                                              |
+| ----------- | ----------------------------------------------------------------------- |
+| Primary     | The one main action in a view, such as _Book now_ or _Send enquiry_.    |
+| Secondary   | An alternative next to a primary button, such as _Save for later_.      |
+| Tertiary    | Low-emphasis actions in dense areas, such as _View details_ in a card.  |
+| Destructive | Actions that delete or cancel something, usually confirmed in a dialog. |
+
+<Canvas of={ButtonStories.Intents} />
+
+### Do
+
+- Use one primary button per view, or per independent section.
+- Start labels with a verb and keep them short: _Pay now_, not _Click here to proceed to payment_.
+- Show the loading state while the action runs, and keep the label meaningful.
+
+### Don't
+
+- Don't use a button to go to another page; use a link.
+- Don't disable a submit button to signal invalid input. Let people submit, then show what needs fixing.
+- Don't use the destructive intent for anything that can be undone without loss.
+- Don't use the pill-shaped marketing button in product screens. It is reserved for marketing surfaces and is not built yet.
+
+## Anatomy
+
+An optional leading icon, the label, and an optional trailing icon, in a row with an 8px gap. `IconButton` is a square with a single icon.
+
+## Sizes
+
+| Size | Height | Horizontal padding | Radius | Text              | Icon |
+| ---- | ------ | ------------------ | ------ | ----------------- | ---- |
+| xs   | 32     | 12                 | 8      | Label/lg semibold | 16   |
+| sm   | 40     | 16                 | 8      | Label/lg semibold | 16   |
+| md   | 48     | 20                 | 12     | Body/md semibold  | 20   |
+| lg   | 56     | 24                 | 12     | Body/md semibold  | 20   |
+
+xs and sm are below the 44px touch target. Use them on desktop layouts, or where the tap area is padded. On touch screens the stylesheet extends their tap area to 44px without changing their size.
+
+<Canvas of={ButtonStories.Sizes} />
+
+## Icons
+
+<Canvas of={ButtonStories.WithIcons} />
+
+Icons are decorative: they are hidden from screen readers, and the label names the button. An icon-only button has no visible label, so it must have an `aria-label`. TypeScript requires one.
+
+<Canvas of={ButtonStories.IconOnly} />
+
+The Caielum icon set is not packaged for code yet, so these examples use placeholder icons. Pass any SVG; it is sized to the button.
+
+## States
+
+| State    | Behaviour                                                                                                              |
+| -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Hover    | Darker fill or border. Only on devices that can hover, so it never sticks after a tap.                                 |
+| Pressed  | A stronger fill while the pointer or key is down.                                                                      |
+| Focus    | A 2px white separator and a 2px navy outline outside the button. Shown for keyboard focus only. No layout shift.       |
+| Loading  | Spinner in the leading position. Clicks are ignored, a submit button does not resubmit, and focus stays on the button. |
+| Disabled | Grey fill and label. The button leaves the tab order and ignores clicks.                                               |
+
+<Canvas of={ButtonStories.Loading} />
+<Canvas of={ButtonStories.Disabled} />
+
+## Accessibility
+
+- Renders a native `<button>`, so Enter and Space activate it and it joins the tab order.
+- Defaults to `type="button"`, so it never submits a form by accident. Set `type="submit"` for the submit button.
+- Loading sets `aria-busy` and `aria-disabled` and keeps the button focusable, so keyboard users do not lose their place. Announce the result of the action separately, for example in a status message.
+- Disabled uses the native `disabled` attribute.
+- Label contrast: primary and secondary 11.2:1, destructive 5.16:1.
+
+## React
+
+<ArgTypes of={ButtonStories} />
+
+### IconButton
+
+<ArgTypes of={IconButton} />
+
+```tsx
+import { Button, IconButton } from '@caielum/react';
+
+<Button intent="secondary" iconRight={<ArrowRight />}>Next step</Button>
+<Button type="submit" loading={isSending}>Send enquiry</Button>
+<IconButton icon={<Trash />} aria-label="Remove traveller" intent="tertiary" />
+```
+
+## HTML and CSS
+
+Use the same classes on a `<button>`. The stylesheet handles every state; no script is needed.
+
+<Canvas of={ButtonStories.HtmlMarkup} />
+
+```html
+<!-- Intent: --primary, --secondary, --tertiary, --destructive -->
+<!-- Size: --xs, --sm, --md, --lg -->
+<button class="cai-button cai-button--primary cai-button--md" type="button">
+  <span class="cai-button__icon" aria-hidden="true"><svg>…</svg></span>
+  <span class="cai-button__label">Add traveller</span>
+</button>
+
+<!-- Icon only: add --icon-only and an aria-label -->
+<button
+  class="cai-button cai-button--secondary cai-button--md cai-button--icon-only"
+  type="button"
+  aria-label="Next photo"
+>
+  <span class="cai-button__icon" aria-hidden="true"><svg>…</svg></span>
+</button>
+
+<!-- Loading: keep it focusable; the spinner replaces the leading icon -->
+<button
+  class="cai-button cai-button--primary cai-button--md"
+  type="submit"
+  aria-busy="true"
+  aria-disabled="true"
+>
+  <span class="cai-button__spinner" aria-hidden="true"></span>
+  <span class="cai-button__label">Send enquiry</span>
+</button>
+```
+
+With plain HTML, your script must also ignore clicks while `aria-disabled="true"` is set. The React component does this for you.
+
+## Tokens
+
+Button colours come from these tokens. Override them on a container to restyle buttons within it; do not override the internal `--_` variables, which may change without notice.
+
+<TokenTable prefix="button.primary" />
+<TokenTable prefix="button.secondary" />
+<TokenTable prefix="button.tertiary" />
+<TokenTable prefix="button.destructive" />
+<TokenTable prefix="button.disabled" />
+
+## Known limitations
+
+- The marketing button (pill shape) is not built yet.
+- No full-width option; set `width: 100%` on the button where a layout needs one.
+- Decisions made for the first release, awaiting confirmation: default `type="button"`, and a separate `IconButton` component rather than an icon-only prop, so the accessible label can be required.

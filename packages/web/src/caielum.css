@@ -1,0 +1,8 @@
+/*
+ * Caielum design system stylesheet.
+ * Tokens as CSS variables, one class per text style, and every component.
+ * It styles nothing until you use a cai- class. For page defaults, also load base.css.
+ */
+@import '@caielum/tokens/css';
+@import '@caielum/tokens/css/typography';
+@import './components/button.css';

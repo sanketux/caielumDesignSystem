@@ -1,0 +1,188 @@
+/* Styles for documentation blocks only. Components never depend on these. */
+
+.docs-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: var(--cai-radius-sm);
+}
+
+.docs-ramp {
+  margin: 0 0 var(--cai-spacing-24);
+}
+
+.docs-ramp figcaption {
+  margin-bottom: var(--cai-spacing-8);
+  color: var(--cai-surface-text-brand);
+  text-transform: capitalize;
+}
+
+.docs-ramp ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--cai-spacing-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-ramp li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-4);
+}
+
+.docs-ramp .docs-swatch {
+  width: 100%;
+  height: 48px;
+  border-radius: var(--cai-radius-md);
+}
+
+.docs-ramp code,
+.docs-type-meta code,
+.docs-size-scale code,
+.docs-tiles code {
+  font-size: var(--cai-typography-label-sm-size);
+  color: var(--cai-surface-text-secondary);
+}
+
+.docs-table-wrap {
+  overflow-x: auto;
+  margin: var(--cai-spacing-16) 0 var(--cai-spacing-32);
+}
+
+.docs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cai-typography-body-xs-size);
+  line-height: var(--cai-typography-body-xs-line-height);
+}
+
+.docs-table th {
+  text-align: left;
+  color: var(--cai-surface-text-secondary);
+  font-weight: var(--cai-font-weight-semibold);
+}
+
+.docs-table th,
+.docs-table td {
+  padding: var(--cai-spacing-8) var(--cai-spacing-12);
+  border-bottom: 1px solid var(--cai-border-color-subtle);
+  vertical-align: top;
+}
+
+.docs-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cai-spacing-8);
+}
+
+.docs-note {
+  margin: var(--cai-spacing-4) 0 0;
+  color: var(--cai-surface-text-secondary);
+  font-size: var(--cai-typography-body-xs-size);
+}
+
+.docs-type-scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-16);
+  margin: var(--cai-spacing-16) 0 var(--cai-spacing-32);
+}
+
+.docs-type-row > p {
+  margin: 0;
+}
+
+.docs-type-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cai-spacing-12);
+  color: var(--cai-surface-text-secondary);
+  font-size: var(--cai-typography-label-sm-size);
+}
+
+.docs-size-scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-8);
+  margin: var(--cai-spacing-16) 0 var(--cai-spacing-32);
+  padding: 0;
+  list-style: none;
+}
+
+.docs-size-scale li {
+  display: grid;
+  grid-template-columns: minmax(180px, 220px) 1fr 48px;
+  align-items: center;
+  gap: var(--cai-spacing-12);
+}
+
+.docs-bar {
+  display: block;
+  height: 12px;
+  border-radius: var(--cai-radius-xs);
+  background: var(--cai-color-secondary-sky-sky-main);
+}
+
+.docs-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--cai-spacing-24);
+  margin: var(--cai-spacing-16) 0 var(--cai-spacing-32);
+  padding: var(--cai-spacing-8);
+  list-style: none;
+}
+
+.docs-tiles li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-8);
+}
+
+.docs-tile {
+  display: block;
+  height: 96px;
+  border-radius: var(--cai-radius-lg);
+  background: var(--cai-surface-bg-page);
+}
+
+.docs-tile--radius {
+  background: var(--cai-surface-bg-brand-subtle);
+  border: 1px solid var(--cai-color-primary-300);
+}
+
+.docs-canvas {
+  padding: var(--cai-spacing-24);
+  border-radius: var(--cai-radius-lg);
+  background: var(--cai-surface-bg-canvas);
+}
+
+.docs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cai-spacing-16);
+}
+
+.docs-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cai-spacing-8);
+  margin: var(--cai-spacing-8) 0 var(--cai-spacing-24);
+}
+
+.docs-status > span {
+  padding: var(--cai-spacing-2) var(--cai-spacing-10);
+  border-radius: var(--cai-radius-md);
+  background: var(--cai-badge-neutral-bg);
+  color: var(--cai-badge-neutral-fg);
+}
+
+.docs-status > span:first-child,
+.docs-status > span:nth-child(2) {
+  background: var(--cai-badge-info-bg);
+  color: var(--cai-badge-info-fg);
+}

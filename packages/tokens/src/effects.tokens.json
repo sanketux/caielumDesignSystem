@@ -1,0 +1,188 @@
+{
+  "elevation": {
+    "$type": "shadow",
+    "e1": {
+      "$value": [
+        {
+          "color": "#110f0e0a",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#110f0e0f",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "3px",
+          "spread": "0px"
+        }
+      ]
+    },
+    "e2": {
+      "$value": [
+        {
+          "color": "#110f0e0a",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#110f0e14",
+          "offsetX": "0px",
+          "offsetY": "4px",
+          "blur": "8px",
+          "spread": "-1px"
+        }
+      ]
+    },
+    "e3": {
+      "$value": [
+        {
+          "color": "#110f0e0d",
+          "offsetX": "0px",
+          "offsetY": "2px",
+          "blur": "4px",
+          "spread": "-1px"
+        },
+        {
+          "color": "#110f0e1a",
+          "offsetX": "0px",
+          "offsetY": "8px",
+          "blur": "16px",
+          "spread": "-2px"
+        }
+      ]
+    },
+    "e4": {
+      "$value": [
+        {
+          "color": "#110f0e0f",
+          "offsetX": "0px",
+          "offsetY": "4px",
+          "blur": "6px",
+          "spread": "-2px"
+        },
+        {
+          "color": "#110f0e1f",
+          "offsetX": "0px",
+          "offsetY": "12px",
+          "blur": "24px",
+          "spread": "-4px"
+        }
+      ]
+    },
+    "e5": {
+      "$value": [
+        {
+          "color": "#110f0e12",
+          "offsetX": "0px",
+          "offsetY": "6px",
+          "blur": "10px",
+          "spread": "-3px"
+        },
+        {
+          "color": "#110f0e29",
+          "offsetX": "0px",
+          "offsetY": "20px",
+          "blur": "32px",
+          "spread": "-6px"
+        }
+      ]
+    },
+    "1": {
+      "$description": "Resting cards.",
+      "$value": [
+        {
+          "color": "#0a1c300f",
+          "offsetX": "0px",
+          "offsetY": "2px",
+          "blur": "8px",
+          "spread": "-2px"
+        }
+      ]
+    },
+    "2": {
+      "$description": "Floating panels: dropdowns, popovers, listboxes.",
+      "$value": [
+        {
+          "color": "#0a1c301a",
+          "offsetX": "0px",
+          "offsetY": "8px",
+          "blur": "24px",
+          "spread": "-4px"
+        },
+        {
+          "color": "#0a1c300f",
+          "offsetX": "0px",
+          "offsetY": "2px",
+          "blur": "6px",
+          "spread": "-1px"
+        }
+      ]
+    },
+    "3": {
+      "$description": "Modals and dialogs.",
+      "$value": [
+        {
+          "color": "#0a1c3029",
+          "offsetX": "0px",
+          "offsetY": "20px",
+          "blur": "48px",
+          "spread": "-8px"
+        },
+        {
+          "color": "#0a1c300f",
+          "offsetX": "0px",
+          "offsetY": "4px",
+          "blur": "12px",
+          "spread": "-2px"
+        }
+      ]
+    }
+  },
+  "gradient": {
+    "$type": "gradient",
+    "sky-blue": {
+      "$description": "Light sky wash, bottom-left to top-right. Angle converted from the Figma gradient handles.",
+      "$value": [
+        {
+          "color": "{color.sky.300}",
+          "position": 0
+        },
+        {
+          "color": "{color.sky.50}",
+          "position": 1
+        }
+      ],
+      "$extensions": {
+        "com.caielum.gradient": {
+          "angle": "45deg"
+        }
+      }
+    },
+    "navy-blue": {
+      "$description": "Deep navy fill, top-left to bottom-right. The middle stop (#184772) has no Brand token yet.",
+      "$value": [
+        {
+          "color": "{color.navy.900}",
+          "position": 0
+        },
+        {
+          "color": "#184772",
+          "position": 0.49
+        },
+        {
+          "color": "{color.navy.1000}",
+          "position": 1
+        }
+      ],
+      "$extensions": {
+        "com.caielum.gradient": {
+          "angle": "135deg"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1437 @@
+{
+  "typography": {
+    "display": {
+      "3xl": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.48}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.52}"
+        }
+      },
+      "2xl": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.40}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.44}"
+        }
+      },
+      "xl": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.32}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.38}"
+        }
+      }
+    },
+    "heading": {
+      "xl": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.24}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.30}"
+        }
+      },
+      "lg": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.22}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.28}"
+        }
+      },
+      "md": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.17}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.24}"
+        }
+      },
+      "sm": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.15}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.22}"
+        }
+      }
+    },
+    "body": {
+      "lg": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.17}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.26}"
+        }
+      },
+      "md": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.16}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.24}"
+        }
+      },
+      "sm": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.15}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.22}"
+        }
+      },
+      "xs": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.13}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.18}"
+        }
+      }
+    },
+    "label": {
+      "lg": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.14}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.20}"
+        }
+      },
+      "md": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.13}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.18}"
+        }
+      },
+      "sm": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.size.12}"
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": "{font.line-height.16}"
+        }
+      }
+    }
+  },
+  "button": {
+    "primary": {
+      "bg": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.primary.primary-main}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.primary.800}"
+        },
+        "pressed": {
+          "$type": "color",
+          "$value": "{color.primary.1000}"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.neutral.50}"
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.primary.800}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.primary.700}"
+        },
+        "pressed": {
+          "$type": "color",
+          "$value": "{color.primary.primary-main}"
+        }
+      }
+    },
+    "secondary": {
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.primary.primary-main}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.primary.800}"
+        }
+      },
+      "bg": {
+        "hover": {
+          "$type": "color",
+          "$value": "{color.primary.50}"
+        },
+        "pressed": {
+          "$type": "color",
+          "$value": "{color.primary.100}"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}"
+      }
+    },
+    "tertiary": {
+      "bg": {
+        "hover": {
+          "$type": "color",
+          "$value": "{color.primary.50}"
+        },
+        "pressed": {
+          "$type": "color",
+          "$value": "{color.primary.100}"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}"
+      }
+    },
+    "destructive": {
+      "bg": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.status.negative.negative-main}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.status.negative.600}"
+        },
+        "pressed": {
+          "$type": "color",
+          "$value": "{color.status.negative.800}"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.neutral.50}"
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.status.negative.600}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.status.negative.500}"
+        },
+        "pressed": {
+          "$type": "color",
+          "$value": "{color.status.negative.negative-main}"
+        }
+      }
+    },
+    "disabled": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.200}"
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.neutral.600}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{border-color.disabled}"
+      }
+    },
+    "marketing": {
+      "primary": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.primary.primary-main}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{color.neutral.50}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{color.primary.800}"
+        }
+      },
+      "secondary": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.primary.primary-main}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{color.primary.primary-main}"
+        }
+      }
+    }
+  },
+  "surface": {
+    "icon": {
+      "color": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.neutral.1000}"
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "{color.neutral.200}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.neutral.700}"
+        },
+        "inverse": {
+          "$type": "color",
+          "$value": "{color.neutral.50}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.neutral.600}"
+        },
+        "brand": {
+          "$type": "color",
+          "$value": "{color.primary.primary-main}"
+        },
+        "primary-hover": {
+          "$type": "color",
+          "$value": "{color.primary.800}"
+        },
+        "primary-pressed": {
+          "$type": "color",
+          "$value": "{color.primary.1000}"
+        },
+        "positive": {
+          "$type": "color",
+          "$value": "{color.status.positive.positive-main}"
+        },
+        "negative": {
+          "$type": "color",
+          "$value": "{color.status.negative.negative-main}"
+        },
+        "notice": {
+          "$type": "color",
+          "$value": "{color.status.notice.notice-main}"
+        }
+      }
+    },
+    "bg": {
+      "page": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Marketing page background. White. Use where the page rhythm comes from full-bleed sections, photography or long-form reading: landing, destination pages, article pages, about/contact."
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Product page background. Warm off-white ground for card-dense layouts so white cards read as raised: package detail, listings and search results, trip builder results, enquiry status, account."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.neutral.200}",
+        "$description": "Second-level container inside a card. Segmented-control tracks, table headers, nested panels."
+      },
+      "sunken": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Recessed well, below the card surface. Inset areas and empty-state containers."
+      },
+      "overlay": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Floating layer surface. Dropdowns, popovers, search result panels."
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{color.neutral.neutral-main}",
+        "$description": "Dark surface for reversed contexts. Tooltips, dark banners, toasts."
+      },
+      "brand": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Solid brand fill. Primary buttons, selected states."
+      },
+      "brand-subtle": {
+        "$type": "color",
+        "$value": "{color.primary.50}",
+        "$description": "Tinted brand wash. Selected rows, active pills, highlighted items."
+      },
+      "accent-subtle": {
+        "$type": "color",
+        "$value": "{color.secondary.gold.50}",
+        "$description": "Warm accent wash. Stat bars, promotional strips, accent chips."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.200}",
+        "$description": "Disabled control backgrounds."
+      },
+      "positive-subtle": {
+        "$type": "color",
+        "$value": "{color.status.positive.50}",
+        "$description": "Success banner and confirmation backgrounds."
+      },
+      "notice-subtle": {
+        "$type": "color",
+        "$value": "{color.status.notice.50}",
+        "$description": "Warning backgrounds, e.g. the hotel substitution note."
+      },
+      "negative-subtle": {
+        "$type": "color",
+        "$value": "{color.status.negative.50}",
+        "$description": "Error message backgrounds."
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#110f0e99",
+        "$description": "Scrim fill. In Figma this binds color/neutral/1000 at 60% opacity, which differs from the 55% Alias color/scrim. Kept at 60% until the audit settles one value."
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.neutral.1000}",
+        "$description": "Body copy and default text. Neutral, not navy, so navy headings stay distinct."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.neutral.800}",
+        "$description": "Supporting copy, descriptions, sublines. 6.4:1 on white."
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "{color.neutral.800}",
+        "$description": "Meta, captions, timestamps. 4.2:1 on white: large or non-essential text only."
+      },
+      "brand": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Headings and brand emphasis."
+      },
+      "link": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Interactive text links. Pair with an underline; do not rely on colour alone."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.600}",
+        "$description": "Text inside disabled controls."
+      },
+      "positive": {
+        "$type": "color",
+        "$value": "{color.green.800}",
+        "$description": "Success messages."
+      },
+      "notice": {
+        "$type": "color",
+        "$value": "{color.amber.800}",
+        "$description": "Warning text."
+      },
+      "negative": {
+        "$type": "color",
+        "$value": "{color.status.negative.negative-main}",
+        "$description": "Error messages and destructive text."
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Text on dark or brand surfaces: navy footer, primary buttons, dark banners."
+      }
+    }
+  },
+  "input": {
+    "bg": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Input background, all interactive states."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.200}",
+        "$description": "Disabled input background."
+      },
+      "readonly": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Read-only input background. No border; value stays legible."
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{border-color.control}",
+        "$description": "Resting input border."
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.neutral.700}",
+        "$description": "Border on hover. One step darker than default."
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Focus ring. Wraps the whole field including any prefix."
+      },
+      "error": {
+        "$type": "color",
+        "$value": "{color.status.negative.negative-main}",
+        "$description": "Error border. Pairs with the message slot."
+      }
+    },
+    "fg": {
+      "placeholder": {
+        "$type": "color",
+        "$value": "{color.neutral.800}",
+        "$description": "Placeholder text. Never used for real values."
+      },
+      "value": {
+        "$type": "color",
+        "$value": "{color.neutral.1000}",
+        "$description": "Entered value. Body text, not brand navy."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.600}",
+        "$description": "Text in a disabled input."
+      }
+    },
+    "label": {
+      "$type": "color",
+      "$value": "{color.neutral.800}",
+      "$description": "Field label above the input."
+    },
+    "helper": {
+      "$type": "color",
+      "$value": "{color.neutral.800}",
+      "$description": "Helper text in the message slot."
+    },
+    "error-text": {
+      "$type": "color",
+      "$value": "{color.status.negative.negative-main}",
+      "$description": "Error message in the message slot."
+    },
+    "required": {
+      "$type": "color",
+      "$value": "{color.status.negative.negative-main}",
+      "$description": "Required asterisk beside the label."
+    }
+  },
+  "chip": {
+    "unselected": {
+      "bg": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.neutral.50}",
+          "$description": "Resting chip background."
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.neutral.100}",
+          "$description": "Chip background on hover, unselected."
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.neutral.100}",
+          "$description": "Disabled unselected chip background. Light, outlined."
+        }
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{border-color.default}",
+          "$description": "Resting chip border, unselected."
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{border-color.strong}",
+          "$description": "Chip border on hover, unselected."
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{border-color.subtle}",
+          "$description": "Border on a disabled unselected chip. Keeps the outlined shape so the chip does not change form when disabled."
+        }
+      },
+      "fg": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.neutral.800}",
+          "$description": "Chip label, unselected."
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.neutral.600}",
+          "$description": "Chip label when disabled."
+        }
+      }
+    },
+    "selected": {
+      "bg": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.primary.primary-main}",
+          "$description": "Selected chip fill."
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.primary.800}",
+          "$description": "Selected chip on hover."
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.neutral.300}",
+          "$description": "Disabled selected chip. Stays filled so selection is still legible when the row is disabled."
+        }
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.primary.800}",
+          "$description": "Resting chip border, unselected."
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.primary.700}",
+          "$description": "Chip border on hover, unselected."
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{border-color.subtle}",
+          "$description": "Border on a disabled unselected chip. Keeps the outlined shape so the chip does not change form when disabled."
+        }
+      },
+      "fg": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.neutral.50}",
+          "$description": "Chip label on a selected fill."
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.neutral.800}",
+          "$description": "Label on a disabled selected chip. Darker than the unselected disabled label because it sits on a filled background."
+        }
+      }
+    }
+  },
+  "badge": {
+    "neutral": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Neutral badge background. Generic meta and article tags."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.neutral.800}",
+        "$description": "Neutral badge label."
+      }
+    },
+    "info": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.secondary.sky.100}",
+        "$description": "Info badge background. Factual qualifiers such as Incl. GST."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.secondary.sky.800}",
+        "$description": "Info badge label."
+      }
+    },
+    "positive": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.status.positive.100}",
+        "$description": "Positive badge background. Included, confirmed."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.status.positive.800}",
+        "$description": "Positive badge label."
+      }
+    },
+    "notice": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.status.notice.100}",
+        "$description": "Notice badge background. Caveats stated plainly, e.g. Flights not included."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.status.notice.800}",
+        "$description": "Notice badge label."
+      }
+    },
+    "promotional": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.secondary.gold.gold-main}",
+        "$description": "Promotional badge fill. Solid gold, e.g. Popular. The only filled intent."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.secondary.gold.900}",
+        "$description": "Promotional badge label on solid gold."
+      }
+    }
+  },
+  "radio": {
+    "unchecked": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Unchecked radio fill."
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{border-color.control}",
+          "$description": "Unchecked radio border. 3:1 boundary."
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{border-color.strong}",
+          "$description": "Unchecked radio border on hover."
+        }
+      }
+    },
+    "checked": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Checked radio ring."
+      },
+      "dot": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Checked radio inner dot."
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.primary.800}",
+        "$description": "Checked radio ring and dot on hover."
+      }
+    },
+    "disabled": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Disabled radio fill."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.neutral.400}",
+        "$description": "Disabled radio border."
+      },
+      "dot": {
+        "$type": "color",
+        "$value": "{color.neutral.500}",
+        "$description": "Disabled checked radio dot."
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{border-color.focus}",
+        "$description": "Focus ring around the control."
+      }
+    },
+    "label": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.1000}",
+        "$description": "Radio label."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.600}",
+        "$description": "Radio label when disabled."
+      }
+    }
+  },
+  "checkbox": {
+    "unchecked": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Unchecked checkbox fill."
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{border-color.control}",
+          "$description": "Unchecked checkbox border. 3:1 boundary."
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{border-color.strong}",
+          "$description": "Unchecked checkbox border on hover."
+        }
+      }
+    },
+    "checked": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Checked checkbox fill."
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.primary.800}",
+        "$description": "Checked checkbox fill on hover."
+      },
+      "mark": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Check mark on the filled box."
+      }
+    },
+    "disabled": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Disabled unchecked fill."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.neutral.400}",
+        "$description": "Disabled border."
+      },
+      "checked-bg": {
+        "$type": "color",
+        "$value": "{color.neutral.400}",
+        "$description": "Disabled checked fill. Stays filled so the checked state remains legible."
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{border-color.focus}",
+        "$description": "Focus ring around the control."
+      }
+    },
+    "label": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.1000}",
+        "$description": "Checkbox label."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.600}",
+        "$description": "Checkbox label when disabled."
+      }
+    }
+  },
+  "option": {
+    "bg": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Option row at rest."
+      },
+      "active": {
+        "$type": "color",
+        "$value": "{color.secondary.sky.50}",
+        "$description": "Option row when keyboard-highlighted or hovered. Shares the subtle selection tint with the calendar range."
+      }
+    },
+    "label": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Option label."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.600}",
+        "$description": "Option label when disabled."
+      }
+    },
+    "meta": {
+      "$type": "color",
+      "$value": "{color.neutral.600}",
+      "$description": "Trailing meta text, e.g. a package count."
+    },
+    "check": {
+      "$type": "color",
+      "$value": "{color.primary.primary-main}",
+      "$description": "Checkmark on the selected option."
+    }
+  },
+  "listbox": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.neutral.50}",
+      "$description": "Listbox panel background."
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{border-color.subtle}",
+      "$description": "Listbox panel border."
+    },
+    "scrollbar": {
+      "$type": "color",
+      "$value": "{color.neutral.300}",
+      "$description": "Decorative scrollbar thumb."
+    },
+    "empty": {
+      "fg": {
+        "$type": "color",
+        "$value": "{color.neutral.600}",
+        "$description": "Empty-state message text."
+      }
+    }
+  },
+  "stepper": {
+    "button": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Stepper button fill."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{border-color.default}",
+        "$description": "Stepper button border."
+      },
+      "border-hover": {
+        "$type": "color",
+        "$value": "{border-color.strong}",
+        "$description": "Stepper button border on hover."
+      },
+      "icon": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Plus and minus glyph."
+      },
+      "bg-disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Stepper button fill when the limit is reached or the control is disabled."
+      },
+      "border-disabled": {
+        "$type": "color",
+        "$value": "{border-color.subtle}",
+        "$description": "Stepper button border when unavailable."
+      },
+      "icon-disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.500}",
+        "$description": "Glyph when the button is unavailable."
+      }
+    },
+    "value": {
+      "$type": "color",
+      "$value": "{color.primary.primary-main}",
+      "$description": "The current value."
+    },
+    "value-disabled": {
+      "$type": "color",
+      "$value": "{color.neutral.600}",
+      "$description": "Value when the control is disabled."
+    },
+    "row": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Stepper row background."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{border-color.subtle}",
+        "$description": "Stepper row border."
+      },
+      "label": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Row label."
+      },
+      "sublabel": {
+        "$type": "color",
+        "$value": "{color.neutral.800}",
+        "$description": "Secondary line in a Stepper row. neutral/800 for 6.83:1 — neutral/600 failed AA at 3.07:1."
+      },
+      "label-disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.600}",
+        "$description": "Row label when disabled."
+      }
+    }
+  },
+  "calendar": {
+    "day": {
+      "fg": {
+        "$type": "color",
+        "$value": "{color.neutral.800}",
+        "$description": "Selectable day number."
+      },
+      "fg-disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.400}",
+        "$description": "Day outside the booking window or in the past."
+      },
+      "bg-hover": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Day on hover."
+      },
+      "edge-bg": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Range start and end fill."
+      },
+      "edge-fg": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Range start and end number."
+      },
+      "range-bg": {
+        "$type": "color",
+        "$value": "{color.secondary.sky.50}",
+        "$description": "Days between start and end. Uses the same subtle selection tint as an active listbox option."
+      },
+      "range-fg": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Number on a between-day."
+      },
+      "today-ring": {
+        "$type": "color",
+        "$value": "{border-color.control}",
+        "$description": "Ring marking today."
+      }
+    },
+    "weekday": {
+      "$type": "color",
+      "$value": "{color.neutral.800}",
+      "$description": "Weekday initials row. Same colour as the day numbers but Regular weight, so it clears AA while still receding."
+    },
+    "month-label": {
+      "$type": "color",
+      "$value": "{color.primary.primary-main}",
+      "$description": "Month and year."
+    },
+    "range-label": {
+      "$type": "color",
+      "$value": "{color.neutral.600}",
+      "$description": "Selection summary under the header."
+    },
+    "nav": {
+      "icon": {
+        "$type": "color",
+        "$value": "{color.neutral.neutral-main}",
+        "$description": "Month navigation caret."
+      },
+      "bg-hover": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Month navigation button on hover."
+      }
+    },
+    "card": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Picker card background."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{border-color.subtle}",
+        "$description": "Picker card border."
+      },
+      "bg-disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Picker card background when the calendar is inactive."
+      }
+    },
+    "note": {
+      "fg": {
+        "$type": "color",
+        "$value": "{color.neutral.600}",
+        "$description": "Booking-window explainer under the grid."
+      }
+    },
+    "label-disabled": {
+      "$type": "color",
+      "$value": "{color.neutral.500}",
+      "$description": "Month label, weekday row and nav caret when the calendar is inactive, e.g. flexible dates chosen."
+    }
+  },
+  "segmented": {
+    "track": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.200}",
+        "$description": "Track the segments sit on."
+      }
+    },
+    "segment": {
+      "bg-selected": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Selected segment. Raised card on the track."
+      },
+      "bg-hover": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Unselected segment on hover."
+      }
+    },
+    "label": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.800}",
+        "$description": "Unselected segment label."
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Selected segment label."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.500}",
+        "$description": "Segment label when disabled."
+      }
+    },
+    "sublabel": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.700}",
+        "$description": "Secondary line, e.g. price, when unselected."
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{color.neutral.800}",
+        "$description": "Secondary line when selected."
+      }
+    }
+  },
+  "alert": {
+    "info": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.secondary.sky.50}",
+        "$description": "Info alert background."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.secondary.sky.200}",
+        "$description": "Info alert border."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.secondary.sky.800}",
+        "$description": "Info alert icon and title."
+      }
+    },
+    "positive": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.status.positive.50}",
+        "$description": "Positive alert background."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.status.positive.200}",
+        "$description": "Positive alert border."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.status.positive.800}",
+        "$description": "Positive alert icon and title."
+      }
+    },
+    "notice": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.status.notice.50}",
+        "$description": "Notice alert background. Used for caveats stated plainly."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.status.notice.200}",
+        "$description": "Notice alert border."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.status.notice.800}",
+        "$description": "Notice alert icon and title."
+      }
+    },
+    "negative": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.status.negative.50}",
+        "$description": "Negative alert background."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.status.negative.200}",
+        "$description": "Negative alert border."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.status.negative.800}",
+        "$description": "Negative alert icon and title."
+      }
+    },
+    "body": {
+      "$type": "color",
+      "$value": "{color.neutral.neutral-main}",
+      "$description": "Alert message text. Neutral so the message stays readable at length."
+    }
+  },
+  "dialog": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.neutral.50}",
+      "$description": "Dialog card surface."
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{border-color.subtle}",
+      "$description": "Dialog card border."
+    },
+    "title": {
+      "$type": "color",
+      "$value": "{color.primary.primary-main}",
+      "$description": "Dialog title."
+    },
+    "subtitle": {
+      "$type": "color",
+      "$value": "{color.neutral.700}",
+      "$description": "Supporting line under the title."
+    },
+    "close": {
+      "bg-hover": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Close control on hover."
+      },
+      "icon": {
+        "$type": "color",
+        "$value": "{color.neutral.1000}",
+        "$description": "Close control on hover."
+      }
+    },
+    "divider": {
+      "$type": "color",
+      "$value": "{border-color.subtle}",
+      "$description": "Optional rule between header, body and footer."
+    }
+  },
+  "switch": {
+    "track": {
+      "off": {
+        "$type": "color",
+        "$value": "{color.neutral.400}",
+        "$description": "Switch track when off."
+      },
+      "on": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Switch track when on."
+      },
+      "off-hover": {
+        "$type": "color",
+        "$value": "{color.neutral.500}",
+        "$description": "Switch track off, hover."
+      },
+      "on-hover": {
+        "$type": "color",
+        "$value": "{color.primary.800}",
+        "$description": "Switch track on, hover."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.200}",
+        "$description": "Switch track when disabled."
+      }
+    },
+    "knob": {
+      "$type": "color",
+      "$value": "{color.neutral.50}",
+      "$description": "Switch knob."
+    },
+    "knob-disabled": {
+      "$type": "color",
+      "$value": "{color.neutral.100}",
+      "$description": "Switch knob when disabled."
+    }
+  },
+  "tooltip": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.neutral.1000}",
+      "$description": "Tooltip surface. Dark, floats above content."
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{color.neutral.50}",
+      "$description": "Tooltip text."
+    }
+  },
+  "avatar": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.secondary.sky.100}",
+      "$description": "Avatar background for initials."
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{color.primary.primary-main}",
+      "$description": "Avatar initials."
+    }
+  },
+  "dot": {
+    "active": {
+      "$type": "color",
+      "$value": "{color.neutral.50}",
+      "$description": "Current slide indicator."
+    },
+    "inactive": {
+      "$type": "color",
+      "$value": "{color.neutral.300}",
+      "$description": "Other slides."
+    }
+  },
+  "progress": {
+    "fill": {
+      "$type": "color",
+      "$value": "{color.primary.primary-main}",
+      "$description": "Completed progress."
+    },
+    "track": {
+      "$type": "color",
+      "$value": "{color.neutral.200}",
+      "$description": "Remaining progress."
+    }
+  },
+  "link": {
+    "default": {
+      "$type": "color",
+      "$value": "{color.primary.primary-main}",
+      "$description": "Inline link."
+    },
+    "hover": {
+      "$type": "color",
+      "$value": "{color.primary.800}",
+      "$description": "Inline link on hover."
+    },
+    "disabled": {
+      "$type": "color",
+      "$value": "{color.neutral.500}",
+      "$description": "Inline link when disabled."
+    }
+  },
+  "otp": {
+    "box": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "OTP box background."
+      },
+      "bg-filled": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Box that already holds a digit."
+      },
+      "bg-disabled": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Box when entry is not yet allowed."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{border-color.control}",
+        "$description": "Resting box boundary."
+      },
+      "border-focus": {
+        "$type": "color",
+        "$value": "{color.primary.primary-main}",
+        "$description": "Box currently accepting input."
+      },
+      "border-filled": {
+        "$type": "color",
+        "$value": "{color.neutral.700}",
+        "$description": "Box holding a digit."
+      },
+      "border-error": {
+        "$type": "color",
+        "$value": "{color.status.negative.negative-main}",
+        "$description": "Box after a wrong code."
+      },
+      "border-success": {
+        "$type": "color",
+        "$value": "{color.status.positive.positive-main}",
+        "$description": "Box after a verified code."
+      }
+    },
+    "digit": {
+      "$type": "color",
+      "$value": "{color.neutral.1000}",
+      "$description": "The digit itself. Never masked."
+    },
+    "digit-disabled": {
+      "$type": "color",
+      "$value": "{color.neutral.500}",
+      "$description": "Digit when disabled."
+    },
+    "caret": {
+      "$type": "color",
+      "$value": "{color.primary.primary-main}",
+      "$description": "Caret in the active box."
+    },
+    "resend": {
+      "$type": "color",
+      "$value": "{color.primary.primary-main}",
+      "$description": "Resend action."
+    },
+    "resend-waiting": {
+      "$type": "color",
+      "$value": "{color.neutral.800}",
+      "$description": "Resend while the timer runs."
+    }
+  }
+}

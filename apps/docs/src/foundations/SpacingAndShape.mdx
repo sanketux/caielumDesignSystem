@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { SizeScale, TokenTable, Tiles } from './blocks';
+
+<Meta title="Foundations/Spacing and shape" />
+
+# Spacing and shape
+
+## Spacing
+
+Spacing is numeric, not t-shirt sized, so a step can be added later without renaming the others. Padding and gap share one ladder: a 16 is a 16 on any side.
+
+Component internals use `--cai-spacing-*`. Page rhythm uses the responsive tokens below.
+
+<SizeScale prefix="spacing" />
+
+## Responsive spacing
+
+These five tokens change value at the tablet and desktop breakpoints, so anything that uses them adapts without extra variants.
+
+<TokenTable prefix="spacing.section" />
+<TokenTable prefix="spacing.page-x" />
+<TokenTable prefix="spacing.page-y" />
+<TokenTable prefix="spacing.card-gap" />
+<TokenTable prefix="spacing.stack" />
+
+## Radius
+
+- `md` (8px) for controls: buttons, chips, badges, inputs, selects and stepper buttons.
+- `lg` (12px) and above for surfaces: cards, listboxes, modals and dialogs.
+- `full` only for radio controls, avatars, marketing buttons and controls placed over images.
+
+<Tiles prefix="radius" property="radius" />
+
+## Stroke widths
+
+<TokenTable prefix="stroke-width" />

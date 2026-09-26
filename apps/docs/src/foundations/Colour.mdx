@@ -1,0 +1,54 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ColourRamp, TokenTable } from './blocks';
+
+<Meta title="Foundations/Colour" />
+
+# Colour
+
+Colour tokens come in three layers, and references only flow one way: **Brand ← Alias ← Mapped**.
+
+- **Brand** holds raw values: eleven ramps from 50 to 1000.
+- **Alias** names them by role: primary, secondary, accent, neutral and status.
+- **Mapped** holds surface and component tokens, such as `--cai-surface-text-brand` or `--cai-button-primary-bg-hover`.
+
+Use Mapped tokens in product code. Reach for an Alias token only when no surface or component token fits, and never style with Brand tokens directly.
+
+## Rules
+
+- Text meets 4.5:1 contrast. Control boundaries meet 3:1 through `--cai-border-color-control`.
+- Disabled controls are exempt from contrast rules, but their label must stay readable.
+- Never rely on colour alone. An error needs its message, a link needs its underline, and two alert intents need different icons.
+
+## Surfaces and text
+
+<TokenTable prefix="surface.bg" />
+<TokenTable prefix="surface.text" />
+
+## Borders
+
+<TokenTable prefix="border-color" />
+
+## Icons
+
+<TokenTable prefix="surface.icon" />
+
+## Alias roles
+
+Primary is navy, the brand colour. Secondary holds gold, sky, teal, lime and cream. Accent is maroon. Neutral is a warm grey. Status covers positive (green), notice (amber) and negative (red). Each role marks its main step with a `-main` suffix.
+
+<TokenTable prefix="color.primary" />
+<TokenTable prefix="color.status" />
+
+## Brand ramps
+
+<ColourRamp ramp="navy" />
+<ColourRamp ramp="sky" />
+<ColourRamp ramp="teal" />
+<ColourRamp ramp="lime" />
+<ColourRamp ramp="gold" />
+<ColourRamp ramp="cream" />
+<ColourRamp ramp="maroon" />
+<ColourRamp ramp="greyscale" />
+<ColourRamp ramp="green" />
+<ColourRamp ramp="amber" />
+<ColourRamp ramp="red" />

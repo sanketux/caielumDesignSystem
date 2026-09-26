@@ -1,0 +1,42 @@
+name: Release
+
+# Switched off until the npm scope, licence and publishing access are settled.
+# To switch on: set the repository variable RELEASE_ENABLED to "true" and configure
+# npm trusted publishing for this workflow on each package.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency: release
+
+jobs:
+  release:
+    name: Version or publish
+    if: vars.RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      # Opens or updates the release pull request while changesets are pending.
+      # Once that pull request is merged, builds and publishes the packages and tags the release.
+      - uses: changesets/action@v1
+        with:
+          version: pnpm version-packages
+          publish: pnpm release
+          title: Release packages
+          commit: 'chore: release packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

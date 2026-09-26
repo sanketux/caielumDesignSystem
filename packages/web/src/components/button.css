@@ -1,0 +1,258 @@
+/*
+ * Button
+ *
+ * <button class="cai-button cai-button--primary cai-button--md" type="button">
+ *   <span class="cai-button__label">Continue</span>
+ * </button>
+ *
+ * Intents: --primary (default), --secondary, --tertiary, --destructive
+ * Sizes: --xs 32, --sm 40, --md 48 (default), --lg 56
+ * Icon only: add --icon-only and an aria-label; put the icon in .cai-button__icon.
+ * Loading: add aria-busy="true" and aria-disabled="true", and a .cai-button__spinner
+ *   in the leading position. The button keeps its focus and its colours.
+ * Disabled: use the disabled attribute so the button leaves the tab order.
+ */
+
+.cai-button {
+  /* Size (md) */
+  --_height: var(--cai-scale-48);
+  --_padding: var(--cai-spacing-20);
+  --_radius: var(--cai-radius-lg);
+  --_font-size: var(--cai-typography-body-md-size);
+  --_line-height: var(--cai-typography-body-md-line-height);
+  --_icon: var(--cai-scale-20);
+  --_glyph: var(--cai-scale-16);
+
+  /* Intent (primary) */
+  --_bg: var(--cai-button-primary-bg-default);
+  --_bg-hover: var(--cai-button-primary-bg-hover);
+  --_bg-pressed: var(--cai-button-primary-bg-pressed);
+  --_border: var(--cai-button-primary-border-default);
+  --_border-hover: var(--cai-button-primary-border-hover);
+  --_border-pressed: var(--cai-button-primary-border-pressed);
+  --_fg: var(--cai-button-primary-fg);
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cai-spacing-8);
+  height: var(--_height);
+  margin: 0;
+  padding: 0 var(--_padding);
+  border: var(--cai-stroke-width-sm) solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--cai-typography-label-family);
+  font-weight: var(--cai-typography-label-weight);
+  font-size: var(--_font-size);
+  line-height: var(--_line-height);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+/* Sizes. Radius md (8) on xs and sm, lg (12) on md and lg. */
+.cai-button--xs {
+  --_height: var(--cai-scale-32);
+  --_padding: var(--cai-spacing-12);
+  --_radius: var(--cai-radius-md);
+  --_font-size: var(--cai-typography-label-lg-size);
+  --_line-height: var(--cai-typography-label-lg-line-height);
+  --_icon: var(--cai-scale-16);
+  --_glyph: var(--cai-scale-12);
+}
+
+.cai-button--sm {
+  --_height: var(--cai-scale-40);
+  --_padding: var(--cai-spacing-16);
+  --_radius: var(--cai-radius-md);
+  --_font-size: var(--cai-typography-label-lg-size);
+  --_line-height: var(--cai-typography-label-lg-line-height);
+  --_icon: var(--cai-scale-16);
+  --_glyph: var(--cai-scale-12);
+}
+
+.cai-button--lg {
+  --_height: var(--cai-scale-56);
+  --_padding: var(--cai-spacing-24);
+}
+
+/* Icon-only buttons are squares, with a larger icon than their labelled siblings. */
+.cai-button--icon-only {
+  width: var(--_height);
+  padding: 0;
+}
+
+.cai-button--icon-only.cai-button--xs {
+  --_icon: var(--cai-scale-16);
+  --_glyph: var(--cai-scale-12);
+}
+
+.cai-button--icon-only.cai-button--sm {
+  --_icon: var(--cai-scale-20);
+  --_glyph: var(--cai-scale-16);
+}
+
+.cai-button--icon-only,
+.cai-button--icon-only.cai-button--md {
+  --_icon: var(--cai-scale-24);
+  --_glyph: var(--cai-scale-20);
+}
+
+.cai-button--icon-only.cai-button--lg {
+  --_icon: var(--cai-scale-32);
+  --_glyph: var(--cai-scale-24);
+}
+
+/* Intents */
+.cai-button--secondary {
+  --_bg: transparent;
+  --_bg-hover: var(--cai-button-secondary-bg-hover);
+  --_bg-pressed: var(--cai-button-secondary-bg-pressed);
+  --_border: var(--cai-button-secondary-border-default);
+  --_border-hover: var(--cai-button-secondary-border-hover);
+  --_border-pressed: var(--cai-button-secondary-border-hover);
+  --_fg: var(--cai-button-secondary-fg);
+}
+
+.cai-button--tertiary {
+  --_bg: transparent;
+  --_bg-hover: var(--cai-button-tertiary-bg-hover);
+  --_bg-pressed: var(--cai-button-tertiary-bg-pressed);
+  --_border: transparent;
+  --_border-hover: transparent;
+  --_border-pressed: transparent;
+  --_fg: var(--cai-button-tertiary-fg);
+}
+
+.cai-button--destructive {
+  --_bg: var(--cai-button-destructive-bg-default);
+  --_bg-hover: var(--cai-button-destructive-bg-hover);
+  --_bg-pressed: var(--cai-button-destructive-bg-pressed);
+  --_border: var(--cai-button-destructive-border-default);
+  --_border-hover: var(--cai-button-destructive-border-hover);
+  --_border-pressed: var(--cai-button-destructive-border-pressed);
+  --_fg: var(--cai-button-destructive-fg);
+}
+
+/* States. Hover only applies to devices that can hover, so it never sticks after a tap. */
+@media (hover: hover) {
+  .cai-button:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--_bg-hover);
+    border-color: var(--_border-hover);
+  }
+}
+
+.cai-button:active:not(:disabled, [aria-disabled='true']) {
+  background: var(--_bg-pressed);
+  border-color: var(--_border-pressed);
+}
+
+/* 2px white separator plus 2px navy outline, outside the bounds, with no layout shift. */
+.cai-button:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-lg);
+  box-shadow: 0 0 0 var(--cai-stroke-width-lg) var(--cai-color-neutral-50);
+}
+
+.cai-button:disabled,
+.cai-button[aria-disabled='true']:not([aria-busy='true']) {
+  --_bg: var(--cai-button-disabled-bg);
+  --_border: var(--cai-button-disabled-border);
+  --_fg: var(--cai-button-disabled-fg);
+
+  cursor: not-allowed;
+}
+
+.cai-button--tertiary:disabled,
+.cai-button--tertiary[aria-disabled='true']:not([aria-busy='true']) {
+  --_border: transparent;
+}
+
+.cai-button[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* Parts */
+.cai-button__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cai-button__icon,
+.cai-button__spinner {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--_icon);
+  height: var(--_icon);
+}
+
+.cai-button__icon > svg {
+  width: var(--_glyph);
+  height: var(--_glyph);
+}
+
+.cai-button__spinner::before {
+  content: '';
+  box-sizing: border-box;
+  width: calc(var(--_glyph) * 0.8);
+  height: calc(var(--_glyph) * 0.8);
+  border: var(--cai-stroke-width-md) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--cai-radius-full);
+  animation: cai-button-spin 800ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-button {
+    transition: none;
+  }
+
+  .cai-button__spinner::before {
+    animation-duration: 2400ms;
+  }
+}
+
+@keyframes cai-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* xs and sm sit below the 44px touch target. On touch screens, pad the hit area. */
+@media (pointer: coarse) {
+  .cai-button--xs::after,
+  .cai-button--sm::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-button {
+    border-color: ButtonText;
+  }
+
+  .cai-button:disabled,
+  .cai-button[aria-disabled='true']:not([aria-busy='true']) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

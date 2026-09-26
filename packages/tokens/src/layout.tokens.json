@@ -1,0 +1,57 @@
+{
+  "breakpoint": {
+    "$type": "dimension",
+    "tablet": {
+      "$value": "744px",
+      "$description": "Provisional. Matches the width of the tablet design frame."
+    },
+    "desktop": {
+      "$value": "1024px",
+      "$description": "Provisional. The desktop design frame is 1440px wide; 1024px lets laptops and landscape tablets use the desktop grid."
+    }
+  },
+  "grid": {
+    "mobile": {
+      "columns": {
+        "$type": "number",
+        "$value": 4
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "{scale.12}"
+      },
+      "margin": {
+        "$type": "dimension",
+        "$value": "{scale.16}"
+      }
+    },
+    "tablet": {
+      "columns": {
+        "$type": "number",
+        "$value": 8
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "{scale.24}"
+      },
+      "margin": {
+        "$type": "dimension",
+        "$value": "{scale.32}"
+      }
+    },
+    "desktop": {
+      "columns": {
+        "$type": "number",
+        "$value": 12
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "{scale.24}"
+      },
+      "margin": {
+        "$type": "dimension",
+        "$value": "{scale.40}"
+      }
+    }
+  }
+}

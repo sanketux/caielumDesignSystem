@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable } from './blocks';
+
+<Meta title="Foundations/Layout" />
+
+# Layout
+
+Layouts are designed at three widths: mobile (390px), tablet (744px) and desktop (1440px).
+
+## Grids
+
+| Grid    | Columns | Gutter | Margin |
+| ------- | ------- | ------ | ------ |
+| Mobile  | 4       | 12px   | 16px   |
+| Tablet  | 8       | 24px   | 32px   |
+| Desktop | 12      | 24px   | 40px   |
+
+<TokenTable prefix="grid" />
+
+## Breakpoints
+
+The breakpoints are provisional until the browser and device policy is agreed. Tablet starts at 744px, the width of the tablet design frame. Desktop starts at 1024px, so laptops and landscape tablets get the desktop grid.
+
+CSS variables cannot be used inside media queries, so the breakpoint tokens are for JavaScript and documentation. The responsive spacing tokens already switch at these widths.
+
+<TokenTable prefix="breakpoint" />
+
+## Components fill their container
+
+Components take the width of the space they are placed in. Fixed widths belong to the layout, never to the component.
