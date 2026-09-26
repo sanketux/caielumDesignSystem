@@ -1,0 +1,70 @@
+---
+import { display, token } from '../foundations/tokens';
+
+export interface AnatomyPart {
+  name: string;
+  optional?: boolean;
+  /** Shown under the name, for example the icon wrapper it uses. */
+  note?: string;
+  specs: Array<{ property: string; token: string }>;
+}
+
+interface Props {
+  parts: AnatomyPart[];
+  caption: string;
+}
+const { parts, caption } = Astro.props;
+const isColour = (v: string) => /^#|^rgb/.test(v);
+---
+
+<div class="table-wrap">
+  <table class="table spec">
+    <caption class="visually-hidden">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">
+          <span class="visually-hidden">Number</span>
+        </th>
+        <th scope="col">Part</th>
+        <th scope="col">Property</th>
+        <th scope="col">Token</th>
+        <th scope="col">Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      {parts.map((part, i) =>
+        part.specs.map((spec, j) => {
+          const t = token(spec.token);
+          const value = display(t.value);
+          return (
+            <tr class:list={{ 'spec-start': j === 0 }}>
+              {j === 0 && (
+                <td rowspan={part.specs.length} class="spec-num">
+                  <span class="marker" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span class="visually-hidden">{i + 1}</span>
+                </td>
+              )}
+              {j === 0 && (
+                <th scope="rowgroup" rowspan={part.specs.length} class="spec-part">
+                  {part.name}
+                  {part.optional && <span class="spec-optional">Optional</span>}
+                  {part.note && <span class="spec-note">{part.note}</span>}
+                </th>
+              )}
+              <td>{spec.property}</td>
+              <td>
+                <code title={t.cssVar ?? undefined}>{t.name}</code>
+              </td>
+              <td class="spec-value">
+                {isColour(value) && <span class="swatch" style={`background:${value}`} />}
+                {value}
+              </td>
+            </tr>
+          );
+        }),
+      )}
+    </tbody>
+  </table>
+</div>

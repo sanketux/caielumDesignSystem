@@ -4,7 +4,19 @@ export interface NavItem {
   href: string;
   /** Shown beside the label, for components that are not built yet. */
   tag?: 'Soon';
+  /** Sections inside the page, shown as a folder in the sidebar. */
+  sections?: Array<{ id: string; label: string }>;
 }
+
+/** The tabs every component page has, in this order. The page and the sidebar both read it. */
+export const componentSections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'examples', label: 'Examples' },
+  { id: 'code', label: 'Code' },
+  { id: 'api', label: 'API' },
+  { id: 'accessibility', label: 'Accessibility' },
+  { id: 'tokens', label: 'Tokens' },
+];
 
 export interface NavGroup {
   title: string;
@@ -32,7 +44,7 @@ export const nav: NavGroup[] = [
   {
     title: 'Components',
     items: [
-      { label: 'Button', href: '/components/button/' },
+      { label: 'Button', href: '/components/button/', sections: componentSections },
       { label: 'Input field', href: '', tag: 'Soon' },
       { label: 'Select', href: '', tag: 'Soon' },
       { label: 'Listbox', href: '', tag: 'Soon' },

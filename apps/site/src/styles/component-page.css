@@ -400,6 +400,7 @@
 }
 .panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 48px;
   padding-top: 32px;
   scroll-margin-top: calc(var(--site-topbar) + 64px);
@@ -814,7 +815,7 @@
 }
 
 /* Code tab: setup steps and the component's source files */
-.source-head {
+.section-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -1039,4 +1040,94 @@
 .step-scroll pre {
   max-height: 232px;
   overflow: auto;
+}
+
+/* Anatomy: numbered drawing and a token table per size */
+.section-head + .anatomy {
+  margin-top: 16px;
+}
+.anatomy + [data-format] .table-wrap,
+.anatomy ~ [data-format] .table-wrap {
+  margin-top: 12px;
+}
+.marker {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2b2825;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+.spec td,
+.spec th {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.spec tbody tr:not(.spec-start) td {
+  border-top: 0;
+}
+.spec tbody tr.spec-start > * {
+  border-top: 1px solid var(--site-line);
+}
+.spec tbody td,
+.spec tbody th {
+  border-bottom: 0;
+}
+.spec .spec-num {
+  width: 1%;
+  padding-right: 0;
+}
+.spec .spec-part {
+  font-weight: 600;
+  color: var(--site-text);
+  text-align: left;
+  white-space: nowrap;
+}
+.spec-optional,
+.spec-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--site-quiet);
+}
+.spec-optional {
+  display: inline-block;
+  margin: 0 0 0 8px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--cai-color-neutral-100);
+  line-height: 18px;
+}
+.spec-value {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.spec-value .swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+
+/* Headings sit below the sticky top bar and tabs when jumped to. */
+.panel h2 {
+  scroll-margin-top: calc(var(--site-topbar) + 72px);
+}
+.anatomy svg {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.spec tbody th {
+  padding-left: 12px;
+  background: none;
+  font-size: 14px;
+  vertical-align: top;
+}
+.spec tbody td {
+  vertical-align: top;
 }

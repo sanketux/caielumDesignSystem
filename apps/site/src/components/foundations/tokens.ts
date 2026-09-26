@@ -30,3 +30,10 @@ export function display(value: unknown): string {
   }
   return String(value);
 }
+
+/** One token by name. Throws when it does not exist, so a renamed token fails the build. */
+export function token(name: string): DocToken {
+  const found = tokens.find((t) => t.name === name);
+  if (!found) throw new Error(`Unknown token: ${name}`);
+  return found;
+}
