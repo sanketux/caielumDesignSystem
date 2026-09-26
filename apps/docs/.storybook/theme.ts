@@ -3,7 +3,10 @@ import { create } from 'storybook/theming/create';
 // Light only, navy text, restrained gold accent, soft corners.
 export default create({
   base: 'light',
-  brandTitle: 'Caielum Design System',
+  brandTitle: 'Caielum Design System · back to the docs',
+  // The workshop is published inside the docs site, so the title leads back to it.
+  brandUrl: '/',
+  brandTarget: '_self',
   colorPrimary: '#133d63',
   colorSecondary: '#133d63',
   appBg: '#f4f0ed',

@@ -1,0 +1,25 @@
+---
+import '../../styles/foundations.css';
+import { byPrefix, lastSegment } from './tokens';
+
+interface Props {
+  ramp: string;
+}
+const { ramp } = Astro.props;
+const steps = byPrefix(`color.${ramp}`).filter(
+  (t) => t.type === 'color' && !t.name.includes('.alpha.') && !t.name.endsWith('.scrim'),
+);
+---
+
+<figure class="ramp">
+  <figcaption>{ramp}</figcaption>
+  <ol>
+    {steps.map((t) => (
+      <li>
+        <span class="ramp-swatch" style={`background: var(${t.cssVar})`} />
+        <b>{lastSegment(t.name)}</b>
+        <code>{String(t.value)}</code>
+      </li>
+    ))}
+  </ol>
+</figure>

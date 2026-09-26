@@ -1,11 +1,11 @@
-import { Meta } from '@storybook/addon-docs/blocks';
-import { TokenTable } from './blocks';
+---
+layout: ../../layouts/DocsLayout.astro
+title: Layout
+crumbs: Foundations
+lede: 'Layouts are designed at three widths: mobile (390px), tablet (744px) and desktop (1440px).'
+---
 
-<Meta title="Foundations/Layout" />
-
-# Layout
-
-Layouts are designed at three widths: mobile (390px), tablet (744px) and desktop (1440px).
+import TokenList from '../../components/foundations/TokenList.astro';
 
 ## Grids
 
@@ -15,7 +15,7 @@ Layouts are designed at three widths: mobile (390px), tablet (744px) and desktop
 | Tablet  | 8       | 24px   | 32px   |
 | Desktop | 12      | 24px   | 40px   |
 
-<TokenTable prefix="grid" />
+<TokenList prefix="grid" />
 
 ## Breakpoints
 
@@ -23,7 +23,7 @@ The breakpoints are provisional until the browser and device policy is agreed. T
 
 CSS variables cannot be used inside media queries, so the breakpoint tokens are for JavaScript and documentation. The responsive spacing tokens already switch at these widths.
 
-<TokenTable prefix="breakpoint" />
+<TokenList prefix="breakpoint" />
 
 ## Components fill their container
 

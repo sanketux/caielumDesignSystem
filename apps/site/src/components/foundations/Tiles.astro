@@ -1,0 +1,33 @@
+---
+import '../../styles/foundations.css';
+import { byPrefix, type DocToken } from './tokens';
+
+interface Props {
+  prefix: string;
+  names?: string[];
+  property: 'radius' | 'shadow' | 'gradient';
+  canvas?: boolean;
+}
+const { prefix, names, property, canvas } = Astro.props;
+const all = byPrefix(prefix);
+const shown = names
+  ? names.map((n) => all.find((t) => t.name === n)).filter((t): t is DocToken => Boolean(t))
+  : all;
+const style = (t: DocToken) =>
+  property === 'radius'
+    ? `border-radius: var(${t.cssVar})`
+    : property === 'shadow'
+      ? `box-shadow: var(${t.cssVar})`
+      : `background: var(${t.cssVar})`;
+---
+
+<ul class:list={['tiles', { 'tiles--canvas': canvas }]}>
+  {shown.map((t) => (
+    <li>
+      <span class={`tile tile--${property}`} style={style(t)} />
+      <code>{t.cssVar}</code>
+      {property === 'radius' && <span class="tile-note">{String(t.value)}</span>}
+      {t.description && <span class="tile-note">{t.description}</span>}
+    </li>
+  ))}
+</ul>

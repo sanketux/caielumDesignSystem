@@ -1,0 +1,27 @@
+---
+import '../../styles/foundations.css';
+import { byPrefix } from './tokens';
+
+interface Props {
+  group: string;
+}
+const styles = byPrefix(`text.${Astro.props.group}`);
+---
+
+<div class="type-scale">
+  {styles.map((t) => {
+    const v = t.value as Record<string, string | number>;
+    return (
+      <div class="type-row">
+        <div class={t.className ?? undefined}>Explore the Kerala backwaters</div>
+        <div class="type-meta">
+          <code>.{t.className}</code>
+          <span>
+            {v.fontSize} / {v.lineHeight} · weight {v.fontWeight}
+            {v.letterSpacing !== '0px' ? ` · tracking ${v.letterSpacing}` : ''}
+          </span>
+        </div>
+      </div>
+    );
+  })}
+</div>

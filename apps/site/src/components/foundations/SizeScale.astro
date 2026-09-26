@@ -1,0 +1,22 @@
+---
+import '../../styles/foundations.css';
+import { byPrefix } from './tokens';
+
+interface Props {
+  prefix: string;
+  /** Leave out tokens whose names contain any of these words. */
+  exclude?: string[];
+}
+const { prefix, exclude = [] } = Astro.props;
+const rows = byPrefix(prefix).filter((t) => !exclude.some((e) => t.name.includes(e)));
+---
+
+<ul class="size-scale">
+  {rows.map((t) => (
+    <li>
+      <code>{t.cssVar}</code>
+      <span class="size-bar" style={`width: var(${t.cssVar})`} />
+      <span>{String(t.value)}</span>
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,149 @@
+/* Foundation pages: colour ramps, type scale, size bars and tiles. */
+
+.token-list {
+  margin: 16px 0 24px;
+}
+.token-list td:first-child {
+  min-width: 220px;
+}
+.token-note {
+  display: block;
+  max-width: 52ch;
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--site-muted);
+}
+
+.ramp {
+  margin: 0 0 28px;
+}
+.ramp figcaption {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.ramp ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ramp li {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.ramp li b {
+  font-weight: 600;
+}
+.ramp li code,
+.type-meta code,
+.size-scale code,
+.tiles code {
+  font-family: var(--site-mono);
+  font-size: 12px;
+  color: var(--site-muted);
+}
+.ramp-swatch {
+  display: block;
+  height: 52px;
+  border: 1px solid rgb(17 15 14 / 0.06);
+  border-radius: 12px;
+}
+
+.type-scale {
+  display: grid;
+  gap: 20px;
+  margin: 16px 0 32px;
+}
+.type-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--site-muted);
+}
+
+.size-scale {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.size-scale li {
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) 1fr 48px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.size-bar {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--cai-color-secondary-sky-sky-main);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 24px;
+  margin: 16px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.tiles--canvas {
+  padding: 28px;
+  border-radius: 20px;
+  background: var(--cai-color-neutral-100);
+}
+.tiles li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+}
+.tiles li .tile {
+  justify-self: stretch;
+}
+.tile {
+  display: block;
+  height: 96px;
+  border-radius: 14px;
+  background: #fff;
+}
+.tile--radius {
+  border: 1px solid var(--cai-color-primary-300);
+  background: var(--cai-color-primary-50);
+}
+.tile-note {
+  font-size: 13px;
+  color: var(--site-muted);
+}
+
+@media (max-width: 640px) {
+  .size-scale li {
+    grid-template-columns: 1fr 48px;
+  }
+  .size-scale code {
+    grid-column: 1 / -1;
+  }
+}
+
+/* These are visual lists, not text lists: opt out of the long-form list spacing. */
+.prose :is(.tiles, .ramp ol, .size-scale) {
+  padding-left: 0;
+}
+.prose :is(.tiles, .ramp ol, .size-scale) > li {
+  max-width: none;
+  margin-top: 0;
+}
+.prose .tiles--canvas {
+  padding: 28px;
+}

@@ -1,0 +1,46 @@
+---
+import '../../styles/component-page.css';
+import '../../styles/foundations.css';
+import { byPrefix, display } from './tokens';
+
+interface Props {
+  prefix: string | string[];
+}
+const rows = byPrefix(Astro.props.prefix);
+const mode = (ref: string | undefined) => (ref ? ref.slice(1, -1) : '');
+---
+
+<div class="table-wrap token-list">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Token</th>
+        <th>Value</th>
+        <th>Points to</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((t) => (
+        <tr>
+          <td>
+            <code>{t.cssVar ?? `.${t.className}`}</code>
+            {t.description && <span class="token-note">{t.description}</span>}
+          </td>
+          <td>
+            <span class="token-cell">
+              {t.type === 'color' && <span class="swatch" style={`background: var(${t.cssVar})`} />}
+              <code>{display(t.value)}</code>
+            </span>
+            {t.modes && (
+              <span class="token-note">
+                Tablet <code>{mode(t.modes.tablet)}</code>, desktop{' '}
+                <code>{mode(t.modes.desktop)}</code>
+              </span>
+            )}
+          </td>
+          <td>{t.reference ? <code>{t.reference}</code> : '—'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
