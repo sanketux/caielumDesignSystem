@@ -1,0 +1,43 @@
+name: Bug report
+description: A component or token behaves differently from its documentation.
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component or token
+      placeholder: Button
+    validations:
+      required: true
+  - type: dropdown
+    id: implementation
+    attributes:
+      label: Implementation
+      options: [React, HTML and CSS, Both, Documentation only]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest steps or code that show the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What should happen, ideally quoting the documentation.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and package version
+      placeholder: Safari 19, iPhone 15, @caielum/react 0.1.0
