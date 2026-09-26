@@ -1,0 +1,11 @@
+---
+interface Props {
+  id: string;
+  first?: boolean;
+}
+const { id, first } = Astro.props;
+---
+
+<section class="panel" id={id} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={!first}>
+  <slot />
+</section>

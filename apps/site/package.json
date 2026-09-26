@@ -8,14 +8,26 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.0.2",
+    "@astrojs/react": "^7.0.0",
+    "@caielum/react": "workspace:*",
+    "@caielum/tokens": "workspace:*",
     "@caielum/web": "workspace:*",
-    "astro": "^7.3.5"
+    "astro": "^7.3.5",
+    "prismjs": "^1.30.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "typescript": "~6.0.3"
+    "@types/prismjs": "^1.26.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^30.1.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.2"
   }
 }

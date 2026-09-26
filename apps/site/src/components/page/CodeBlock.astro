@@ -1,0 +1,15 @@
+---
+import CopyButton from './CopyButton.astro';
+import { highlight, type Lang } from './highlight';
+
+interface Props {
+  code: string;
+  lang: Lang;
+}
+const { code, lang } = Astro.props;
+---
+
+<div class="code-block" data-code-panel>
+  <CopyButton />
+  <pre><code data-copy-source data-copy-text={code} set:html={highlight(code, lang)} /></pre>
+</div>

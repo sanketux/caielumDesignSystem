@@ -1,0 +1,39 @@
+---
+import CopyButton from './CopyButton.astro';
+import { highlight } from './highlight';
+
+interface Props {
+  title: string;
+  text: string;
+  stage: string;
+  react: string;
+  html: string;
+}
+const { title, text, stage, react, html } = Astro.props;
+---
+
+<article class="recipe" data-formats>
+  <div class="recipe-head">
+    <div>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </div>
+    <div class="recipe-actions">
+      <div class="seg-mini" role="group" aria-label="Code format">
+        <button type="button" data-format-btn="react">
+          React
+        </button>
+        <button type="button" data-format-btn="html">
+          HTML
+        </button>
+      </div>
+      <CopyButton />
+    </div>
+  </div>
+  <div class="recipe-stage" set:html={stage} />
+  <pre data-format="react"><code data-copy-source data-copy-text={react} set:html={highlight(react, 'react')} /></pre>
+  <pre
+    data-format="html"
+    hidden
+  ><code data-copy-source data-copy-text={html} set:html={highlight(html, 'html')} /></pre>
+</article>

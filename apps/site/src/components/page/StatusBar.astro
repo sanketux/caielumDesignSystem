@@ -1,0 +1,23 @@
+---
+interface Props {
+  statuses: string[];
+  note?: string;
+  facts: Array<{ label: string; value: string }>;
+}
+const { statuses, note, facts } = Astro.props;
+---
+
+<div class="meta-row">
+  {statuses.map((s) => (
+    <span class="pill pill--info pill--dot">{s}</span>
+  ))}
+  {note && <span class="pill pill--muted">{note}</span>}
+</div>
+<dl class="facts">
+  {facts.map((f) => (
+    <div class="fact">
+      <dt>{f.label}</dt>
+      <dd>{f.value}</dd>
+    </div>
+  ))}
+</dl>

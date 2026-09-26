@@ -1,0 +1,22 @@
+---
+interface Props {
+  label: string;
+  tabs: Array<{ id: string; label: string }>;
+}
+const { label, tabs } = Astro.props;
+---
+
+<div class="tabs" role="tablist" aria-label={label} data-tabs>
+  {tabs.map((tab, i) => (
+    <button
+      type="button"
+      role="tab"
+      id={`tab-${tab.id}`}
+      aria-controls={tab.id}
+      aria-selected={i === 0 ? 'true' : 'false'}
+      tabindex={i === 0 ? 0 : -1}
+    >
+      {tab.label}
+    </button>
+  ))}
+</div>
