@@ -40,6 +40,25 @@ React and HTML/CSS carry separate statuses. Being adopted by a product is a sepa
 
 Visual decisions are explored and approved in design. The released behaviour is whatever is in the repository. Approved changes arrive through a pull request that updates the tokens or code, the examples and this documentation together. Draft design work never changes a published package.
 
+## How work reaches a release
+
+`main` is always releasable. What is in production is the latest tagged release: the packages on npm and the documentation for that version.
+
+Every change is made on a short-lived branch and merged into `main` through a reviewed pull request. The prefix says what kind of change it is:
+
+| Prefix        | Use                                              | Merges into `main` |
+| ------------- | ------------------------------------------------ | ------------------ |
+| `feature/`    | Building or extending a component or capability. | Yes                |
+| `fix/`        | Correcting a specific defect.                    | Yes                |
+| `tokens/`     | Changing shared design values.                   | Yes                |
+| `docs/`       | Documentation only.                              | Yes                |
+| `chore/`      | Tooling and repository upkeep.                   | Yes                |
+| `experiment/` | Trying an idea that may be thrown away.          | No                 |
+
+A component is built in several small steps rather than on one long branch. Usable but unsettled work ships with the Experimental status. A successful experiment is rebuilt properly on a `feature/` branch.
+
+Release pull requests are opened automatically when changes are waiting; merging one publishes a new version.
+
 ## Support
 
 The current major version is supported, with migration guides from the previous one. A broader support commitment will follow real adoption.
