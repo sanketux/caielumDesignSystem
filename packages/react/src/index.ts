@@ -1,3 +1,4 @@
+export * from './BottomSheet';
 export * from './Button';
 export * from './CaielumIcons';
 export * from './Checkbox';

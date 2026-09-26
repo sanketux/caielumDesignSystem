@@ -52,9 +52,9 @@ export const nav: NavGroup[] = [
       { label: 'Radio', href: '/components/radio/', sections: componentSections },
       { label: 'Date picker', href: '/components/date-picker/', sections: componentSections },
       { label: 'Listbox', href: '/components/listbox/', sections: componentSections },
+      { label: 'Bottom sheet', href: '/components/bottom-sheet/', sections: componentSections },
       { label: 'Select', href: '', tag: 'Soon' },
       { label: 'Dialog', href: '', tag: 'Soon' },
-      { label: 'Bottom sheet', href: '', tag: 'Soon' },
     ],
   },
   {

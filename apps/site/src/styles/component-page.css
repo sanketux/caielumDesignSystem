@@ -1325,3 +1325,89 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Bottom sheet page: still sheets on a 390 by 745 phone screen */
+.pg-stage--phone {
+  padding: 24px 16px;
+}
+.pg-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--site-quiet);
+}
+.bs-phone {
+  position: relative;
+  flex-shrink: 0;
+  width: min(390px, 100%);
+  height: 745px;
+  overflow: hidden;
+  border: 1px solid var(--site-line);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--site-shadow);
+  isolation: isolate;
+  text-align: left;
+}
+.bs-phone .cai-bottom-sheet {
+  position: absolute;
+  inset: auto 0 0;
+}
+.bs-page {
+  display: grid;
+  gap: 14px;
+  padding: 64px 24px;
+}
+.bs-page span {
+  height: 14px;
+  border-radius: 7px;
+  background: #ece7e2;
+}
+.bs-page span:first-child {
+  width: 60%;
+  height: 24px;
+  border-radius: 8px;
+}
+.bs-page span:nth-child(3) {
+  width: 85%;
+}
+.bs-page span:nth-child(5) {
+  width: 70%;
+}
+.bs-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--cai-surface-bg-scrim);
+}
+/* Smaller pictures, same proportions. */
+.bs-phone--xs {
+  zoom: 0.36;
+}
+.bs-phone--sm {
+  zoom: 0.5;
+}
+.bs-phone--md {
+  zoom: 0.72;
+}
+.card-stage--sheet {
+  padding: 16px;
+}
+.bs-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+.bs-figure {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.bs-figure figcaption {
+  max-width: 160px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--site-quiet);
+  text-align: center;
+}
