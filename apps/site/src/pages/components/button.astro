@@ -1,0 +1,747 @@
+---
+import '../../styles/component-page.css';
+import ButtonPlayground from '../../components/button/ButtonPlayground';
+import {
+  INTENTS,
+  LOADING_SCRIPT,
+  SIZES,
+  toHtml,
+  toJsx,
+  type ButtonConfig,
+} from '../../components/button/buttonCode';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+
+const base: ButtonConfig = { intent: 'primary', size: 'md', content: 'label', label: 'Button' };
+const b = (patch: Partial<ButtonConfig>) => toHtml({ ...base, ...patch });
+
+const intentCards = [
+  { intent: 'primary', name: 'Primary', text: 'The one main action in a view.', label: 'Book now' },
+  {
+    intent: 'secondary',
+    name: 'Secondary',
+    text: 'An alternative beside a primary.',
+    label: 'Save for later',
+  },
+  {
+    intent: 'tertiary',
+    name: 'Tertiary',
+    text: 'Low emphasis, for dense areas such as cards.',
+    label: 'View details',
+  },
+  {
+    intent: 'destructive',
+    name: 'Destructive',
+    text: 'Deletes or cancels something. Confirm first.',
+    label: 'Cancel booking',
+  },
+] as const;
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: b({ label: 'Send enquiry' }) + b({ intent: 'secondary', label: 'Save for later' }),
+    text: 'One primary action, with a quieter alternative beside it.',
+  },
+  {
+    kind: 'dont',
+    stage: b({ label: 'Send enquiry' }) + b({ label: 'Save for later' }),
+    text: 'Two primary buttons compete. People cannot tell which one matters.',
+  },
+  {
+    kind: 'do',
+    stage: b({ label: 'Pay ₹48,500' }),
+    text: 'Start with a verb and say exactly what happens.',
+  },
+  {
+    kind: 'dont',
+    stage: b({ label: 'Click here to proceed' }),
+    text: 'A vague label makes people read around the button to understand it.',
+  },
+  {
+    kind: 'do',
+    stage: '<a class="fake-link" href="#overview">View itinerary</a>',
+    text: 'Going to another page is navigation, so use a link.',
+  },
+  {
+    kind: 'dont',
+    stage: b({ intent: 'tertiary', label: 'View itinerary', iconRight: 'arrow' }),
+    text: 'A button that only navigates breaks expectations for keyboard and screen reader users.',
+  },
+] as const;
+
+const names = {
+  primary: 'Primary',
+  secondary: 'Secondary',
+  tertiary: 'Tertiary',
+  destructive: 'Destructive',
+};
+
+const loading: ButtonConfig = {
+  ...base,
+  label: 'Sending enquiry',
+  state: 'loading',
+  type: 'submit',
+};
+const toolbar = (['heart', 'share', 'trash'] as const).map((icon, i) => ({
+  ...base,
+  size: 'sm' as const,
+  intent: 'tertiary' as const,
+  content: 'icon' as const,
+  icon,
+  label: ['Save to favourites', 'Share', 'Remove'][i]!,
+}));
+const recipes = [
+  {
+    title: 'Submit with loading',
+    text: 'Stays focusable while sending, and ignores a second click.',
+    stage: toHtml(loading),
+    react: `<Button type="submit" loading={isSending}>\n  {isSending ? 'Sending enquiry' : 'Send enquiry'}\n</Button>`,
+    html: toHtml(loading),
+  },
+  {
+    title: 'Confirm a destructive action',
+    text: 'The safe choice is the quieter button. The destructive one names what it destroys.',
+    stage: `<div class="mini-dialog"><h4>Cancel this booking?</h4><p>Kerala backwaters, 5 nights. Your deposit is refunded within 7 days.</p><div class="row-end">${b({ intent: 'tertiary', label: 'Keep booking' })}${b({ intent: 'destructive', label: 'Cancel booking' })}</div></div>`,
+    react: `${toJsx({ ...base, intent: 'tertiary', label: 'Keep booking' })}\n${toJsx({ ...base, intent: 'destructive', label: 'Cancel booking' })}`,
+    html: `${b({ intent: 'tertiary', label: 'Keep booking' })}\n${b({ intent: 'destructive', label: 'Cancel booking' })}`,
+  },
+  {
+    title: 'Card actions',
+    text: 'Small buttons suit dense cards on desktop. On touch screens their tap area grows to 44px.',
+    stage: `<div class="mini-card"><div class="img"></div><div class="body"><div class="muted">5 nights · Alleppey</div><div class="price">₹48,500</div><div class="row-end" style="margin-top:12px">${b({ size: 'sm', intent: 'tertiary', label: 'Details' })}${b({ size: 'sm', label: 'Book' })}</div></div></div>`,
+    react: `${toJsx({ ...base, size: 'sm', intent: 'tertiary', label: 'Details' })}\n${toJsx({ ...base, size: 'sm', label: 'Book' })}`,
+    html: `${b({ size: 'sm', intent: 'tertiary', label: 'Details' })}\n${b({ size: 'sm', label: 'Book' })}`,
+  },
+  {
+    title: 'Icon toolbar',
+    text: 'Icon-only buttons need a name. TypeScript will not compile one without it.',
+    stage: `<div class="toolbar">${toolbar.map((c) => toHtml(c)).join('')}</div>`,
+    react: toolbar.map((c) => toJsx(c)).join('\n'),
+    html: toolbar.map((c) => toHtml(c)).join('\n'),
+  },
+];
+
+const tabs = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'examples', label: 'Examples' },
+  { id: 'api', label: 'API' },
+  { id: 'accessibility', label: 'Accessibility' },
+  { id: 'tokens', label: 'Tokens' },
+];
+---
+
+<DocsLayout
+  title="Button"
+  crumbs="Components"
+  lede="Triggers an action: sending an enquiry, saving a choice, opening a dialog. To take people to another page, use a link."
+  prose={false}
+  wide
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Heights', value: '32 · 40 · 48 · 56' },
+        { label: 'Corner radius', value: '8 (xs, sm) · 12' },
+        { label: 'Touch target', value: '44px minimum' },
+        { label: 'Intents', value: 'Primary, secondary, tertiary, destructive' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <ButtonPlayground client:load />
+
+  <Tabs label="Button documentation" tabs={tabs} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the intent</h2>
+      <p class="sub">One primary button per view. Everything else steps down in weight.</p>
+      <div class="grid-4">
+        {intentCards.map((card) => (
+          <div class="card">
+            <div class="card-stage" set:html={b({ intent: card.intent, label: card.label })} />
+            <div class="card-body">
+              <h3>{card.name}</h3>
+              <p>{card.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real buttons, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">Medium size, drawn at one and a half times. Every measurement is a token.</p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 720 260"
+          role="img"
+          aria-label="Anatomy of a medium button: 48 high, 20 horizontal padding, 8 gap between icon and label, 12 corner radius, with optional leading and trailing icons around the label."
+        >
+          <defs>
+            <marker id="tick" markerWidth="6" markerHeight="6" refX="3" refY="3">
+              <path d="M3 0v6" stroke="#7e7974" stroke-width="1.2"></path>
+            </marker>
+          </defs>
+          <rect x="180" y="96" width="360" height="72" rx="18" fill="#133d63"></rect>
+          <rect
+            x="210"
+            y="117"
+            width="30"
+            height="30"
+            rx="6"
+            fill="none"
+            stroke="#a8d8f7"
+            stroke-dasharray="3 3"
+          ></rect>
+          <path
+            d="M218 132h14M225 125v14"
+            stroke="#fff"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          ></path>
+          <rect x="240" y="111" width="12" height="42" fill="#ffffff" opacity=".22"></rect>
+          <text
+            x="360"
+            y="140"
+            text-anchor="middle"
+            font-family="Aspekta, sans-serif"
+            font-weight="600"
+            font-size="24"
+            fill="#fff"
+          >
+            Send enquiry
+          </text>
+          <rect x="468" y="111" width="12" height="42" fill="#ffffff" opacity=".22"></rect>
+          <rect
+            x="480"
+            y="117"
+            width="30"
+            height="30"
+            rx="6"
+            fill="none"
+            stroke="#a8d8f7"
+            stroke-dasharray="3 3"
+          ></rect>
+          <path
+            d="M486 132h18M498 126l6 6-6 6"
+            stroke="#fff"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          ></path>
+          <rect x="180" y="96" width="30" height="72" fill="#fff" opacity=".08"></rect>
+          <rect x="510" y="96" width="30" height="72" fill="#fff" opacity=".08"></rect>
+          <g font-family="Aspekta, sans-serif" font-size="13" fill="#5e5a56">
+            <path d="M225 90V60h-60" fill="none" stroke="#b0a9a3"></path>
+            <text x="40" y="56">
+              Leading icon
+            </text>
+            <text x="40" y="72" fill="#7e7974">
+              optional, 20
+            </text>
+            <path d="M360 90V40" fill="none" stroke="#b0a9a3"></path>
+            <text x="360" y="32" text-anchor="middle">
+              Label · Body/md semibold
+            </text>
+            <path d="M495 90V60h60" fill="none" stroke="#b0a9a3"></path>
+            <text x="562" y="56">
+              Trailing icon
+            </text>
+            <text x="562" y="72" fill="#7e7974">
+              optional, 20
+            </text>
+            <path
+              d="M168 96v72"
+              stroke="#7e7974"
+              marker-start="url(#tick)"
+              marker-end="url(#tick)"
+            ></path>
+            <text x="160" y="137" text-anchor="end">
+              Height 48
+            </text>
+            <path
+              d="M180 190h30"
+              stroke="#7e7974"
+              marker-start="url(#tick)"
+              marker-end="url(#tick)"
+            ></path>
+            <text x="195" y="210" text-anchor="middle">
+              Padding 20
+            </text>
+            <path
+              d="M240 190h12"
+              stroke="#7e7974"
+              marker-start="url(#tick)"
+              marker-end="url(#tick)"
+            ></path>
+            <text x="246" y="228" text-anchor="middle">
+              Gap 8
+            </text>
+            <path d="M530 100q10 0 10 10" fill="none" stroke="#9b2a20" stroke-width="1.5"></path>
+            <text x="552" y="112">
+              Radius 12
+            </text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <h2>Every variant</h2>
+      <p class="sub">Four intents at four sizes, plus the square icon-only form.</p>
+      <div class="table-wrap">
+        <table class="table matrix">
+          <thead>
+            <tr>
+              <th>Intent</th>
+              {SIZES.map((s) => (
+                <th>{s}</th>
+              ))}
+              <th>Icon only</th>
+            </tr>
+          </thead>
+          <tbody>
+            {INTENTS.map((intent) => (
+              <tr>
+                <td>{names[intent]}</td>
+                {SIZES.map((size) => (
+                  <td set:html={b({ intent, size })} />
+                ))}
+                <td set:html={b({ intent, content: 'icon', icon: 'arrow', label: 'Next' })} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common arrangements, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Button props</h2>
+      <p class="sub">
+        Also accepts every native <code>&lt;button&gt;</code> attribute. The ref points to the
+        button element.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>children</code>
+                <span class="req">*</span>
+              </td>
+              <td>
+                <code>ReactNode</code>
+              </td>
+              <td>—</td>
+              <td class="desc">The visible label. Keep it short and start with a verb.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>intent</code>
+              </td>
+              <td>
+                <code>'primary' | 'secondary' | 'tertiary' | 'destructive'</code>
+              </td>
+              <td>
+                <code>'primary'</code>
+              </td>
+              <td class="desc">Visual weight.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>size</code>
+              </td>
+              <td>
+                <code>'xs' | 'sm' | 'md' | 'lg'</code>
+              </td>
+              <td>
+                <code>'md'</code>
+              </td>
+              <td class="desc">Height 32, 40, 48 or 56.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>iconLeft</code>
+              </td>
+              <td>
+                <code>ReactNode</code>
+              </td>
+              <td>—</td>
+              <td class="desc">Icon before the label. The spinner replaces it while loading.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>iconRight</code>
+              </td>
+              <td>
+                <code>ReactNode</code>
+              </td>
+              <td>—</td>
+              <td class="desc">Icon after the label.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>loading</code>
+              </td>
+              <td>
+                <code>boolean</code>
+              </td>
+              <td>
+                <code>false</code>
+              </td>
+              <td class="desc">Shows the spinner and ignores clicks. Stays focusable.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>disabled</code>
+              </td>
+              <td>
+                <code>boolean</code>
+              </td>
+              <td>
+                <code>false</code>
+              </td>
+              <td class="desc">Leaves the tab order and ignores clicks.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>type</code>
+              </td>
+              <td>
+                <code>'button' | 'submit' | 'reset'</code>
+              </td>
+              <td>
+                <code>'button'</code>
+              </td>
+              <td class="desc">Never submits a form unless you ask it to.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>IconButton props</h2>
+      <p class="sub">The same as Button, with an icon instead of a label.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>icon</code>
+                <span class="req">*</span>
+              </td>
+              <td>
+                <code>ReactNode</code>
+              </td>
+              <td>—</td>
+              <td class="desc">The icon. Hidden from screen readers.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>aria-label</code>
+                <span class="req">*</span>
+              </td>
+              <td>
+                <code>string</code>
+              </td>
+              <td>—</td>
+              <td class="desc">Names the action. TypeScript requires it.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>intent</code>, <code>size</code>, <code>loading</code>, <code>disabled</code>
+              </td>
+              <td colspan="2" class="desc">
+                As Button
+              </td>
+              <td class="desc">The square is as tall as a labelled button of the same size.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">For HTML and PHP pages. The stylesheet handles every visual state.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>cai-button</code>
+                <span class="req">*</span>
+              </td>
+              <td>
+                <code>&lt;button&gt;</code>
+              </td>
+              <td class="desc">Base styles.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>cai-button--primary</code> … <code>--destructive</code>
+              </td>
+              <td>
+                <code>&lt;button&gt;</code>
+              </td>
+              <td class="desc">Intent. Primary if omitted.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>cai-button--xs</code> … <code>--lg</code>
+              </td>
+              <td>
+                <code>&lt;button&gt;</code>
+              </td>
+              <td class="desc">Size. Medium if omitted.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>cai-button--icon-only</code>
+              </td>
+              <td>
+                <code>&lt;button&gt;</code>
+              </td>
+              <td class="desc">
+                Square form. Add <code>aria-label</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>cai-button__label</code>
+              </td>
+              <td>
+                <code>&lt;span&gt;</code>
+              </td>
+              <td class="desc">The text.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>cai-button__icon</code>
+              </td>
+              <td>
+                <code>&lt;span aria-hidden="true"&gt;</code>
+              </td>
+              <td class="desc">Wraps an SVG and sizes it.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>cai-button__spinner</code>
+              </td>
+              <td>
+                <code>&lt;span aria-hidden="true"&gt;</code>
+              </td>
+              <td class="desc">Loading indicator, in the leading position.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>aria-busy="true"</code> and <code>aria-disabled="true"</code>
+              </td>
+              <td>
+                <code>&lt;button&gt;</code>
+              </td>
+              <td class="desc">Loading. Your script must ignore clicks while they are set.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>disabled</code>
+              </td>
+              <td>
+                <code>&lt;button&gt;</code>
+              </td>
+              <td class="desc">Disabled look, out of the tab order.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Loading script for plain HTML</h2>
+      <p class="sub">
+        React handles this for you. On HTML and PHP pages, use this to switch the loading state.
+      </p>
+      <CodeBlock code={LOADING_SCRIPT} lang="js" />
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        A native <code>&lt;button&gt;</code>, so the browser provides all of this.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key or state</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span> / <span class="kbd">Shift</span> +{' '}
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">
+                Moves focus to and from the button. The focus ring appears for keyboard use only.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Enter</span> / <span class="kbd">Space</span>
+              </td>
+              <td class="desc">Activates the button.</td>
+            </tr>
+            <tr>
+              <td>While loading</td>
+              <td class="desc">
+                Keeps focus, so keyboard users stay in place. Activation is ignored.
+              </td>
+            </tr>
+            <tr>
+              <td>When disabled</td>
+              <td class="desc">Skipped by Tab.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Name</td>
+              <td class="desc">
+                The label, or <code>aria-label</code> on an icon-only button. Icons are hidden from
+                screen readers.
+              </td>
+            </tr>
+            <tr>
+              <td>Label contrast</td>
+              <td class="desc">Primary 11.2:1, secondary 11.2:1, destructive 5.16:1.</td>
+            </tr>
+            <tr>
+              <td>Focus ring</td>
+              <td class="desc">
+                A 2px white separator and a 2px navy outline, outside the button and matching its
+                corners. No layout shift.
+              </td>
+            </tr>
+            <tr>
+              <td>Touch</td>
+              <td class="desc">
+                xs and sm are drawn smaller than 44px. On touch screens their tap area is padded to
+                44px.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">Falls back to system colours.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Keyboard use, loading and disabled behaviour, and refs, for Button and IconButton.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks run against each state.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual keyboard and screen reader review, required before Stable.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Override these on a container to restyle the buttons inside it. The internal{' '}
+        <code>--_</code> variables are not public.
+      </p>
+      <TokenTable
+        prefix="button"
+        groups={['primary', 'secondary', 'tertiary', 'destructive', 'disabled']}
+        exclude={['marketing']}
+      />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>

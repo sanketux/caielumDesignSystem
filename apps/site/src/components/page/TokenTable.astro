@@ -1,0 +1,64 @@
+---
+import tokens from '@caielum/tokens/json';
+
+interface Props {
+  /** Token path prefix, such as "button". */
+  prefix: string;
+  /** Second path segments to offer as filters, such as intents. */
+  groups: string[];
+  exclude?: string[];
+}
+const { prefix, groups, exclude = [] } = Astro.props;
+
+interface DocToken {
+  name: string;
+  cssVar: string | null;
+  value: unknown;
+  reference: string | null;
+}
+const rows = (tokens as DocToken[]).filter(
+  (t) =>
+    t.name.startsWith(`${prefix}.`) && !exclude.some((e) => t.name.startsWith(`${prefix}.${e}`)),
+);
+const title = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+---
+
+<div data-token-table>
+  <div class="filter" role="group" aria-label="Filter tokens">
+    <button type="button" class="chip" data-token-filter="all" aria-pressed="true">
+      All
+    </button>
+    {groups.map((g) => (
+      <button type="button" class="chip" data-token-filter={g} aria-pressed="false">
+        {title(g)}
+      </button>
+    ))}
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Token</th>
+          <th>Value</th>
+          <th>Points to</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((t) => (
+          <tr data-token-group={t.name.split('.')[1]}>
+            <td>
+              <span class="token-cell">
+                <span class="swatch" style={`background: var(${t.cssVar})`} />
+                <code>{t.cssVar}</code>
+              </span>
+            </td>
+            <td>
+              <code>{String(t.value)}</code>
+            </td>
+            <td>{t.reference ? <code>{t.reference}</code> : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>

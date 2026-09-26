@@ -1,0 +1,28 @@
+---
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  react: string;
+  html: string;
+}
+const { react, html } = Astro.props;
+const oneLine = (s: string) => s.split('\n').filter(Boolean).join('   ·   ');
+---
+
+<div class="setup" data-formats>
+  <div class="seg-mini" role="group" aria-label="Setup for">
+    <button type="button" data-format-btn="react">
+      React
+    </button>
+    <button type="button" data-format-btn="html">
+      HTML
+    </button>
+  </div>
+  <code data-format="react" data-copy-source data-copy-text={react}>
+    {oneLine(react)}
+  </code>
+  <code data-format="html" data-copy-source data-copy-text={html} hidden>
+    {oneLine(html)}
+  </code>
+  <CopyButton />
+</div>
