@@ -6,32 +6,25 @@ import { highlight } from '../page/highlight';
 import { mirrorPseudoStates } from '../page/pseudoStates';
 import { DEMO, toReact, type PickerConfig } from './datePickerCode';
 
-const LEAD_DAYS = 15;
+/** An example rule for the playground. Each product sets its own. */
+const DAYS_AHEAD = 15;
 
-/** A live picker on today's real date, so the booking window is the real one. */
+/** A live picker on today's real date. */
 export default function DatePickerPlayground() {
   const [months, setMonths] = useState<1 | 2>(1);
   const [layout, setLayout] = useState<'auto' | 'side-by-side' | 'stacked'>('auto');
-  const [bookingWindow, setBookingWindow] = useState(true);
-  const [flexible, setFlexible] = useState(false);
+  const [earliest, setEarliest] = useState(true);
   const [dates, setDates] = useState<DateRange>({ start: null, end: null });
 
   useEffect(() => mirrorPseudoStates(), []);
-  const minDate = useMemo(() => addDays(todayDate(), LEAD_DAYS), []);
-  const liveNote = flexible
-    ? DEMO.flexibleNote
-    : bookingWindow
-      ? `We take bookings from ${formatShort(minDate)} - ${LEAD_DAYS} days ahead, so the trip is planned properly.`
-      : undefined;
+  const minDate = useMemo(() => addDays(todayDate(), DAYS_AHEAD), []);
 
   const cfg: PickerConfig = {
     months,
     layout,
     label: 'Travel dates',
-    leadDays: bookingWindow ? LEAD_DAYS : null,
-    disabled: flexible,
-    rangeLabel: flexible ? 'Flexible dates' : undefined,
-    note: flexible ? DEMO.flexibleNote : bookingWindow ? DEMO.note : undefined,
+    daysAhead: earliest ? DAYS_AHEAD : null,
+    note: earliest ? DEMO.note : undefined,
   };
   const code = toReact(cfg);
 
@@ -49,16 +42,14 @@ export default function DatePickerPlayground() {
           <div className="pg-stage">
             <div className="pg-frame pg-frame--picker">
               <DatePicker
-                key={`${months}-${bookingWindow}`}
+                key={`${months}-${layout}-${earliest}`}
                 months={months}
                 layout={layout}
                 label="Travel dates"
-                minDate={bookingWindow ? minDate : undefined}
+                minDate={earliest ? minDate : undefined}
                 value={dates}
                 onChange={setDates}
-                disabled={flexible}
-                rangeLabel={flexible ? 'Flexible dates' : undefined}
-                note={liveNote}
+                note={earliest ? `You can pick dates from ${formatShort(minDate)}.` : undefined}
               />
             </div>
           </div>
@@ -84,26 +75,16 @@ export default function DatePickerPlayground() {
             />
           )}
           <div className="pg-control">
-            <span className="pg-control-label">Rules</span>
+            <span className="pg-control-label">Limits</span>
             <div className="pg-chips">
-              <Toggle
-                on={bookingWindow}
-                label={`${LEAD_DAYS}-day booking window`}
-                onClick={() => setBookingWindow(!bookingWindow)}
-              />
-              <Toggle on={flexible} label="Flexible dates" onClick={() => setFlexible(!flexible)} />
-            </div>
-          </div>
-          <div className="pg-control">
-            <span className="pg-control-label">Dates</span>
-            <div className="pg-chips">
+              <Toggle on={earliest} label="Earliest date" onClick={() => setEarliest(!earliest)} />
               <button
                 type="button"
                 className="chip"
                 disabled={!dates.start}
                 onClick={() => setDates({ start: null, end: null })}
               >
-                Clear
+                Clear dates
               </button>
             </div>
           </div>

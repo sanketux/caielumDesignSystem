@@ -24,68 +24,71 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
 import caielumCss from '@caielum/web/caielum.css?url';
 
-const booking: PickerConfig = { label: 'Travel dates', leadDays: 15, note: DEMO.note };
+// The Figma demo month. The earliest date stands for any product rule; the number is an example.
+const limited: PickerConfig = { label: 'Travel dates', daysAhead: 15, note: DEMO.note };
 const range = { start: '2026-09-25', end: '2026-09-29' };
 const dualRange = { start: '2026-09-25', end: '2026-10-02' };
-const flexible: PickerConfig = {
-  ...booking,
-  disabled: true,
-  rangeLabel: 'Flexible dates',
-  note: DEMO.flexibleNote,
-};
 
 const choose = [
   {
     name: 'One month',
-    text: 'The default. It fits a phone and a form column, and most trips start and end in the same month or the next.',
-    stage: toHtml({ ...booking, ...range }),
+    text: 'The default. It fits a phone and a form column, with arrows to move between months.',
+    stage: toHtml({ ...limited, ...range }),
   },
   {
     name: 'Two months',
-    text: 'For trips that cross a month, where there is room. Side by side on tablets and desktops, stacked on phones.',
-    stage: toHtml({ ...booking, ...dualRange, months: 2, layout: 'stacked' }),
+    text: 'For ranges that cross a month. Side by side with arrows on tablets and desktops; on phones, a list of months that scrolls.',
+    stage: toHtml({ ...limited, ...dualRange, months: 2, layout: 'stacked' }),
   },
 ];
 
 const doDont = [
   {
     kind: 'do',
-    stage: toHtml(booking),
-    text: 'Say why days cannot be picked. The note names the first date that can.',
+    stage: toHtml(limited),
+    text: 'Say why days cannot be picked. The note names the earliest date that can.',
   },
   {
     kind: 'dont',
-    stage: toHtml({ ...booking, note: undefined }),
+    stage: toHtml({ ...limited, note: undefined }),
     text: 'Grey days with no explanation look broken.',
   },
   {
     kind: 'do',
-    stage: toHtml(flexible),
-    text: 'When dates do not apply, grey the whole calendar and say what happens instead.',
+    stage: toHtml({ ...limited, ...dualRange, months: 2, layout: 'stacked' }),
+    text: 'On a phone, stack the months. People scroll through them; there are no arrows to find.',
   },
   {
     kind: 'dont',
-    stage: toHtml({ ...booking, note: undefined, disabled: true }),
-    text: 'A grey calendar with no words leaves people stuck.',
+    stage: toHtml({ ...limited, ...dualRange, months: 2, layout: 'side-by-side' }),
+    text: 'Two months side by side on a phone squeeze each day below a comfortable tap size.',
   },
 ] as const;
 
 const recipes = [
   {
-    cfg: { ...booking, months: 2 } satisfies PickerConfig,
-    stageCfg: { ...booking, ...dualRange, months: 2, layout: 'side-by-side' } as PickerConfig,
-    title: 'Enquiry dates',
-    text: 'Two months with the 15-day booking window. The window is computed from today; check it again on the server.',
+    cfg: { ...limited, months: 2 } satisfies PickerConfig,
+    stageCfg: { ...limited, ...dualRange, months: 2, layout: 'side-by-side' } as PickerConfig,
+    title: 'Two months with an earliest date',
+    text: "The earliest date is your product's rule. Compute it from today, and check it again on the server.",
   },
   {
-    cfg: flexible,
-    stageCfg: flexible,
-    title: 'Flexible dates',
-    text: 'When someone ticks "My dates are flexible", disable the picker and swap the summary and note.',
+    cfg: {
+      ...limited,
+      maxDate: '2026-12-31',
+      note: 'You can pick dates from 23 Sep to 31 Dec.',
+    } satisfies PickerConfig,
+    stageCfg: {
+      ...limited,
+      maxDate: '2026-12-31',
+      note: 'You can pick dates from 23 Sep to 31 Dec.',
+    },
+    title: 'An earliest and a latest date',
+    text: 'For a season or a sale. The arrows stop at the first and last months.',
   },
   {
-    cfg: { ...booking, ...range } satisfies PickerConfig,
-    stageCfg: { ...booking, ...range },
+    cfg: { ...limited, ...range } satisfies PickerConfig,
+    stageCfg: { ...limited, ...range },
     title: 'Dates already chosen',
     text: 'Pass the saved range as defaultValue, or control it with value and onChange.',
   },
@@ -154,7 +157,7 @@ const anatomy: AnatomyPart[] = [
       { property: 'Colour', token: 'calendar.day.fg' },
       { property: 'Hover fill', token: 'calendar.day.bg-hover' },
       { property: 'Today ring', token: 'calendar.day.today-ring' },
-      { property: 'Outside the window', token: 'calendar.day.fg-disabled' },
+      { property: 'Before the earliest date', token: 'calendar.day.fg-disabled' },
     ],
   },
   {
@@ -182,20 +185,24 @@ const props = [
     'layout',
     "'auto' | 'side-by-side' | 'stacked'",
     "'auto'",
-    'Two months only. Auto puts them side by side from 744px wide.',
+    'Two months only. Side by side has arrows; stacked is a list that scrolls. Auto: side by side from 744px.',
+  ],
+  [
+    'stackedMonths',
+    'number',
+    '12',
+    'Stacked only: months in the list, from minDate. Stops at maxDate.',
   ],
   ['value', 'DateRange', '—', "The picked range, when you control it. Dates are 'YYYY-MM-DD'."],
   ['defaultValue', 'DateRange', '—', 'The range to start with, when the picker keeps its own.'],
   ['onChange', '(range: DateRange) => void', '—', 'Every pick. end is null until the second.'],
-  ['minDate', 'string', '—', 'The first date that can be picked, such as the booking window.'],
-  ['maxDate', 'string', '—', 'The last date that can be picked.'],
+  ['minDate', 'string', '—', 'The earliest date that can be picked. Your product sets it.'],
+  ['maxDate', 'string', '—', 'The latest date that can be picked.'],
   ['defaultMonth', 'string', '—', 'The month to open on. Else the start date, minDate, today.'],
   ['today', 'string', 'This device', 'Marks today. Set it when rendering on a server.'],
-  ['disabled', 'boolean', 'false', 'Greys the whole calendar. Say why in note.'],
   ['label', 'string', "'Dates'", 'Names the calendar for screen readers.'],
   ['placeholder', 'ReactNode', "'Select a date range'", 'The summary when nothing is picked.'],
-  ['rangeLabel', 'ReactNode', '—', 'Replaces the summary, such as "Flexible dates".'],
-  ['note', 'ReactNode', '—', 'A line under the grid, such as the booking window.'],
+  ['note', 'ReactNode', '—', 'A line under the calendar, such as why earlier days are grey.'],
   ['weekStartsOn', '0 | 1', '0', '0 starts weeks on Sunday, as in Figma; 1 on Monday.'],
 ] as const;
 
@@ -208,15 +215,17 @@ const helpers = [
 
 const classes = [
   ['cai-date-picker', '<div role="group">', 'The card. Add --dual for two months.'],
-  ['--side-by-side / --stacked', '<div>', 'Fixes the two-month layout.'],
-  ['cai-date-picker__month', '<div>', 'Two months only: one month with its header and grid.'],
-  ['cai-date-picker__header', '<div>', 'Month buttons and the month label.'],
+  ['--side-by-side', '<div>', 'Two months in a row, with arrows.'],
+  ['--stacked', '<div>', 'Months in a list that scrolls, with no arrows.'],
+  ['cai-date-picker__months', '<div>', 'Two months only: the months. Scrolls when stacked.'],
+  ['cai-date-picker__month', '<div>', 'One month with its header and grid.'],
+  ['cai-date-picker__header', '<div>', 'The month label, with the arrows when there are any.'],
   ['cai-date-picker__nav', '<button>', 'Previous or next month.'],
   ['cai-date-picker__summary', '<p aria-live>', 'The picked range.'],
   ['cai-date-picker__grid', '<table role="grid">', 'One month.'],
   ['cai-date-picker__cell--*', '<td aria-selected>', 'selected, range-start, in-range, range-end.'],
   ['cai-date-picker__day', '<button>', 'One day. aria-current="date" marks today.'],
-  ['aria-disabled="true"', '<button> / root', 'A day outside the window, or the whole calendar.'],
+  ['aria-disabled="true"', '<button>', 'A day before the earliest or after the latest date.'],
   ['cai-date-picker__note', '<p>', 'The line under the grid.'],
 ] as const;
 
@@ -238,6 +247,7 @@ const cssFiles = [
 const usage = `import { useState } from 'react';
 import { DatePicker, addDays, formatShort, todayDate, type DateRange } from './caielum/DatePicker';
 
+// Your product's rule, for example two weeks ahead.
 const minDate = addDays(todayDate(), 15);
 const [dates, setDates] = useState<DateRange>({ start: null, end: null });
 
@@ -247,7 +257,7 @@ const [dates, setDates] = useState<DateRange>({ start: null, end: null });
   minDate={minDate}
   value={dates}
   onChange={setDates}
-  note={\`We take bookings from \${formatShort(minDate)} - 15 days ahead, so the trip is planned properly.\`}
+  note={\`You can pick dates from \${formatShort(minDate)}.\`}
 />`;
 const cssImport = `// In your app's entry file, once
 import './styles/caielum.css';`;
@@ -256,7 +266,7 @@ import './styles/caielum.css';`;
 <DocsLayout
   title="Date picker"
   crumbs="Components"
-  lede="Picks a date range for a trip, in one month or two. It carries the booking rules: the booking window, and flexible dates."
+  lede="Picks a date range, in one month or two. Your product sets the earliest and latest dates; the picker shows and keeps to them."
   prose={false}
   sectionToc
 >
@@ -377,11 +387,8 @@ import './styles/caielum.css';`;
               </text>
             ))}
           </g>
-          <text x="76" y="244" font-family="Aspekta, sans-serif" font-size="12" fill="#98928d">
-            We take bookings from 23 Sep - 15 days ahead,
-          </text>
-          <text x="76" y="262" font-family="Aspekta, sans-serif" font-size="12" fill="#98928d">
-            so the trip is planned properly.
+          <text x="76" y="254" font-family="Aspekta, sans-serif" font-size="12" fill="#98928d">
+            You can pick dates from 23 Sep.
           </text>
           <g fill="none" stroke="#b0a9a3">
             <path d="M51 56H84M230 19V44M51 88H72M51 114H90M51 148H86M409 148H386M51 250H72"></path>
@@ -434,40 +441,41 @@ import './styles/caielum.css';`;
     </div>
 
     <div>
-      <p class="sub">The picker: empty, with a range, and disabled for flexible dates.</p>
+      <p class="sub">The picker: empty, a start date picked, and a range.</p>
       <div class="picker-states">
         <figure>
-          <div class="picker-stage" set:html={toHtml(booking)} />
+          <div class="picker-stage" set:html={toHtml(limited)} />
           <figcaption>Empty</figcaption>
         </figure>
         <figure>
-          <div class="picker-stage" set:html={toHtml({ ...booking, ...range })} />
-          <figcaption>Range selected</figcaption>
+          <div class="picker-stage" set:html={toHtml({ ...limited, start: '2026-09-25' })} />
+          <figcaption>Start picked</figcaption>
         </figure>
         <figure>
-          <div class="picker-stage" set:html={toHtml(flexible)} />
-          <figcaption>Disabled</figcaption>
+          <div class="picker-stage" set:html={toHtml({ ...limited, ...range })} />
+          <figcaption>Range selected</figcaption>
         </figure>
       </div>
     </div>
 
     <div>
       <p class="sub">
-        Two months: side by side from 744px wide, stacked below it. <code>layout</code> fixes
+        Two months. Side by side, from 744px wide: the arrows move both months. Stacked, below
+        744px: the months form a list that scrolls, with no arrows. <code>layout</code> fixes
         either.
       </p>
       <div class="picker-layouts">
         <figure>
           <div
             class="picker-stage"
-            set:html={toHtml({ ...booking, ...dualRange, months: 2, layout: 'side-by-side' })}
+            set:html={toHtml({ ...limited, ...dualRange, months: 2, layout: 'side-by-side' })}
           />
           <figcaption>Side by side</figcaption>
         </figure>
         <figure>
           <div
             class="picker-stage"
-            set:html={toHtml({ ...booking, ...dualRange, months: 2, layout: 'stacked' })}
+            set:html={toHtml({ ...limited, ...dualRange, months: 2, layout: 'stacked' })}
           />
           <figcaption>Stacked</figcaption>
         </figure>
@@ -611,7 +619,7 @@ import './styles/caielum.css';`;
     </div>
     <div>
       <h2>Date helpers</h2>
-      <p class="sub">Exported with the picker, for booking windows and summaries.</p>
+      <p class="sub">Exported with the picker, for earliest dates and summaries.</p>
       <div class="table-wrap">
         <table class="table">
           <tbody>
@@ -687,7 +695,7 @@ import './styles/caielum.css';`;
                 <span class="kbd">↓</span>
               </td>
               <td class="desc">
-                One day, or one week. The month changes when the focus leaves it.
+                One day, or one week. With arrows, the month changes when the focus leaves it.
               </td>
             </tr>
             <tr>
@@ -709,8 +717,14 @@ import './styles/caielum.css';`;
               <td class="desc">Picks the day: the start first, then the end.</td>
             </tr>
             <tr>
-              <td>Booking window</td>
+              <td>Earliest and latest dates</td>
               <td class="desc">The focus stops at the first and last days that can be picked.</td>
+            </tr>
+            <tr>
+              <td>Stacked months</td>
+              <td class="desc">
+                The list scrolls to keep the focused day in view. There are no arrows to tab past.
+              </td>
             </tr>
           </tbody>
         </table>
@@ -744,9 +758,7 @@ import './styles/caielum.css';`;
             </tr>
             <tr>
               <td>Unavailable days</td>
-              <td class="desc">
-                Announced as unavailable, and the note explains the booking window.
-              </td>
+              <td class="desc">Announced as unavailable, and the note says why.</td>
             </tr>
             <tr>
               <td>High contrast mode</td>
@@ -764,11 +776,15 @@ import './styles/caielum.css';`;
       <div class="evidence">
         <div class="ev">
           <b>Component tests</b>
-          <span>Picking, the booking window, keyboard, months, both layouts and disabled.</span>
+          <span>
+            Picking, earliest and latest dates, keyboard, months, and both two-month layouts.
+          </span>
         </div>
         <div class="ev">
           <b>axe checks</b>
-          <span>Automated accessibility checks on empty, picked, dual and disabled pickers.</span>
+          <span>
+            Automated accessibility checks on empty, picked, side-by-side and stacked pickers.
+          </span>
         </div>
         <div class="ev ev--pending">
           <b>Pending</b>

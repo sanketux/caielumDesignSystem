@@ -14,11 +14,11 @@ async function expectNoAxeViolations(container: HTMLElement) {
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
-// The Figma demo: today is 8 September 2026 and bookings open 15 days ahead.
-const booking = {
+// The Figma demo month: today is 8 September 2026 and the earliest date is 23 September.
+const limits = {
   today: '2026-09-08',
   minDate: '2026-09-23',
-  note: 'We take bookings from 23 Sep - 15 days ahead, so the trip is planned properly.',
+  note: 'You can pick dates from 23 Sep.',
 } satisfies Partial<DatePickerProps>;
 
 const day = (name: RegExp | string) => screen.getByRole('button', { name });
@@ -26,19 +26,19 @@ const cellOf = (button: HTMLElement) => button.closest('td')!;
 
 describe('DatePicker', () => {
   it('shows the month as a labelled grid with weekday names', async () => {
-    const { container } = render(<DatePicker {...booking} label="Travel dates" />);
+    const { container } = render(<DatePicker {...limits} label="Travel dates" />);
     expect(screen.getByRole('group', { name: 'Travel dates' })).toHaveClass('cai-date-picker');
     const grid = screen.getByRole('grid', { name: 'September 2026' });
     const headers = within(grid).getAllByRole('columnheader');
     expect(headers.map((h) => h.textContent)).toEqual(['S', 'M', 'T', 'W', 'T', 'F', 'S']);
     expect(headers[0]).toHaveAttribute('abbr', 'Sunday');
     expect(screen.getByText('Select a date range')).toBeInTheDocument();
-    expect(screen.getByText(booking.note)).toHaveClass('cai-date-picker__note');
+    expect(screen.getByText(limits.note)).toHaveClass('cai-date-picker__note');
     await expectNoAxeViolations(container);
   });
 
-  it('marks days outside the booking window, and today', () => {
-    render(<DatePicker {...booking} />);
+  it('marks days before the earliest date, and today', () => {
+    render(<DatePicker {...limits} />);
     expect(day(/22 September 2026/)).toHaveAttribute('aria-disabled', 'true');
     expect(day(/23 September 2026/)).not.toHaveAttribute('aria-disabled');
     const today = day(/^today, Tuesday 8 September 2026/);
@@ -47,7 +47,7 @@ describe('DatePicker', () => {
 
   it('picks a start and an end date, and summarises them', async () => {
     const onChange = vi.fn();
-    const { container } = render(<DatePicker {...booking} onChange={onChange} />);
+    const { container } = render(<DatePicker {...limits} onChange={onChange} />);
     await userEvent.click(day(/25 September/));
     expect(onChange).toHaveBeenLastCalledWith({ start: '2026-09-25', end: null });
     expect(cellOf(day(/25 September/))).toHaveClass('cai-date-picker__cell--selected');
@@ -66,9 +66,9 @@ describe('DatePicker', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('ignores days outside the booking window', async () => {
+  it('ignores days before the earliest date', async () => {
     const onChange = vi.fn();
-    render(<DatePicker {...booking} onChange={onChange} />);
+    render(<DatePicker {...limits} onChange={onChange} />);
     await userEvent.click(day(/20 September/));
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -76,7 +76,7 @@ describe('DatePicker', () => {
   it('works controlled', async () => {
     function Controlled() {
       const [range, setRange] = useState<DateRange>({ start: '2026-09-25', end: null });
-      return <DatePicker {...booking} value={range} onChange={setRange} />;
+      return <DatePicker {...limits} value={range} onChange={setRange} />;
     }
     render(<Controlled />);
     await userEvent.click(day(/28 September/));
@@ -86,7 +86,7 @@ describe('DatePicker', () => {
   it('has one tab stop in the grid and moves with the arrow keys', async () => {
     render(
       <>
-        <DatePicker {...booking} defaultValue={{ start: '2026-09-25', end: null }} />
+        <DatePicker {...limits} defaultValue={{ start: '2026-09-25', end: null }} />
         <button type="button">After</button>
       </>,
     );
@@ -100,7 +100,7 @@ describe('DatePicker', () => {
     expect(day(/\b3 October/)).toHaveFocus();
     expect(screen.getByRole('grid', { name: 'October 2026' })).toBeInTheDocument();
     await userEvent.keyboard('{ArrowUp}{Home}');
-    expect(day(/20 September/)).not.toHaveFocus(); // Clamped to the booking window.
+    expect(day(/20 September/)).not.toHaveFocus(); // Stops at the earliest date.
     expect(day(/23 September/)).toHaveFocus();
     await userEvent.keyboard('{End}');
     expect(day(/26 September/)).toHaveFocus();
@@ -111,18 +111,18 @@ describe('DatePicker', () => {
   });
 
   it('moves a month with Page Up and Page Down', async () => {
-    render(<DatePicker {...booking} defaultValue={{ start: '2026-09-25', end: null }} />);
+    render(<DatePicker {...limits} defaultValue={{ start: '2026-09-25', end: null }} />);
     day(/25 September/).focus();
     await userEvent.keyboard('{PageDown}');
     expect(day(/25 October/)).toHaveFocus();
     await userEvent.keyboard('{PageUp}');
     expect(day(/25 September/)).toHaveFocus();
     await userEvent.keyboard('{PageUp}');
-    expect(day(/23 September/)).toHaveFocus(); // Not before the booking window.
+    expect(day(/23 September/)).toHaveFocus(); // Not before the earliest date.
   });
 
-  it('pages between months, but not before the booking window or after maxDate', async () => {
-    render(<DatePicker {...booking} maxDate="2026-10-31" />);
+  it('pages between months, but not before the earliest date or after the latest', async () => {
+    render(<DatePicker {...limits} maxDate="2026-10-31" />);
     const previous = screen.getByRole('button', { name: 'Previous month' });
     const next = screen.getByRole('button', { name: 'Next month' });
     expect(previous).toHaveAttribute('aria-disabled', 'true');
@@ -136,18 +136,21 @@ describe('DatePicker', () => {
     expect(screen.getByRole('grid', { name: 'September 2026' })).toBeInTheDocument();
   });
 
-  it('shows two months with the summary above them', async () => {
+  it('shows two months side by side, with arrows to page through them', async () => {
     const { container } = render(
       <DatePicker
-        {...booking}
+        {...limits}
         months={2}
+        layout="side-by-side"
         defaultValue={{ start: '2026-09-25', end: '2026-10-02' }}
       />,
     );
-    expect(container.firstElementChild).toHaveClass('cai-date-picker', 'cai-date-picker--dual');
-    expect(screen.getAllByRole('grid').map((g) => g.getAttribute('aria-labelledby'))).toHaveLength(
-      2,
+    expect(container.firstElementChild).toHaveClass(
+      'cai-date-picker',
+      'cai-date-picker--dual',
+      'cai-date-picker--side-by-side',
     );
+    expect(screen.getAllByRole('grid')).toHaveLength(2);
     expect(screen.getByRole('grid', { name: 'October 2026' })).toBeInTheDocument();
     expect(container.querySelector('.cai-date-picker__summary')).toHaveTextContent(
       '25 Sep – 2 Oct',
@@ -159,34 +162,42 @@ describe('DatePicker', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('fixes the dual layout when asked', () => {
-    const { container } = render(<DatePicker {...booking} months={2} layout="stacked" />);
+  it('stacks months in a scrolling list with no arrows', async () => {
+    const { container } = render(<DatePicker {...limits} months={2} layout="stacked" />);
     expect(container.firstElementChild).toHaveClass('cai-date-picker--stacked');
+    expect(screen.queryByRole('button', { name: /month/ })).toBeNull();
+    const grids = screen.getAllByRole('grid');
+    expect(grids).toHaveLength(12);
+    expect(grids[0]).toHaveAccessibleName('September 2026');
+    expect(grids[11]).toHaveAccessibleName('August 2027');
+    await expectNoAxeViolations(container);
   });
 
-  it('greys the whole calendar and explains why when disabled', async () => {
-    const onChange = vi.fn();
-    const { container } = render(
+  it('stops the stacked list at the latest date, and keeps the focus inside it', async () => {
+    render(
       <DatePicker
-        {...booking}
-        disabled
-        rangeLabel="Flexible dates"
-        note="You've chosen flexible dates. We'll suggest the best departure and confirm it with you."
-        onChange={onChange}
+        {...limits}
+        months={2}
+        layout="stacked"
+        maxDate="2026-11-10"
+        defaultValue={{ start: '2026-11-05', end: null }}
       />,
     );
-    const group = screen.getByRole('group');
-    expect(group).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByText('Flexible dates')).toBeInTheDocument();
-    expect(day(/25 September/)).toHaveAttribute('aria-disabled', 'true');
-    expect(day(/25 September/)).toHaveAttribute('tabindex', '-1');
-    await userEvent.click(day(/25 September/));
-    expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Next month' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    await expectNoAxeViolations(container);
+    // From the earliest month, not the start date's, so earlier months are still reachable.
+    expect(screen.getAllByRole('grid')).toHaveLength(3);
+    expect(screen.getAllByRole('grid')[0]).toHaveAccessibleName('September 2026');
+    day(/\b5 November/).focus();
+    await userEvent.keyboard('{PageDown}');
+    expect(day(/10 November/)).toHaveFocus();
+    await userEvent.keyboard('{Shift>}{PageUp}{/Shift}');
+    expect(day(/23 September/)).toHaveFocus();
+    expect(screen.getByRole('grid', { name: 'September 2026' })).toBeInTheDocument();
+  });
+
+  it('chooses the layout from the screen width when left on auto', () => {
+    // jsdom has no matchMedia, as on a server, so auto starts stacked.
+    const { container } = render(<DatePicker {...limits} months={2} />);
+    expect(container.firstElementChild).toHaveClass('cai-date-picker--stacked');
   });
 
   it('opens on the month given, and can start weeks on Monday', () => {
@@ -197,7 +208,7 @@ describe('DatePicker', () => {
 
   it('passes props to the wrapper and forwards the ref', () => {
     const ref = createRef<HTMLDivElement>();
-    render(<DatePicker ref={ref} {...booking} className="extra" data-testid="dp" />);
+    render(<DatePicker ref={ref} {...limits} className="extra" data-testid="dp" />);
     expect(ref.current).toBe(screen.getByTestId('dp'));
     expect(ref.current).toHaveClass('cai-date-picker', 'extra');
   });
