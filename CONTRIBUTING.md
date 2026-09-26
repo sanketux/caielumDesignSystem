@@ -103,7 +103,7 @@ A pull request is the review record, even for a solo maintainer. Explain:
 - the problem and the expected outcome for users or developers,
 - what changed, linking the issue where there is one,
 - which components, tokens and implementations (React, HTML and CSS) are affected,
-- how you verified it: tests, and a preview for interface changes,
+- how you verified it: tests, and a preview for interface changes (Vercel posts a preview link of the documentation site on each pull request),
 - compatibility impact, documentation updates and the release note.
 
 ### Branch protection for `main`
