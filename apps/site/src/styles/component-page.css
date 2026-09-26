@@ -1094,6 +1094,10 @@
   font-weight: 400;
   color: var(--site-quiet);
 }
+.spec-none {
+  font-size: 12px;
+  color: var(--site-quiet);
+}
 .spec-optional {
   display: inline-block;
   margin: 0 0 0 8px;
@@ -1138,7 +1142,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
-.card-stage--field > .cai-input-field {
+.card-stage--field > :is(.cai-input-field, .cai-textarea) {
   width: 100%;
 }
 .soon-stage {
@@ -1152,7 +1156,7 @@
   color: var(--site-quiet);
 }
 .pg-field,
-.pg-field > .cai-input-field {
+.pg-field > :is(.cai-input-field, .cai-textarea) {
   width: 100%;
 }
 .pg-stage > .pg-frame--field {
@@ -1176,8 +1180,8 @@
 .matrix--fields td:not(:first-child) {
   width: 45%;
 }
-.dd-stage > .cai-input-field,
-.recipe .cai-input-field {
+.dd-stage > :is(.cai-input-field, .cai-textarea),
+.recipe :is(.cai-input-field, .cai-textarea) {
   width: min(320px, 100%);
 }
 @media (max-width: 900px) {

@@ -21,7 +21,7 @@ function Preview({ cfg }: { cfg: FieldConfig }) {
   );
 }
 
-function Segmented<T extends string>({
+export function Segmented<T extends string>({
   label,
   value,
   options,
@@ -60,7 +60,15 @@ function Segmented<T extends string>({
   );
 }
 
-function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+export function Toggle({
+  on,
+  label,
+  onClick,
+}: {
+  on: boolean;
+  label: string;
+  onClick: () => void;
+}) {
   return (
     <button type="button" className="chip" aria-pressed={on} onClick={onClick}>
       {label}

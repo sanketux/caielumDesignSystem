@@ -1,0 +1,173 @@
+/*
+ * Textarea
+ *
+ * <div class="cai-textarea">
+ *   <label class="cai-textarea__label" for="requests">
+ *     Special requests<span class="cai-textarea__required" aria-hidden="true">*</span>
+ *   </label>
+ *   <textarea class="cai-textarea__field" id="requests" aria-describedby="requests-message"></textarea>
+ *   <p class="cai-textarea__message" id="requests-message">Anything that would help us plan.</p>
+ * </div>
+ *
+ * The same three parts as the input field, with the same input tokens. The field starts
+ * 120 high, grows downward as people type, and can be dragged taller or shorter, never wider.
+ *
+ * States come from the textarea itself, so there is nothing else to add:
+ *   Hover and focus: the browser. Error: aria-invalid="true", with the error text in the message.
+ *   Disabled: the disabled attribute. Read-only: the readonly attribute. Neither can be resized.
+ * A label that is obvious from context can be hidden with cai-textarea__label--hidden. It is
+ * still read out, so never remove it.
+ * Keep the message element even when it is empty on fields that can error, so the form does
+ * not jump when an error appears.
+ */
+.cai-textarea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-6);
+  min-width: 0;
+  font-family: var(--cai-typography-body-family);
+}
+
+.cai-textarea__label {
+  display: flex;
+  gap: var(--cai-spacing-4);
+  font-size: var(--cai-typography-body-sm-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-body-sm-line-height);
+  color: var(--cai-input-label);
+}
+
+.cai-textarea__label--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cai-textarea__required {
+  color: var(--cai-input-required);
+}
+
+.cai-textarea__field {
+  --_border: var(--cai-input-border-default);
+  --_ring: 0px;
+
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  /* The Figma minimum. It is set directly there, not from a token. */
+  min-height: 120px;
+  margin: 0;
+  padding: var(--cai-spacing-12) var(--cai-spacing-16);
+  border: var(--cai-stroke-width-sm) solid var(--_border);
+  border-radius: var(--cai-radius-md);
+  background: var(--cai-input-bg-default);
+  /* The focus and error borders are 1.5px: the extra half pixel is drawn inside, so nothing moves. */
+  box-shadow: inset 0 0 0 var(--_ring) var(--_border);
+  outline: none;
+  font: inherit;
+  font-size: var(--cai-typography-body-md-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-md-line-height);
+  color: var(--cai-input-fg-value);
+  caret-color: var(--cai-input-border-focus);
+  /* Grows with the text where the browser supports it; elsewhere it scrolls. */
+  field-sizing: content;
+  resize: vertical;
+  transition:
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.cai-textarea__field::placeholder {
+  color: var(--cai-input-fg-placeholder);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .cai-textarea__field:hover {
+    --_border: var(--cai-input-border-hover);
+  }
+}
+
+.cai-textarea__field[aria-invalid='true'] {
+  --_border: var(--cai-input-border-error);
+  --_ring: calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm));
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-textarea__field:focus-visible {
+  --_border: var(--cai-input-border-focus);
+  --_ring: calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm));
+
+  outline: none;
+}
+
+/* An error keeps its colour while focused, so it is not lost when the person goes to fix it. */
+.cai-textarea__field[aria-invalid='true']:focus-visible {
+  --_border: var(--cai-input-border-error);
+}
+
+.cai-textarea__field:read-only:not(:disabled) {
+  --_border: transparent;
+  --_ring: 0px;
+
+  background: var(--cai-input-bg-readonly);
+  resize: none;
+}
+
+/* Read-only fields can still be focused and copied from, so they still show focus. */
+.cai-textarea__field:read-only:not(:disabled):focus-visible {
+  --_border: var(--cai-input-border-focus);
+  --_ring: calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm));
+}
+
+.cai-textarea__field:disabled {
+  --_border: var(--cai-input-border-default);
+  --_ring: 0px;
+
+  background: var(--cai-input-bg-disabled);
+  color: var(--cai-input-fg-disabled);
+  -webkit-text-fill-color: var(--cai-input-fg-disabled);
+  cursor: not-allowed;
+  resize: none;
+}
+
+.cai-textarea__field:disabled::placeholder {
+  color: var(--cai-input-fg-disabled);
+}
+
+.cai-textarea__message {
+  min-height: var(--cai-typography-body-xs-line-height);
+  margin: 0;
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+  color: var(--cai-input-helper);
+}
+
+.cai-textarea:has(.cai-textarea__field[aria-invalid='true']) .cai-textarea__message {
+  color: var(--cai-input-error-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-textarea__field {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-textarea__field {
+    border-color: FieldText;
+  }
+
+  .cai-textarea__field:focus-visible {
+    outline: var(--cai-stroke-width-lg) solid Highlight;
+  }
+
+  .cai-textarea__field:disabled {
+    border-color: GrayText;
+  }
+}
