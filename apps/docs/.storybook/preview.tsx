@@ -21,17 +21,9 @@ const preview: Preview = {
     options: {
       storySort: {
         order: [
-          'Getting started',
-          ['Introduction', 'Installation'],
           'Foundations',
           ['Colour', 'Typography', 'Spacing and shape', 'Elevation and gradients', 'Layout'],
           'Components',
-          'Guides',
-          [
-            'Accessibility and interaction',
-            'Contributing and governance',
-            'Releases and migration',
-          ],
         ],
       },
     },

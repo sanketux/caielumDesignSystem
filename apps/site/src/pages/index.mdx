@@ -1,12 +1,26 @@
-import { Meta } from '@storybook/addon-docs/blocks';
-
-<Meta title="Getting started/Introduction" />
-
-# Caielum Design System
-
-Shared foundations and core components for Caielum's products. This site explains what each part is for, how it behaves, and how to install and use it.
+---
+layout: ../layouts/DocsLayout.astro
+title: Caielum Design System
+wide: true
+lede: "Shared foundations and core components for Caielum's products. This site explains what each part is for, how it behaves, and how to install and use it."
+---
 
 The system is being built ahead of product development. It has not been adopted by a product yet; the holiday packages product is the intended first adopter.
+
+<div class="cards">
+  <a class="card-link" href="/getting-started/installation/">
+    <b>Install</b>
+    <span>React packages, or one stylesheet for HTML and PHP pages.</span>
+  </a>
+  <a class="card-link" href="/workshop/?path=/docs/foundations-colour--overview">
+    <b>Foundations</b>
+    <span>Colour, type, spacing, elevation and layout, straight from the tokens.</span>
+  </a>
+  <a class="card-link" href="/workshop/?path=/docs/components-button--overview">
+    <b>Components</b>
+    <span>Usage, behaviour, live examples and code. Button is first.</span>
+  </a>
+</div>
 
 ## What is in scope
 
@@ -30,7 +44,7 @@ Both use the same tokens and the same stylesheet, so they look identical.
 
 ## Status
 
-Each implementation carries its own lifecycle status. See [Contributing and governance](?path=/docs/guides-contributing-and-governance--overview) for what each status means.
+Each implementation carries its own lifecycle status. See [Contributing and governance](/guides/contributing/) for what each status means.
 
 | Part                  | React        | HTML and CSS | Notes                                                                                 |
 | --------------------- | ------------ | ------------ | ------------------------------------------------------------------------------------- |

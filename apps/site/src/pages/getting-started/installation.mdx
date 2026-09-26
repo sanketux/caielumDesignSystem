@@ -1,18 +1,11 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+---
+layout: ../../layouts/DocsLayout.astro
+title: Installation
+crumbs: Getting started
+lede: Install the React packages, or link one stylesheet for HTML and PHP pages.
+---
 
-<Meta title="Getting started/Installation" />
-
-# Installation
-
-<div
-  className="cai-text-body-sm-regular"
-  style={{
-    padding: 16,
-    borderRadius: 12,
-    background: 'var(--cai-alert-notice-bg)',
-    border: '1px solid var(--cai-alert-notice-border)',
-  }}
->
+<div class="callout">
   <strong>Not yet published.</strong> The packages below build and pass their tests in the
   repository, but they are not on npm yet. The npm scope is provisional until its availability is
   confirmed. Until then, work inside the repository.
@@ -69,7 +62,7 @@ PHP renders the markup on the server; the stylesheet handles every visual state.
 
 The system uses **Aspekta** for body, heading and label text and **Ubuntu Bold** for display text. The stylesheet names these fonts but does not load them. Load both in your app; until they load, text falls back to the system sans-serif font.
 
-How the font files are distributed is still being decided. This documentation site loads Ubuntu and currently shows Aspekta's fallback.
+How the font files will be distributed with the packages is still being decided. This documentation site hosts both fonts for its own pages.
 
 ## Tokens only
 

@@ -10,14 +10,15 @@ You need Node.js 22.12 or later (see `.nvmrc`) and pnpm 10.
 corepack enable
 pnpm install
 pnpm build
-pnpm docs        # documentation site at http://localhost:6006
+pnpm site        # documentation site at http://localhost:4321
+pnpm docs        # workshop (Storybook) at http://localhost:6006
 ```
 
 Before you open a pull request, run everything CI runs:
 
 ```bash
 pnpm check       # format, lint, build, typecheck, test
-pnpm docs:build  # the documentation site must build too
+pnpm docs:build && pnpm site:build  # the workshop and the site must build too
 ```
 
 ## Where things live
@@ -27,7 +28,8 @@ pnpm docs:build  # the documentation site must build too
 | A token value or new token | `packages/tokens/src/*.tokens.json`, never `dist/` |
 | Component styles           | `packages/web/src/components/`                     |
 | React component            | `packages/react/src/<Component>/`, with its tests  |
-| Documentation and examples | `apps/docs/src/`                                   |
+| Documentation pages        | `apps/site/src/pages/`                             |
+| Workshop stories           | `apps/docs/src/`                                   |
 | Consumer examples          | `examples/`                                        |
 
 A change is complete when every affected part moves together: token source, CSS, React, tests, documentation and examples.
@@ -47,7 +49,7 @@ A change is complete when every affected part moves together: token source, CSS,
 - Style with tokens only. `packages/web` tests fail if a stylesheet uses a variable that does not exist.
 - Class names start with `cai-` and follow `block__part--modifier`. Internal custom properties start with `--_` and are not public API.
 - Add tests for behaviour (keyboard, focus, states) and an axe check for each state.
-- Document the component in `apps/docs/src/components/`: purpose, do's and don'ts, anatomy, states, accessibility, React API, HTML markup, tokens and known limitations.
+- Document the component on the site (`apps/site`), and add workshop stories in `apps/docs/src/components/`. The page covers purpose, do's and don'ts, anatomy, states, accessibility, React API, HTML markup, tokens and known limitations.
 
 ## Branches
 
