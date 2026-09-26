@@ -1,0 +1,333 @@
+/*
+ * Bottom sheet
+ *
+ * A modal panel that rises from the bottom of a phone screen, for a short secondary choice: sort,
+ * filters, a select list, traveller counts, tier selection. Tablets and desktops use Dialog.
+ * Built by @caielum/react's BottomSheet, which also adds drag to dismiss.
+ *
+ * <dialog class="cai-bottom-sheet" id="tier-sheet" aria-labelledby="tier-sheet-title"
+ *         aria-describedby="tier-sheet-subtitle">
+ *   <div class="cai-bottom-sheet__grabber" aria-hidden="true"></div>
+ *   <div class="cai-bottom-sheet__header">
+ *     <div class="cai-bottom-sheet__copy">
+ *       <h2 class="cai-bottom-sheet__title" id="tier-sheet-title">Choose your tier</h2>
+ *       <p class="cai-bottom-sheet__subtitle" id="tier-sheet-subtitle">…</p>
+ *     </div>
+ *     <button class="cai-bottom-sheet__close" type="button" aria-label="Close">…</button>
+ *   </div>
+ *   <div class="cai-bottom-sheet__body">…</div>
+ *   <div class="cai-bottom-sheet__footer">…</div>
+ * </dialog>
+ *
+ * Open it with showModal(). The browser then keeps focus inside, closes it on Escape and returns
+ * focus to the trigger. A tap on the backdrop should close it too.
+ *
+ * Compact hugs its content. --tall is fixed at 600, or 85% of the visible height on a smaller
+ * screen, and its body scrolls. The body is the scroll container and has no padding: list rows
+ * bring their own 16px inset; put anything else in cai-bottom-sheet__inset, which adds 16px at the
+ * sides and stacks what is inside.
+ * --scrolled draws the hairline under the header once the body scrolls (scrollTop > 0).
+ * __header--hidden hides the header on screen but keeps the title for screen readers; the hairline
+ * then goes under the grabber. __close--hidden hides the close button until it has keyboard focus.
+ * --draggable marks the grabber and header as drag handles.
+ *
+ * Motion: it slides up over 250ms, or fades with reduced motion. There are no motion tokens yet.
+ */
+.cai-bottom-sheet {
+  --_motion: 250ms;
+  --_height: min(600px, calc(0.85 * var(--_viewport, 100dvh)));
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  /* Sheets are for phones. The cap keeps one readable if it reaches a wider screen. */
+  max-inline-size: var(--cai-breakpoint-tablet);
+  max-block-size: var(--_height);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-start-start-radius: var(--cai-radius-2xl);
+  border-start-end-radius: var(--cai-radius-2xl);
+  background: var(--cai-dialog-bg);
+  box-shadow: var(--cai-elevation-3);
+  color: var(--cai-surface-text-primary);
+  font-family: var(--cai-typography-body-family);
+}
+
+.cai-bottom-sheet--tall {
+  block-size: var(--_height);
+}
+
+/* Pinned to the bottom of the screen, above the on-screen keyboard when there is one. */
+.cai-bottom-sheet:is(dialog) {
+  position: fixed;
+  inset: auto 0 var(--_keyboard, 0px);
+  margin-inline: auto;
+  transition:
+    transform var(--_motion) ease-out,
+    overlay var(--_motion) allow-discrete,
+    display var(--_motion) allow-discrete;
+}
+
+.cai-bottom-sheet:is(dialog):not([open]) {
+  display: none;
+  transform: translateY(100%);
+}
+
+@starting-style {
+  .cai-bottom-sheet:is(dialog)[open] {
+    transform: translateY(100%);
+  }
+}
+
+.cai-bottom-sheet::backdrop {
+  background: var(--cai-surface-bg-scrim);
+  opacity: 0;
+  transition:
+    opacity var(--_motion) ease-out,
+    overlay var(--_motion) allow-discrete,
+    display var(--_motion) allow-discrete;
+}
+
+.cai-bottom-sheet[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .cai-bottom-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The page behind stays put while a sheet is open. */
+:root:has(.cai-bottom-sheet:modal) {
+  overflow: hidden;
+}
+
+.cai-bottom-sheet__grabber {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  padding-block: var(--cai-spacing-8);
+}
+
+.cai-bottom-sheet__grabber::before {
+  content: '';
+  inline-size: var(--cai-scale-36);
+  block-size: var(--cai-scale-4);
+  border-radius: var(--cai-radius-xs);
+  background: var(--cai-border-color-default);
+}
+
+.cai-bottom-sheet__header {
+  --_pad-top: var(--cai-spacing-4);
+  --_top: var(--_pad-top);
+
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: var(--cai-spacing-16);
+  padding: var(--_top) var(--cai-spacing-16) var(--cai-spacing-16);
+}
+
+.cai-bottom-sheet--tall .cai-bottom-sheet__header {
+  --_pad-top: var(--cai-spacing-12);
+
+  align-items: center;
+  padding-block-end: var(--cai-spacing-12);
+}
+
+/* With no grabber, the title stays where the grabber would have put it, clear of the corners. */
+.cai-bottom-sheet__header:first-child {
+  --_top: calc(var(--_pad-top) + 2 * var(--cai-spacing-8) + var(--cai-scale-4));
+}
+
+.cai-bottom-sheet__header--hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The hairline is a state, not decoration: it shows only once the body has scrolled. */
+.cai-bottom-sheet--scrolled .cai-bottom-sheet__header,
+.cai-bottom-sheet--scrolled:has(.cai-bottom-sheet__header--hidden) .cai-bottom-sheet__grabber {
+  box-shadow: inset 0 calc(-1 * var(--cai-stroke-width-sm)) 0 var(--cai-border-color-subtle);
+}
+
+.cai-bottom-sheet--draggable .cai-bottom-sheet__grabber,
+.cai-bottom-sheet--draggable .cai-bottom-sheet__header {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cai-bottom-sheet__copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--cai-spacing-4);
+  min-inline-size: 0;
+}
+
+.cai-bottom-sheet__title {
+  margin: 0;
+  font-family: var(--cai-typography-heading-family);
+  font-size: var(--cai-typography-heading-lg-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-heading-lg-line-height);
+  color: var(--cai-dialog-title);
+  overflow-wrap: break-word;
+}
+
+.cai-bottom-sheet__subtitle {
+  margin: 0;
+  font-size: var(--cai-typography-body-sm-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-sm-line-height);
+  color: var(--cai-dialog-subtitle);
+  overflow-wrap: break-word;
+}
+
+.cai-bottom-sheet__close {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: var(--cai-scale-36);
+  block-size: var(--cai-scale-36);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cai-radius-full);
+  background: transparent;
+  color: var(--cai-dialog-close-icon);
+  cursor: pointer;
+}
+
+/* 36 drawn, 44 to tap. */
+.cai-bottom-sheet__close::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--cai-scale-36) - var(--cai-scale-44)) / 2);
+}
+
+@media (hover: hover) {
+  .cai-bottom-sheet__close:hover {
+    background: var(--cai-dialog-close-bg-hover);
+  }
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-bottom-sheet__close:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-lg);
+}
+
+/* Out of the flow, so showing it on keyboard focus does not move the header. */
+.cai-bottom-sheet__close--hidden {
+  position: absolute;
+  inset-block-start: var(--_top);
+  inset-inline-end: var(--cai-spacing-16);
+  background: var(--cai-dialog-bg);
+}
+
+.cai-bottom-sheet__close--hidden:not(:focus-visible) {
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The scroll container. No padding at the sides: the content brings its own inset. */
+.cai-bottom-sheet__body {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cai-bottom-sheet--tall .cai-bottom-sheet__body {
+  flex: 1 1 0;
+}
+
+/* Non-list content, such as fields, text or a group of radios, goes in the 16px inset. List rows
+   carry their own 16px, so they go straight in the body. */
+.cai-bottom-sheet__inset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-8);
+  padding-inline: var(--cai-spacing-16);
+}
+
+/* Room for the last row to clear the footer's shadow. */
+.cai-bottom-sheet--tall .cai-bottom-sheet__body:not(:last-child) {
+  padding-block-end: var(--cai-spacing-32);
+}
+
+/* With no footer, the last row clears the home indicator. */
+.cai-bottom-sheet__body:last-child {
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+}
+
+.cai-bottom-sheet__footer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--cai-spacing-8);
+  padding: var(--cai-spacing-16) var(--cai-spacing-16)
+    max(var(--cai-spacing-32), env(safe-area-inset-bottom, 0px));
+  background: var(--cai-dialog-bg);
+}
+
+/* Tall only: the content scrolls under it. No elevation token points up, so this is Figma's. */
+.cai-bottom-sheet--tall .cai-bottom-sheet__footer {
+  box-shadow: 0 -2px 8px 0 rgb(10 15 23 / 8%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-bottom-sheet:is(dialog) {
+    transition:
+      opacity var(--_motion) ease-out,
+      overlay var(--_motion) allow-discrete,
+      display var(--_motion) allow-discrete;
+  }
+
+  .cai-bottom-sheet:is(dialog):not([open]) {
+    opacity: 0;
+    transform: none;
+  }
+
+  @starting-style {
+    .cai-bottom-sheet:is(dialog)[open] {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-bottom-sheet {
+    border-block-start: var(--cai-stroke-width-sm) solid CanvasText;
+  }
+
+  .cai-bottom-sheet__grabber::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .cai-bottom-sheet__close:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .cai-bottom-sheet__footer {
+    border-block-start: var(--cai-stroke-width-sm) solid CanvasText;
+  }
+}

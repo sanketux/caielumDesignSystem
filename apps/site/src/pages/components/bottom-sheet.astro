@@ -1,0 +1,934 @@
+---
+import '../../styles/component-page.css';
+import BottomSheetPlayground from '../../components/bottom-sheet/BottomSheetPlayground';
+import {
+  toHtml,
+  toPreview,
+  toReact,
+  toScript,
+  toTrigger,
+  type SheetConfig,
+  type SheetContent,
+} from '../../components/bottom-sheet/bottomSheetCode';
+import {
+  checkboxGroup,
+  inPhone,
+  radioGroup,
+  REGIONS,
+  SORTS,
+  STAYS,
+  TIERS,
+} from '../../components/bottom-sheet/sheetExamples';
+import { toHtml as fieldHtml } from '../../components/input-field/inputFieldCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const SUBTITLE = 'Every tier is a full trip. The difference is where you stay.';
+
+const tier: SheetConfig = {
+  id: 'tier-sheet',
+  size: 'compact',
+  title: 'Choose your tier',
+  subtitle: SUBTITLE,
+  footer: 'Apply',
+};
+const tierContent = radioGroup('tier-sheet', 'tier', TIERS);
+
+const stay: SheetConfig = {
+  id: 'stay-sheet',
+  size: 'tall',
+  title: 'Choose your stay',
+  subtitle: 'Prices change with the stay you pick.',
+  footer: 'Apply',
+};
+const stayContent = radioGroup('stay-sheet', 'stay', STAYS);
+
+const regions: SheetConfig = {
+  id: 'region-sheet',
+  size: 'tall',
+  title: 'Regions',
+  subtitle: 'Pick as many as you like.',
+  footer: 'Show 24 trips',
+};
+const regionContent = checkboxGroup('region-sheet', 'regions', REGIONS);
+
+const sort: SheetConfig = {
+  id: 'sort-sheet',
+  size: 'compact',
+  title: 'Sort trips',
+  showClose: true,
+};
+const sortContent = radioGroup('sort-sheet', 'sort', SORTS);
+
+type PhoneOptions = Parameters<typeof inPhone>[1];
+const phone = (cfg: SheetConfig, content: SheetContent, options?: PhoneOptions) =>
+  inPhone(toPreview(cfg, content.html), options);
+const htmlFor = (cfg: SheetConfig, content: SheetContent, trigger: string) =>
+  [toTrigger(cfg.id, trigger), toHtml(cfg, content.html), toScript(cfg.id)].join('\n\n');
+
+const choose = [
+  {
+    name: 'Bottom sheet',
+    text: 'A short secondary choice on a phone: sort, filters, a select list, traveller counts, tier selection.',
+    stage: phone(tier, tierContent, { className: 'bs-phone--xs' }),
+  },
+  {
+    name: 'Dialog',
+    text: 'The same content on tablets and desktops, 744px and wider. Coming soon.',
+    stage: '<div class="soon-stage">Dialog</div>',
+  },
+  {
+    name: 'Full screen',
+    text: 'Trip builder steps and any form with several parts. In a sheet, the keyboard covers the footer.',
+    stage: '<div class="soon-stage">A full-screen view</div>',
+  },
+];
+
+const form = (id: string, label: string, type = 'text') =>
+  fieldHtml({ id, label, type, content: 'empty', showMessage: false, helperText: null });
+const formContent: SheetContent = {
+  html: [
+    '<div class="cai-bottom-sheet__inset">',
+    form('df-name', 'Full name'),
+    form('df-email', 'Email', 'email'),
+    form('df-phone', 'Phone', 'tel'),
+    '</div>',
+  ].join('\n'),
+  jsx: '',
+};
+const banded = (html: string) =>
+  html.replace(
+    'class="cai-bottom-sheet__body"',
+    'class="cai-bottom-sheet__body" style="background: #f4f0ed; padding-block: 16px"',
+  );
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: phone(tier, tierContent, { className: 'bs-phone--sm' }),
+    text: 'Keep it to one short choice, with one action.',
+  },
+  {
+    kind: 'dont',
+    stage: phone(
+      { id: 'df', size: 'compact', title: 'Your details', footer: 'Send enquiry' },
+      formContent,
+      { className: 'bs-phone--sm' },
+    ),
+    text: 'A form in a sheet loses its footer the moment the keyboard opens. Use a full screen.',
+  },
+  {
+    kind: 'do',
+    stage: phone({ ...stay, scrolled: true }, stayContent, {
+      className: 'bs-phone--sm',
+      scrollTo: 96,
+    }),
+    text: 'Let the hairline under the header separate scrolled content. It shows only once the list moves.',
+  },
+  {
+    kind: 'dont',
+    stage: inPhone(banded(toPreview(stay, stayContent.html)), { className: 'bs-phone--sm' }),
+    text: 'Never fill the content area to separate it: the sheet reads as three bands.',
+  },
+] as const;
+
+const behaviours = [
+  [
+    'Two sizes',
+    'Compact hugs its content. Tall is fixed and its content scrolls. They are two behaviours: pick Tall when the list can outgrow the screen.',
+  ],
+  [
+    'Height',
+    'Tall is 600px, or 85% of the visible height on a smaller phone. Compact stops growing at the same height. Never size a sheet in vh: the address bar makes 100vh taller than the screen.',
+  ],
+  [
+    'Scrolling',
+    'Only the content scrolls, and reaching its end does not scroll the page behind. The page stays put while the sheet is open.',
+  ],
+  [
+    'Hairline',
+    'A line under the header shows once the content has scrolled, and not at rest. With the header off, it goes under the grabber.',
+  ],
+  [
+    'Footer',
+    'Opaque. In Tall, a soft shadow above it, and the content ends with 32px of space so the last row clears it.',
+  ],
+  [
+    'Safe area',
+    "The footer's bottom padding is 32px, or the home indicator's height if that is larger. With no footer, the content clears the indicator.",
+  ],
+  [
+    'Keyboard',
+    'React lifts the sheet above the on-screen keyboard and fits it into the space left. Still, keep inputs out of sheets where you can.',
+  ],
+  [
+    'Closing',
+    'The close button, Escape, a tap on the backdrop, or in React a drag down by the grabber or header: past a quarter of the height, or a quick flick. Anything less snaps back.',
+  ],
+  ['Motion', 'Slides up over 250ms, easing out. With reduced motion it fades instead.'],
+  [
+    'Focus',
+    'Moves into the sheet, stays there while it is open, and goes back to the trigger. Never stack sheets.',
+  ],
+] as const;
+
+const recipes = [
+  {
+    title: 'One choice, then Apply',
+    text: 'Compact, so it hugs three rows. The radios sit in the 16px inset and the title names the group.',
+    stage: phone(tier, tierContent, { className: 'bs-phone--md' }),
+    react: toReact(tier, tierContent, 'Choose tier'),
+    html: htmlFor(tier, tierContent, 'Choose tier'),
+  },
+  {
+    title: 'A long list',
+    text: 'Tall, so the list scrolls under the header and the footer stays in reach.',
+    stage: phone({ ...regions, scrolled: true }, regionContent, {
+      className: 'bs-phone--md',
+      scrollTo: 120,
+    }),
+    react: toReact(regions, regionContent, 'Regions'),
+    html: htmlFor(regions, regionContent, 'Regions'),
+  },
+  {
+    title: 'No footer',
+    text: 'The choice applies as soon as it is picked. People close the sheet when they are done, so the close button shows.',
+    stage: phone(sort, sortContent, { className: 'bs-phone--md' }),
+    react: toReact(sort, sortContent, 'Sort'),
+    html: htmlFor(sort, sortContent, 'Sort'),
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Sheet',
+    specs: [
+      { property: 'Corner radius, top', token: 'radius.2xl' },
+      { property: 'Fill', token: 'dialog.bg' },
+      { property: 'Shadow', token: 'elevation.3' },
+      { property: 'Backdrop', token: 'surface.bg.scrim' },
+      { property: 'Tall height, Compact limit', value: 'min(600px, 85dvh)' },
+      { property: 'Widest', token: 'breakpoint.tablet' },
+    ],
+  },
+  {
+    name: 'Grabber',
+    optional: true,
+    specs: [
+      { property: 'Bar', token: 'scale.36' },
+      { property: 'Bar height', token: 'scale.4' },
+      { property: 'Bar radius', token: 'radius.xs' },
+      { property: 'Bar colour', token: 'border-color.default' },
+      { property: 'Padding, top and bottom', token: 'spacing.8' },
+    ],
+  },
+  {
+    name: 'Header',
+    optional: true,
+    specs: [
+      { property: 'Padding, sides and bottom', token: 'spacing.16' },
+      { property: 'Padding, top', token: 'spacing.4' },
+      { property: 'Padding, Tall, top and bottom', token: 'spacing.12' },
+      { property: 'Title size', token: 'typography.heading.lg.size' },
+      { property: 'Title colour', token: 'dialog.title' },
+      { property: 'Subtitle size', token: 'typography.body.sm.size' },
+      { property: 'Subtitle colour', token: 'dialog.subtitle' },
+      { property: 'Gap, title to subtitle', token: 'spacing.4' },
+      { property: 'Hairline, when scrolled', token: 'border-color.subtle' },
+    ],
+  },
+  {
+    name: 'Close',
+    optional: true,
+    specs: [
+      { property: 'Size', token: 'scale.36' },
+      { property: 'Tap area', token: 'scale.44' },
+      { property: 'Icon', token: 'dialog.close.icon' },
+      { property: 'Fill, hover', token: 'dialog.close.bg-hover' },
+      { property: 'Focus ring', token: 'border-color.focus' },
+    ],
+  },
+  {
+    name: 'Content',
+    note: 'The scroll container',
+    specs: [
+      { property: 'Padding', value: 'None' },
+      { property: 'Inset for non-list content', token: 'spacing.16' },
+      { property: 'Space at the end, Tall', token: 'spacing.32' },
+    ],
+  },
+  {
+    name: 'Footer',
+    optional: true,
+    specs: [
+      { property: 'Padding, top and sides', token: 'spacing.16' },
+      { property: 'Padding, bottom', token: 'spacing.32' },
+      { property: 'Fill', token: 'dialog.bg' },
+      { property: 'Shadow, Tall', value: '0 −2 8 #0a0f17 8%' },
+    ],
+  },
+];
+
+const props = [
+  [
+    'open',
+    'boolean',
+    '—',
+    'Shown when true. The sheet closes only when you set it to false.',
+    true,
+  ],
+  [
+    'onClose',
+    '(reason) => void',
+    '—',
+    "Asks to close, with the reason: 'close-button', 'escape', 'backdrop' or 'drag'. Set open to false, or keep it open to confirm first.",
+    true,
+  ],
+  ['title', 'ReactNode', '—', 'Names the sheet. Always set it, even with hideHeader.', true],
+  ['subtitle', 'ReactNode', '—', "A line under the title, read out as the sheet's description."],
+  [
+    'size',
+    "'compact' | 'tall'",
+    "'compact'",
+    'Compact hugs its content. Tall is fixed and scrolls.',
+  ],
+  ['footer', 'ReactNode', '—', 'Actions under the content, such as a large Button.'],
+  ['hideHeader', 'boolean', 'false', 'Hides the header on screen. The title is still read out.'],
+  [
+    'showClose',
+    'boolean',
+    'false',
+    'Shows the close button. Without it, the button appears only on keyboard focus.',
+  ],
+  [
+    'showGrabber',
+    'boolean',
+    'true',
+    'Shows the grabber and turns on drag. With it off, the close button always shows.',
+  ],
+  ['closeLabel', 'string', "'Close'", "The close button's accessible name."],
+  [
+    'initialFocus',
+    'RefObject',
+    '—',
+    'Focused on open, such as the chosen option. Otherwise the first control is.',
+  ],
+] as const;
+
+const classes = [
+  ['cai-bottom-sheet', '<dialog>', 'The sheet. Open it with showModal().', true],
+  ['--tall', 'cai-bottom-sheet', 'Tall: fixed height, the content scrolls.'],
+  [
+    '--scrolled',
+    'cai-bottom-sheet',
+    'The hairline under the header. Add it once the content scrolls.',
+  ],
+  [
+    'cai-bottom-sheet__grabber',
+    '<div aria-hidden="true">',
+    'The grabber. Decoration in HTML, which has no drag.',
+  ],
+  [
+    'cai-bottom-sheet__header',
+    '<div>',
+    'Title, subtitle and close. Add --hidden to hide it on screen only.',
+    true,
+  ],
+  ['cai-bottom-sheet__title', '<h2>', 'Names the sheet, through aria-labelledby.', true],
+  ['cai-bottom-sheet__subtitle', '<p>', 'Describes it, through aria-describedby.'],
+  [
+    'cai-bottom-sheet__close',
+    '<button aria-label="Close">',
+    'Closes it. Always show it in HTML.',
+    true,
+  ],
+  ['cai-bottom-sheet__body', '<div>', 'The content, and the scroll container. No padding.', true],
+  [
+    'cai-bottom-sheet__inset',
+    '<div>',
+    'Wraps non-list content in 16px at the sides and stacks it.',
+  ],
+  ['cai-bottom-sheet__footer', '<div>', 'Actions under the content.'],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/CaielumIcons/glyphs.tsx', 'caielum/CaielumIcons/glyphs.tsx'),
+  source('packages/react/src/BottomSheet/BottomSheet.tsx', 'caielum/BottomSheet/BottomSheet.tsx'),
+  source('packages/react/src/BottomSheet/index.ts', 'caielum/BottomSheet/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/bottom-sheet.css', 'bottom-sheet.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { useState } from 'react';
+import { BottomSheet } from './caielum/BottomSheet';
+
+export function TierPicker() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Choose tier
+      </button>
+      <BottomSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Choose your tier"
+        subtitle="Every tier is a full trip. The difference is where you stay."
+      >
+        {/* List rows go straight in. Anything else goes in the 16px inset. */}
+        <div className="cai-bottom-sheet__inset">…</div>
+      </BottomSheet>
+    </>
+  );
+}`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = htmlFor(tier, tierContent, 'Choose tier');
+---
+
+<DocsLayout
+  title="Bottom sheet"
+  crumbs="Components"
+  lede="A panel that rises from the bottom of a phone screen for a short secondary choice, such as sort, filters or a select list. Tablets and desktops use Dialog."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Sizes', value: 'Compact hugs · Tall 600' },
+        { label: 'Corner radius', value: 'radius.2xl' },
+        { label: 'Elevation', value: 'elevation.3' },
+        { label: 'Script', value: 'React, or a few lines on HTML pages' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <BottomSheetPlayground client:load />
+
+  <Tabs label="Bottom sheet documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right surface</h2>
+      <p class="sub">A sheet is for phones, and for a choice that is secondary to the page.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--sheet" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Two behaviours</h2>
+      <p class="sub">
+        Compact and Tall are not two sizes. One hugs its content and never scrolls; the other is
+        fixed and its content scrolls.
+      </p>
+      <div class="bs-row">
+        <figure class="bs-figure">
+          <Fragment set:html={phone(tier, tierContent, { className: 'bs-phone--sm' })} />
+          <figcaption>Compact: as tall as its content.</figcaption>
+        </figure>
+        <figure class="bs-figure">
+          <Fragment set:html={phone(stay, stayContent, { className: 'bs-phone--sm' })} />
+          <figcaption>Tall: 600px, and the list scrolls between header and footer.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token, except the two values below that Figma sets directly.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 520 340"
+          role="img"
+          aria-label="A compact bottom sheet with its six parts numbered. The table below lists each part's tokens."
+        >
+          <path
+            d="M70 340V44a24 24 0 0 1 24-24h332a24 24 0 0 1 24 24v296z"
+            fill="#fff"
+            stroke="#e8e3de"
+          ></path>
+          <rect x="242" y="28" width="36" height="4" rx="2" fill="#d8d2cd"></rect>
+          <text
+            x="88"
+            y="68"
+            font-family="Aspekta, sans-serif"
+            font-size="20"
+            font-weight="600"
+            fill="#133d63"
+          >
+            Choose your tier
+          </text>
+          <text x="88" y="92" font-family="Aspekta, sans-serif" font-size="13" fill="#7e7974">
+            Every tier is a full trip.
+          </text>
+          <circle cx="414" cy="62" r="16" fill="#f4f0ed"></circle>
+          <path
+            d="M408 56l12 12M420 56l-12 12"
+            stroke="#110f0e"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          ></path>
+          <rect
+            x="70"
+            y="110"
+            width="380"
+            height="120"
+            fill="#fbfaf9"
+            stroke="#d8d2cd"
+            stroke-dasharray="4 4"
+          ></rect>
+          <text
+            x="260"
+            y="175"
+            font-family="Aspekta, sans-serif"
+            font-size="13"
+            fill="#7e7974"
+            text-anchor="middle"
+          >
+            Content
+          </text>
+          <rect x="88" y="246" width="344" height="48" rx="10" fill="#133d63"></rect>
+          <text
+            x="260"
+            y="276"
+            font-family="Aspekta, sans-serif"
+            font-size="15"
+            font-weight="600"
+            fill="#fff"
+            text-anchor="middle"
+          >
+            Apply
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M44 300H68M278 30H474M88 80H44M430 62H474M450 170H474M432 270H474"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [32, 300],
+              [486, 30],
+              [32, 80],
+              [486, 62],
+              [486, 170],
+              [486, 270],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a bottom sheet: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>States and options</h2>
+      <p class="sub">
+        The hairline is a state, not decoration. The close button is for sheets that should not rely
+        on drag.
+      </p>
+      <div class="bs-row">
+        <figure class="bs-figure">
+          <Fragment set:html={phone(stay, stayContent, { className: 'bs-phone--xs' })} />
+          <figcaption>At rest: no line under the header.</figcaption>
+        </figure>
+        <figure class="bs-figure">
+          <Fragment
+            set:html={phone({ ...stay, scrolled: true }, stayContent, {
+              className: 'bs-phone--xs',
+              scrollTo: 96,
+            })}
+          />
+          <figcaption>Scrolled: a hairline under the header.</figcaption>
+        </figure>
+        <figure class="bs-figure">
+          <Fragment
+            set:html={phone({ ...stay, hideHeader: true, scrolled: true }, stayContent, {
+              className: 'bs-phone--xs',
+              scrollTo: 96,
+            })}
+          />
+          <figcaption>Header off: the hairline goes under the grabber.</figcaption>
+        </figure>
+        <figure class="bs-figure">
+          <Fragment
+            set:html={phone({ ...tier, showClose: true }, tierContent, {
+              className: 'bs-phone--xs',
+            })}
+          />
+          <figcaption>Close shown, with the grabber or instead of it.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>How it behaves</h2>
+      <p class="sub">From the Figma dev rules, built in.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            {behaviours.map(([topic, rule]) => (
+              <tr>
+                <td>{topic}</td>
+                <td class="desc">{rule}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Pictures of real sheets, drawn with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">
+        Common uses, ready to copy in either format. The content is yours; these use Radio and
+        Checkbox.
+      </p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work. The close button uses CaielumIcons.
+            </p>
+            <p class="step-note">
+              Next.js App Router: BottomSheet keeps state, so the file that renders it needs{' '}
+              <code>'use client';</code>. The package build adds it for you.
+            </p>
+          </li>
+          <li>
+            <p>
+              Import and render. The sheet follows <code>open</code>; set it back to false in{' '}
+              <code>onClose</code>.
+            </p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the trigger, the sheet and the script. The sheet is a native dialog, so the
+              browser keeps focus inside, closes it on Escape and returns focus to the trigger. The
+              script opens it, closes it on a backdrop tap and draws the hairline. There is no drag,
+              so the close button always shows.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>BottomSheet props</h2>
+      <p class="sub">
+        Also accepts every native <code>&lt;dialog&gt;</code> attribute, such as{' '}
+        <code>className</code>. The ref points to the dialog.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Modifiers go on the element named in the second column.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        A native modal <code>&lt;dialog&gt;</code>, so the browser provides most of this.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key or action</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Opening</td>
+              <td class="desc">
+                Focus moves to the first control in the sheet, or to <code>initialFocus</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">
+                Moves through the sheet only. The page behind cannot be reached while it is open.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Esc</span>
+              </td>
+              <td class="desc">Asks to close it, as the close button does.</td>
+            </tr>
+            <tr>
+              <td>Closing</td>
+              <td class="desc">Focus goes back to the control that opened the sheet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Name and description</td>
+              <td class="desc">
+                A dialog, named by its title and described by its subtitle. A hidden header is still
+                read.
+              </td>
+            </tr>
+            <tr>
+              <td>Close button</td>
+              <td class="desc">
+                Always there for screen readers and the keyboard, even when the grabber stands in
+                for it on screen. It shows when it has keyboard focus.
+              </td>
+            </tr>
+            <tr>
+              <td>Touch</td>
+              <td class="desc">
+                The close button is 36px, with a 44px tap area. Drag is never the only way out.
+              </td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">
+                With reduced motion, the sheet fades in and out instead of sliding.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                A system-colour line marks the top of the sheet and the footer, and the grabber and
+                focus ring use system colours.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Naming, the close button, Escape, the backdrop, staying open on request, drag and snap
+            back, the hairline, the footer, focus on open and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks with the header shown and hidden.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>
+            The subtitle colour (dialog.subtitle) is 4.31:1 on white, under the 4.5:1 minimum for
+            its 15px text. Manual screen reader review on iOS and Android is still to do.
+          </span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Shared with Dialog. The sheet also uses elevation.3, radius.2xl, surface.bg.scrim and the
+        border colours in the anatomy.
+      </p>
+      <TokenTable prefix="dialog" groups={['close']} exclude={['border', 'divider']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
