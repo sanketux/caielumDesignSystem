@@ -7,23 +7,19 @@ export interface PickerConfig {
   months?: 1 | 2;
   layout?: DatePickerProps['layout'];
   label?: string;
-  /** Opens bookings this many days after today, as the enquiry form does. */
-  leadDays?: number | null;
+  /** Sets the earliest date this many days after today. The number is the product's rule. */
+  daysAhead?: number | null;
   maxDate?: string;
   start?: string | null;
   end?: string | null;
-  disabled?: boolean;
-  rangeLabel?: string;
   note?: string;
 }
 
-/** The Figma demo month: today is 8 September 2026 and bookings open 15 days ahead. */
+/** The Figma demo month: today is 8 September 2026 and the earliest date is 23 September. */
 export const DEMO = {
   today: '2026-09-08',
   minDate: '2026-09-23',
-  note: 'We take bookings from 23 Sep - 15 days ahead, so the trip is planned properly.',
-  flexibleNote:
-    "You've chosen flexible dates. We'll suggest the best departure and confirm it with you.",
+  note: 'You can pick dates from 23 Sep.',
 };
 
 const jsxString = (s: string) => (s.includes('"') ? `{${JSON.stringify(s)}}` : `"${s}"`);
@@ -36,12 +32,10 @@ export function toHtml(cfg: PickerConfig): string {
       layout={cfg.layout}
       label={cfg.label}
       today={DEMO.today}
-      minDate={cfg.leadDays ? DEMO.minDate : undefined}
+      minDate={cfg.daysAhead ? DEMO.minDate : undefined}
       maxDate={cfg.maxDate}
       defaultMonth="2026-09-01"
       defaultValue={{ start: cfg.start ?? null, end: cfg.end ?? null }}
-      disabled={cfg.disabled}
-      rangeLabel={cfg.rangeLabel}
       note={cfg.note}
     />,
   );
@@ -53,32 +47,28 @@ export function toJsx(cfg: PickerConfig): string {
   if (cfg.months === 2) props.push('months={2}');
   if (cfg.months === 2 && cfg.layout && cfg.layout !== 'auto') props.push(`layout="${cfg.layout}"`);
   if (cfg.label) props.push(`label=${jsxString(cfg.label)}`);
-  if (cfg.leadDays) props.push('minDate={minDate}');
+  if (cfg.daysAhead) props.push('minDate={minDate}');
   if (cfg.maxDate) props.push(`maxDate="${cfg.maxDate}"`);
   if (cfg.start)
     props.push(
       `defaultValue={{ start: "${cfg.start}", end: ${cfg.end ? `"${cfg.end}"` : 'null'} }}`,
     );
-  if (cfg.disabled) props.push('disabled');
-  if (cfg.rangeLabel) props.push(`rangeLabel=${jsxString(cfg.rangeLabel)}`);
-  if (cfg.note === DEMO.note && cfg.leadDays) {
-    // The booking-window note names the first date, so it is computed like minDate.
-    props.push(
-      `note={\`We take bookings from \${formatShort(minDate)} - ${cfg.leadDays} days ahead, so the trip is planned properly.\`}`,
-    );
+  if (cfg.note === DEMO.note && cfg.daysAhead) {
+    // The note names the earliest date, so it is computed like minDate.
+    props.push('note={`You can pick dates from ${formatShort(minDate)}.`}');
   } else if (cfg.note) props.push(`note=${jsxString(cfg.note)}`);
   props.push('onChange={setDates}');
   return `<DatePicker\n  ${props.join('\n  ')}\n/>`;
 }
 
-/** A complete snippet: imports, the booking window when there is one, and the element. */
+/** A complete snippet: imports, the earliest date when there is one, and the element. */
 export function toReact(cfg: PickerConfig): string {
-  if (!cfg.leadDays) return `import { DatePicker } from '@caielum/react';\n\n${toJsx(cfg)}`;
+  if (!cfg.daysAhead) return `import { DatePicker } from '@caielum/react';\n\n${toJsx(cfg)}`;
   const helpers = cfg.note === DEMO.note ? 'addDays, formatShort, todayDate' : 'addDays, todayDate';
   return (
     `import { DatePicker, ${helpers} } from '@caielum/react';\n\n` +
-    `// Compute the window on every render, and enforce it on the server too.\n` +
-    `const minDate = addDays(todayDate(), ${cfg.leadDays});\n\n${toJsx(cfg)}`
+    `// Your product's rule. Compute it on every render, and check it on the server too.\n` +
+    `const minDate = addDays(todayDate(), ${cfg.daysAhead});\n\n${toJsx(cfg)}`
   );
 }
 

@@ -19,16 +19,18 @@
  *       </td>…
  *     </tr></tbody>
  *   </table>
- *   <p class="cai-date-picker__note">We take bookings from 23 Sep…</p>
+ *   <p class="cai-date-picker__note">You can pick dates from 23 Sep.</p>
  * </div>
  *
- * Two months: add cai-date-picker--dual. The summary moves above both months, and each month
- * sits in a cai-date-picker__month with its header and grid. They sit side by side from the
- * tablet breakpoint (744px); --side-by-side or --stacked fixes the layout.
+ * Two months: add cai-date-picker--dual and a layout. The summary moves above the months, and
+ * each month sits in a cai-date-picker__month with its header and grid.
+ *   --side-by-side: two months in a row, with the arrows on the outer headers.
+ *   --stacked: months one under another in cai-date-picker__months, which scrolls. No arrows;
+ *     each header holds only the month name.
  *
  * Day states: --selected, --range-start, --in-range and --range-end on the cell, with
- * aria-selected="true". Today: aria-current="date" on the day. Outside the booking window:
- * aria-disabled="true" on the day. The whole calendar inactive: aria-disabled="true" on the root.
+ * aria-selected="true". Today: aria-current="date" on the day. Before the earliest or after the
+ * latest date: aria-disabled="true" on the day.
  *
  * Each day column is square and is both the tap target and the range fill; the visible circle
  * is drawn inside it, 2px in from each side (40 in a 44 column).
@@ -76,18 +78,22 @@
   gap: var(--cai-spacing-24);
 }
 
-/* The tablet breakpoint, breakpoint.tablet. Media queries cannot read custom properties. */
-@media (min-width: 744px) {
-  .cai-date-picker--dual:not(.cai-date-picker--stacked) {
-    max-inline-size: calc(
-      14 * var(--cai-scale-44) + var(--cai-spacing-24) + 2 * var(--cai-spacing-16)
-    );
-  }
+/*
+ * Stacked months scroll inside the card, about two months tall, so the summary above and the
+ * note below stay in view. The inset keeps the focus ring on the edge columns from being cut.
+ */
+.cai-date-picker--stacked .cai-date-picker__months {
+  position: relative;
+  max-block-size: min(70dvh, 38rem);
+  margin: calc(-1 * var(--cai-spacing-4));
+  padding: var(--cai-spacing-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 
-  .cai-date-picker--dual:not(.cai-date-picker--stacked) .cai-date-picker__months {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--cai-spacing-24);
-  }
+.cai-date-picker--stacked .cai-date-picker__header {
+  justify-content: center;
+  min-block-size: var(--cai-scale-32);
 }
 
 .cai-date-picker__header {
@@ -258,19 +264,6 @@
 .cai-date-picker__day[aria-disabled='true'] {
   color: var(--cai-calendar-day-fg-disabled);
   cursor: default;
-}
-
-/* The whole calendar inactive, for example when flexible dates are chosen. */
-.cai-date-picker[aria-disabled='true'] {
-  background: var(--cai-calendar-card-bg-disabled);
-}
-
-.cai-date-picker[aria-disabled='true'] :is(.cai-date-picker__title, .cai-date-picker__weekday) {
-  color: var(--cai-calendar-label-disabled);
-}
-
-.cai-date-picker[aria-disabled='true'] .cai-date-picker__day::before {
-  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

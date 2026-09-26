@@ -82,6 +82,13 @@ export function startOfMonth(date: ISODate): ISODate {
   return toISODate(y, m, 1);
 }
 
+/** Whole months from one date's month to another's: 0 for the same month. */
+export function monthsBetween(from: ISODate, to: ISODate): number {
+  const [fy, fm] = parts(from);
+  const [ty, tm] = parts(to);
+  return (ty - fy) * 12 + (tm - fm);
+}
+
 /** 0 is Sunday. */
 export function dayOfWeek(date: ISODate): number {
   return new Date(toUTC(date)).getUTCDay();
