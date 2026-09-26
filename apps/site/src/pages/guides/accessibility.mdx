@@ -1,10 +1,9 @@
-import { Meta } from '@storybook/addon-docs/blocks';
-
-<Meta title="Guides/Accessibility and interaction" />
-
-# Accessibility and interaction
-
-Every component is built to the expectations below. A component's own page lists anything specific to it, and any known gap.
+---
+layout: ../../layouts/DocsLayout.astro
+title: Accessibility and interaction
+crumbs: Guides
+lede: "Every component is built to the expectations below. A component's own page lists anything specific to it, and any known gap."
+---
 
 A component that looks right in the design file is not automatically accessible. Behaviour is defined and tested in code.
 
@@ -42,5 +41,5 @@ Transitions are short and are removed when the operating system asks for reduced
 
 ## How this is checked
 
-- Automated: component tests run axe-core against each state, and every example on this site shows its axe results in the Accessibility panel.
+- Automated: component tests run axe-core against each state, and every example in the [workshop](/workshop/) shows its axe results in the Accessibility panel.
 - Manual: keyboard and screen reader checks before a component is marked Stable.

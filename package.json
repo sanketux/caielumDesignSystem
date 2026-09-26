@@ -15,6 +15,9 @@
     "format:check": "prettier --check .",
     "docs": "pnpm --filter @caielum/docs dev",
     "docs:build": "pnpm --filter @caielum/docs build",
+    "site": "pnpm --filter @caielum/site dev",
+    "site:build": "pnpm --filter @caielum/site build",
+    "deploy:build": "pnpm build && pnpm docs:build && pnpm site:build && rm -rf apps/site/dist/workshop && cp -R apps/docs/storybook-static apps/site/dist/workshop",
     "check": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm test",
     "changeset": "changeset",
     "version-packages": "changeset version",
@@ -29,6 +32,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.12.0",
     "prettier": "^3.9.9",
+    "prettier-plugin-astro": "^1.1.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.70.1"
   },

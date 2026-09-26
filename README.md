@@ -12,7 +12,7 @@ The system is being built ahead of product development and has not been adopted 
 | Button, IconButton    | Experimental | Experimental | First pilot component.                                              |
 | Other core components | Draft        | Draft        | Next: Input, Select and Listbox, Dialog, Bottom sheet, Date picker. |
 
-Nothing is published to npm yet, and the documentation site is not hosted yet. See [docs/open-decisions.md](docs/open-decisions.md) for what is still to be settled.
+Nothing is published to npm yet. The documentation site deploys to Vercel from `main`, and every pull request gets a preview. See [docs/open-decisions.md](docs/open-decisions.md) for what is still to be settled.
 
 ## What is in this repository
 
@@ -22,7 +22,8 @@ packages/
   web/      The stylesheet for HTML and PHP pages; React uses the same CSS
   react/    React components
 apps/
-  docs/     Documentation site (Storybook): guidance, foundations, playgrounds and code
+  site/     Documentation site (Astro): guidance, foundations and component pages
+  docs/     Workshop (Storybook): builds and tests components, published at /workshop/
 examples/
   react/    Minimal React app using the built package
   html/     Build-free HTML page and PHP page using the built stylesheet
@@ -41,7 +42,8 @@ You need Node.js 22.12 or later and pnpm 10.
 corepack enable
 pnpm install
 pnpm build      # tokens, then the stylesheet, then React components
-pnpm docs       # documentation site at http://localhost:6006
+pnpm site       # documentation site at http://localhost:4321
+pnpm docs       # workshop (Storybook) at http://localhost:6006
 ```
 
 Other commands:
