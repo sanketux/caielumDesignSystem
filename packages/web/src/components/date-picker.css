@@ -33,7 +33,8 @@
  * latest date: aria-disabled="true" on the day.
  *
  * Each day column is square and is both the tap target and the range fill; the visible circle
- * is drawn inside it, 2px in from each side (40 in a 44 column).
+ * is drawn inside it, 2px in from each side (40 in a 44 column). Every month has six week rows;
+ * rows a month does not need are empty and aria-hidden, so the height never changes.
  */
 .cai-date-picker {
   box-sizing: border-box;
@@ -181,6 +182,16 @@
 
 .cai-date-picker__cell {
   padding: 0;
+}
+
+/*
+ * An empty cell is as tall as a day. Every month has six week rows, and the spare ones are
+ * empty, so the picker keeps its height as the months change.
+ */
+.cai-date-picker__cell:empty::before {
+  content: '';
+  display: block;
+  aspect-ratio: 1;
 }
 
 .cai-date-picker__cell--in-range {
