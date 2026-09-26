@@ -1288,3 +1288,40 @@
   color: var(--site-quiet);
   text-align: center;
 }
+
+/* Checkbox and Radio pages */
+.pg-frame--check {
+  min-height: 0;
+}
+.pg-stage > .pg-check-states {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 16px;
+  width: min(720px, 100%);
+}
+.pg-check-states .pg-state {
+  justify-items: start;
+  gap: 6px;
+}
+.check-matrix td:not(:first-child) {
+  min-width: 120px;
+}
+.check-group {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.check-group legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--site-text);
+}
+@media (max-width: 640px) {
+  .pg-stage > .pg-check-states {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
