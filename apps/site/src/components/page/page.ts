@@ -1,12 +1,70 @@
-// Behaviour for component pages: tabs, format switches, copy buttons, source files and token filters.
+// Behaviour for component pages: tabs, the section rail, format switches, copy buttons,
+// source files and token filters.
 // Everything works from data attributes, so any component page can use it.
 import { copyText } from './clipboard';
+
+const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/** Fills the "On this page" rail with the open tab's headings, and marks the one being read. */
+function sectionRail() {
+  const rail = document.querySelector<HTMLElement>('[data-section-toc]');
+  const list = rail?.querySelector('ul');
+  let observer: IntersectionObserver | undefined;
+  return (panel: HTMLElement) => {
+    if (!rail || !list) return;
+    observer?.disconnect();
+    const headings = Array.from(panel.querySelectorAll<HTMLHeadingElement>('h2'));
+    list.replaceChildren(
+      ...headings.map((h) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent;
+        li.append(a);
+        return li;
+      }),
+    );
+    rail.hidden = headings.length < 2;
+    const links = Array.from(list.querySelectorAll('a'));
+    const mark = (id: string) =>
+      links.forEach((a) =>
+        a.getAttribute('href') === `#${id}`
+          ? a.setAttribute('aria-current', 'location')
+          : a.removeAttribute('aria-current'),
+      );
+    if (headings[0]) mark(headings[0].id);
+    observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible[0]) mark((visible[0].target as HTMLElement).id);
+      },
+      { rootMargin: '-140px 0px -60% 0px' },
+    );
+    headings.forEach((h) => observer!.observe(h));
+  };
+}
 
 function setupTabs() {
   const tablist = document.querySelector<HTMLElement>('[data-tabs]');
   if (!tablist) return;
   const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
   const ids = tabs.map((t) => t.getAttribute('aria-controls')!);
+  const sidebarLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]');
+  const updateRail = sectionRail();
+  // Give every section heading an id up front, so a link such as #anatomy works from the start.
+  ids.forEach((panelId) =>
+    document
+      .getElementById(panelId)
+      ?.querySelectorAll('h2')
+      .forEach((h) => {
+        if (!h.id) h.id = slugify(h.textContent ?? '');
+      }),
+  );
+
   const show = (id: string, focus = false) => {
     const target = ids.includes(id) ? id : ids[0]!;
     tabs.forEach((tab) => {
@@ -19,7 +77,22 @@ function setupTabs() {
       const panel = document.getElementById(panelId);
       if (panel) panel.hidden = panelId !== target;
     });
+    sidebarLinks.forEach((a) =>
+      a.dataset.navSection === target
+        ? a.setAttribute('aria-current', 'true')
+        : a.removeAttribute('aria-current'),
+    );
+    updateRail(document.getElementById(target)!);
   };
+
+  // A hash can name a tab (#code) or anything inside one (#anatomy): open its tab, then go there.
+  const go = (hash: string, scroll: boolean) => {
+    const el = hash ? document.getElementById(hash) : null;
+    const panel = el?.closest<HTMLElement>('[role="tabpanel"]');
+    show(panel?.id ?? hash);
+    if (scroll && el) el.scrollIntoView({ block: 'start' });
+  };
+
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => {
       const id = tab.getAttribute('aria-controls')!;
@@ -34,7 +107,8 @@ function setupTabs() {
       show(next.getAttribute('aria-controls')!, true);
     });
   });
-  show(location.hash.slice(1));
+  window.addEventListener('hashchange', () => go(location.hash.slice(1), true));
+  go(location.hash.slice(1), Boolean(location.hash));
 }
 
 function setupFormats() {
@@ -49,7 +123,8 @@ function setupFormats() {
       });
     };
     buttons.forEach((b) => b.addEventListener('click', () => choose(b.dataset.formatBtn!)));
-    if (buttons[0]) choose(buttons[0].dataset.formatBtn!);
+    const initial = group.querySelector<HTMLButtonElement>('[data-format-default]') ?? buttons[0];
+    if (initial) choose(initial.dataset.formatBtn!);
   });
 }
 

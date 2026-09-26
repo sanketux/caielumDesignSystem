@@ -9,6 +9,7 @@ import {
   toJsx,
   type ButtonConfig,
 } from '../../components/button/buttonCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
 import CodeBlock from '../../components/page/CodeBlock.astro';
 import DoDont from '../../components/page/DoDont.astro';
 import Panel from '../../components/page/Panel.astro';
@@ -20,6 +21,7 @@ import StatusBar from '../../components/page/StatusBar.astro';
 import Tabs from '../../components/page/Tabs.astro';
 import TokenTable from '../../components/page/TokenTable.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
 import caielumCss from '@caielum/web/caielum.css?url';
 
 const base: ButtonConfig = { intent: 'primary', size: 'md', content: 'label', label: 'Button' };
@@ -152,14 +154,75 @@ import './styles/caielum.css';`;
 const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
 const markup = b({ label: 'Send enquiry' });
 
-const tabs = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'examples', label: 'Examples' },
-  { id: 'code', label: 'Code' },
-  { id: 'api', label: 'API' },
-  { id: 'accessibility', label: 'Accessibility' },
-  { id: 'tokens', label: 'Tokens' },
-];
+// Anatomy, per size. Each value is the token button.css uses for that size.
+const anatomySizes = {
+  xs: {
+    height: 'scale.32',
+    padding: 'spacing.12',
+    radius: 'radius.md',
+    text: 'label.lg',
+    icon: 'xs',
+  },
+  sm: {
+    height: 'scale.40',
+    padding: 'spacing.16',
+    radius: 'radius.md',
+    text: 'label.lg',
+    icon: 'xs',
+  },
+  md: {
+    height: 'scale.48',
+    padding: 'spacing.20',
+    radius: 'radius.lg',
+    text: 'body.md',
+    icon: 'sm',
+  },
+  lg: {
+    height: 'scale.56',
+    padding: 'spacing.24',
+    radius: 'radius.lg',
+    text: 'body.md',
+    icon: 'sm',
+  },
+} as const;
+const iconBox = { xs: ['scale.16', 'scale.12'], sm: ['scale.20', 'scale.16'] } as const;
+const anatomy = (size: keyof typeof anatomySizes): AnatomyPart[] => {
+  const a = anatomySizes[size];
+  const icon = (name: string): AnatomyPart => ({
+    name,
+    optional: true,
+    note: `CaielumIcons, size ${a.icon}`,
+    specs: [
+      { property: 'Box', token: iconBox[a.icon][0] },
+      { property: 'Glyph', token: iconBox[a.icon][1] },
+    ],
+  });
+  return [
+    {
+      name: 'Container',
+      specs: [
+        { property: 'Height', token: a.height },
+        { property: 'Border', token: 'stroke-width.sm' },
+        { property: 'Fill (primary)', token: 'button.primary.bg.default' },
+      ],
+    },
+    { name: 'Padding', specs: [{ property: 'Left and right', token: a.padding }] },
+    icon('Leading icon'),
+    { name: 'Gap', specs: [{ property: 'Between icon and label', token: 'spacing.8' }] },
+    {
+      name: 'Label',
+      specs: [
+        { property: 'Size', token: `typography.${a.text}.size` },
+        { property: 'Line height', token: `typography.${a.text}.line-height` },
+        { property: 'Weight', token: 'typography.label.weight' },
+      ],
+    },
+    icon('Trailing icon'),
+    { name: 'Corner radius', specs: [{ property: 'All corners', token: a.radius }] },
+  ];
+};
+
+const tabs = componentSections;
 ---
 
 <DocsLayout
@@ -167,17 +230,17 @@ const tabs = [
   crumbs="Components"
   lede="Triggers an action: sending an enquiry, saving a choice, opening a dialog. To take people to another page, use a link."
   prose={false}
-  wide
+  sectionToc
 >
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
       note="Not yet on npm"
       facts={[
-        { label: 'Heights', value: '32 · 40 · 48 · 56' },
-        { label: 'Corner radius', value: '8 (xs, sm) · 12' },
-        { label: 'Touch target', value: '44px minimum' },
-        { label: 'Intents', value: 'Primary, secondary, tertiary, destructive' },
+        { label: 'Height', value: 'scale.32 · 40 · 48 · 56' },
+        { label: 'Corner radius', value: 'radius.md (xs, sm) · radius.lg' },
+        { label: 'Icons', value: 'CaielumIcons xs (xs, sm) · sm' },
+        { label: 'Touch target', value: '44px minimum on every size' },
       ]}
     />
     <SetupLine
@@ -213,24 +276,43 @@ const tabs = [
       <DoDont items={[...doDont]} />
     </div>
 
-    <div>
-      <h2>Anatomy</h2>
-      <p class="sub">Medium size, drawn at one and a half times. Every measurement is a token.</p>
+    <div data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Anatomy</h2>
+          <p class="sub">
+            Every measurement is a token. The drawing shows medium; pick a size for its values.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Anatomy size">
+          {Object.keys(anatomySizes).map((size) => (
+            <button
+              type="button"
+              data-format-btn={size}
+              data-format-default={size === 'md' || undefined}
+            >
+              {size}
+            </button>
+          ))}
+        </div>
+      </div>
       <div class="anatomy">
         <svg
-          viewBox="0 0 720 260"
+          viewBox="116 14 488 192"
           role="img"
-          aria-label="Anatomy of a medium button: 48 high, 20 horizontal padding, 8 gap between icon and label, 12 corner radius, with optional leading and trailing icons around the label."
+          aria-label="A medium button with its seven parts numbered. The table below lists each part's tokens."
         >
           <defs>
             <marker id="tick" markerWidth="6" markerHeight="6" refX="3" refY="3">
               <path d="M3 0v6" stroke="#7e7974" stroke-width="1.2"></path>
             </marker>
           </defs>
-          <rect x="180" y="96" width="360" height="72" rx="18" fill="#133d63"></rect>
+          <rect x="180" y="70" width="360" height="72" rx="18" fill="#133d63"></rect>
+          <rect x="180" y="70" width="30" height="72" fill="#fff" opacity=".08"></rect>
+          <rect x="510" y="70" width="30" height="72" fill="#fff" opacity=".08"></rect>
           <rect
             x="210"
-            y="117"
+            y="91"
             width="30"
             height="30"
             rx="6"
@@ -239,15 +321,15 @@ const tabs = [
             stroke-dasharray="3 3"
           ></rect>
           <path
-            d="M218 132h14M225 125v14"
+            d="M218 106h14M225 99v14"
             stroke="#fff"
             stroke-width="2.4"
             stroke-linecap="round"
           ></path>
-          <rect x="240" y="111" width="12" height="42" fill="#ffffff" opacity=".22"></rect>
+          <rect x="240" y="85" width="12" height="42" fill="#fff" opacity=".22"></rect>
           <text
             x="360"
-            y="140"
+            y="114"
             text-anchor="middle"
             font-family="Aspekta, sans-serif"
             font-weight="600"
@@ -256,10 +338,10 @@ const tabs = [
           >
             Send enquiry
           </text>
-          <rect x="468" y="111" width="12" height="42" fill="#ffffff" opacity=".22"></rect>
+          <rect x="468" y="85" width="12" height="42" fill="#fff" opacity=".22"></rect>
           <rect
             x="480"
-            y="117"
+            y="91"
             width="30"
             height="30"
             rx="6"
@@ -268,68 +350,57 @@ const tabs = [
             stroke-dasharray="3 3"
           ></rect>
           <path
-            d="M486 132h18M498 126l6 6-6 6"
+            d="M486 106h18M498 100l6 6-6 6"
             stroke="#fff"
             stroke-width="2.4"
             stroke-linecap="round"
             stroke-linejoin="round"
             fill="none"
           ></path>
-          <rect x="180" y="96" width="30" height="72" fill="#fff" opacity=".08"></rect>
-          <rect x="510" y="96" width="30" height="72" fill="#fff" opacity=".08"></rect>
-          <g font-family="Aspekta, sans-serif" font-size="13" fill="#5e5a56">
-            <path d="M225 90V60h-60" fill="none" stroke="#b0a9a3"></path>
-            <text x="40" y="56">
-              Leading icon
-            </text>
-            <text x="40" y="72" fill="#7e7974">
-              optional, 20
-            </text>
-            <path d="M360 90V40" fill="none" stroke="#b0a9a3"></path>
-            <text x="360" y="32" text-anchor="middle">
-              Label · Body/md semibold
-            </text>
-            <path d="M495 90V60h60" fill="none" stroke="#b0a9a3"></path>
-            <text x="562" y="56">
-              Trailing icon
-            </text>
-            <text x="562" y="72" fill="#7e7974">
-              optional, 20
-            </text>
-            <path
-              d="M168 96v72"
-              stroke="#7e7974"
-              marker-start="url(#tick)"
-              marker-end="url(#tick)"
-            ></path>
-            <text x="160" y="137" text-anchor="end">
-              Height 48
-            </text>
-            <path
-              d="M180 190h30"
-              stroke="#7e7974"
-              marker-start="url(#tick)"
-              marker-end="url(#tick)"
-            ></path>
-            <text x="195" y="210" text-anchor="middle">
-              Padding 20
-            </text>
-            <path
-              d="M240 190h12"
-              stroke="#7e7974"
-              marker-start="url(#tick)"
-              marker-end="url(#tick)"
-            ></path>
-            <text x="246" y="228" text-anchor="middle">
-              Gap 8
-            </text>
-            <path d="M530 100q10 0 10 10" fill="none" stroke="#9b2a20" stroke-width="1.5"></path>
-            <text x="552" y="112">
-              Radius 12
-            </text>
+
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M225 88V44M360 84V44M495 88V44"></path>
+            <path d="M540 84q0-14-14-14" stroke="#9b2a20" stroke-width="1.5"></path>
+            <path d="M548 74l18-14"></path>
+          </g>
+          <g stroke="#7e7974">
+            <path d="M162 70v72" marker-start="url(#tick)" marker-end="url(#tick)"></path>
+            <path d="M180 160h30" marker-start="url(#tick)" marker-end="url(#tick)"></path>
+            <path d="M240 160h12" marker-start="url(#tick)" marker-end="url(#tick)"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [140, 106],
+              [195, 184],
+              [225, 32],
+              [246, 184],
+              [360, 32],
+              [495, 32],
+              [578, 52],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="12" fill="#2b2825"></circle>
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
           </g>
         </svg>
       </div>
+      {Object.keys(anatomySizes).map((size) => (
+        <div data-format={size} hidden={size !== 'md'}>
+          <AnatomySpec
+            parts={anatomy(size as keyof typeof anatomySizes)}
+            caption={`Anatomy of a ${size} button: each part, its tokens and their values.`}
+          />
+        </div>
+      ))}
     </div>
 
     <div>
@@ -376,7 +447,7 @@ const tabs = [
 
   <Panel id="code">
     <div class="source" data-formats>
-      <div class="source-head">
+      <div class="section-head">
         <div>
           <h2>Use it in your project</h2>
           <p class="sub">
