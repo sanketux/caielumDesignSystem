@@ -53,7 +53,10 @@ function setupTabs() {
   if (!tablist) return;
   const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
   const ids = tabs.map((t) => t.getAttribute('aria-controls')!);
-  const sidebarLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]');
+  // Only this page's sections: other components' folders list the same section names.
+  const sidebarLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]'),
+  ).filter((a) => a.pathname === location.pathname);
   const updateRail = sectionRail();
   // Give every section heading an id up front, so a link such as #anatomy works from the start.
   ids.forEach((panelId) =>

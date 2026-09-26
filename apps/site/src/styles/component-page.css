@@ -1131,3 +1131,60 @@
 .spec tbody td {
   vertical-align: top;
 }
+
+/* Input field page */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.card-stage--field > .cai-input-field {
+  width: 100%;
+}
+.soon-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 48px;
+  border: 1px dashed var(--site-line-strong);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+.pg-field,
+.pg-field > .cai-input-field {
+  width: 100%;
+}
+.pg-stage > .pg-frame--field {
+  width: min(360px, 100%);
+  min-height: 0;
+}
+.pg-stage > .pg-field-states {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: stretch;
+  gap: 20px 28px;
+  width: min(720px, 100%);
+}
+.pg-field-states .pg-state {
+  justify-items: stretch;
+  gap: 4px;
+}
+.matrix--fields {
+  min-width: 560px;
+}
+.matrix--fields td:not(:first-child) {
+  width: 45%;
+}
+.dd-stage > .cai-input-field,
+.recipe .cai-input-field {
+  width: min(320px, 100%);
+}
+@media (max-width: 900px) {
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-stage > .pg-field-states {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

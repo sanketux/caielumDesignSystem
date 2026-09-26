@@ -1,8 +1,12 @@
-// Icons for the examples: Phosphor glyphs, regular weight, the same set CaielumIcons uses in Figma.
+// Icons for the component examples: Phosphor glyphs, regular weight, the same set CaielumIcons uses in Figma.
 // Each is read once from @phosphor-icons/core and rendered either as React or as an SVG string.
 import arrowLeft from '@phosphor-icons/core/regular/arrow-left.svg?raw';
 import arrowRight from '@phosphor-icons/core/regular/arrow-right.svg?raw';
+import calendarBlank from '@phosphor-icons/core/regular/calendar-blank.svg?raw';
+import envelopeSimple from '@phosphor-icons/core/regular/envelope-simple.svg?raw';
 import heart from '@phosphor-icons/core/regular/heart.svg?raw';
+import magnifyingGlass from '@phosphor-icons/core/regular/magnifying-glass.svg?raw';
+import mapPin from '@phosphor-icons/core/regular/map-pin.svg?raw';
 import plus from '@phosphor-icons/core/regular/plus.svg?raw';
 import shareNetwork from '@phosphor-icons/core/regular/share-network.svg?raw';
 import trash from '@phosphor-icons/core/regular/trash.svg?raw';
@@ -17,6 +21,10 @@ export const ICONS = {
   trash: { component: 'Trash', glyph: glyph(trash) },
   heart: { component: 'Heart', glyph: glyph(heart) },
   share: { component: 'ShareNetwork', glyph: glyph(shareNetwork) },
+  search: { component: 'MagnifyingGlass', glyph: glyph(magnifyingGlass) },
+  pin: { component: 'MapPin', glyph: glyph(mapPin) },
+  calendar: { component: 'CalendarBlank', glyph: glyph(calendarBlank) },
+  mail: { component: 'EnvelopeSimple', glyph: glyph(envelopeSimple) },
 } as const;
 
 export type IconKey = keyof typeof ICONS;
