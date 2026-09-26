@@ -1,0 +1,48 @@
+/*
+ * CaielumIcons
+ *
+ * <span class="cai-icon cai-icon--sm" aria-hidden="true"><svg>…</svg></span>
+ *
+ * The wrapper every icon sits in. It fixes the box, pads the glyph and passes the text colour
+ * through, so a glyph is never sized or coloured on its own.
+ *
+ * Sizes (box / glyph): xs 16 / 12 (default), --sm 20 / 16, --md 24 / 20, --lg 32 / 24.
+ * Glyphs are Phosphor, regular weight, with fill="currentColor".
+ * Decorative icons are aria-hidden. An icon that carries meaning on its own gets
+ * role="img" and an aria-label instead.
+ */
+.cai-icon {
+  --_box: var(--cai-scale-16);
+  --_pad: var(--cai-spacing-2);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--_box);
+  height: var(--_box);
+  padding: var(--_pad);
+  color: inherit;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.cai-icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cai-icon--sm {
+  --_box: var(--cai-scale-20);
+}
+
+.cai-icon--md {
+  --_box: var(--cai-scale-24);
+}
+
+.cai-icon--lg {
+  --_box: var(--cai-scale-32);
+  --_pad: var(--cai-spacing-4);
+}

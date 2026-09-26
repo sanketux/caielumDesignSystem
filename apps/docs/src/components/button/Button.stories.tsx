@@ -1,6 +1,6 @@
 import { Button, IconButton } from '@caielum/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ArrowLeft, ArrowRight, Plus, Trash } from '../icons';
+import { ArrowLeft, ArrowRight, Plus, Trash } from '@phosphor-icons/react';
 
 const icons = { none: undefined, arrow: <ArrowRight />, plus: <Plus /> };
 

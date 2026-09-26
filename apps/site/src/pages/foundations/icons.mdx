@@ -1,0 +1,59 @@
+---
+layout: ../../layouts/DocsLayout.astro
+title: Icons
+crumbs: Foundations
+lede: Every icon sits in CaielumIcons, a wrapper that fixes the box, pads the glyph and passes the text colour through.
+---
+
+import GlyphGrid from '../../components/foundations/GlyphGrid.astro';
+import IconSizes from '../../components/foundations/IconSizes.astro';
+
+CaielumIcons is the icon component in the Figma library. In code it is `CaielumIcons` in `@caielum/react` and the `cai-icon` class in `caielum.css`. The glyph inside is swapped; the wrapper never is.
+
+## Sizes
+
+Four sizes, each a box with the glyph padded inside it. Every measurement is a token.
+
+<IconSizes />
+
+## Use it
+
+In React, pass a Phosphor glyph. Install the glyphs with `npm install @phosphor-icons/react`.
+
+```jsx
+import { CaielumIcons } from '@caielum/react';
+import { ArrowRight } from '@phosphor-icons/react';
+
+<CaielumIcons size="sm" glyph={<ArrowRight />} />;
+```
+
+In HTML, put the glyph's SVG inside the wrapper. Copy SVGs from the Phosphor site, regular weight.
+
+```html
+<span class="cai-icon cai-icon--sm" aria-hidden="true">
+  <svg viewBox="0 0 256 256" fill="currentColor">…</svg>
+</span>
+```
+
+## Rules
+
+- **Always use the wrapper.** Never size or colour a glyph on its own; the wrapper keeps every icon on the same grid.
+- **Colour follows the text.** Set `color` on the parent, not on the icon.
+- **Decorative icons are hidden.** An icon beside a text label adds nothing for a screen reader, so the wrapper is `aria-hidden` by default.
+- **An icon that stands alone needs a name.** Give it a `label` (`role="img"` and `aria-label` in HTML). On an icon-only button, name the button instead.
+
+## Inside components
+
+Components bring their own CaielumIcons slot, so you pass only the glyph.
+
+| Component         | Slot size                                    |
+| ----------------- | -------------------------------------------- |
+| Button, xs and sm | `xs`                                         |
+| Button, md and lg | `sm`                                         |
+| IconButton        | Same as the button: `xs`, `sm`, `md` or `lg` |
+
+## Glyphs
+
+Glyphs come from [Phosphor](https://phosphoricons.com), regular weight, MIT licensed. These are the ones in use so far.
+
+<GlyphGrid names={['plus', 'arrow-right', 'arrow-left', 'heart', 'share-network', 'trash']} />

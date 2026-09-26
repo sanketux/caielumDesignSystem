@@ -1,0 +1,33 @@
+---
+// The Phosphor glyphs the system uses today, each in a CaielumIcons wrapper.
+import '../../styles/foundations.css';
+
+const files = import.meta.glob<string>('/node_modules/@phosphor-icons/core/assets/regular/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+interface Props {
+  /** Phosphor names, such as "arrow-right". */
+  names: string[];
+}
+const { names } = Astro.props;
+const pascal = (name: string) =>
+  name.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
+const glyphs = names.map((name) => {
+  const key = Object.keys(files).find((k) => k.endsWith(`/${name}.svg`));
+  if (!key) throw new Error(`Unknown Phosphor glyph: ${name}`);
+  return { name, component: pascal(name), svg: files[key]!.replace(/ xmlns="[^"]*"/, '') };
+});
+---
+
+<ul class="glyphs">
+  {glyphs.map((g) => (
+    <li>
+      <span class="cai-icon cai-icon--md" aria-hidden="true" set:html={g.svg} />
+      <span class="glyph-name">{g.name}</span>
+      <code>{`<${g.component} />`}</code>
+    </li>
+  ))}
+</ul>
