@@ -192,13 +192,16 @@ const anatomy: AnatomyPart[] = [
   },
   {
     name: 'Radio or checkbox',
-    note: 'Single radio and Multi',
+    note: "The system's Radio and Checkbox controls",
     specs: [
       { property: 'Slot', token: 'scale.28' },
       { property: 'Control', token: 'scale.20' },
       { property: 'Border', token: 'stroke-width.md' },
+      { property: 'Radio dot', token: 'scale.10' },
       { property: 'Radio, chosen', token: 'radio.checked.dot' },
       { property: 'Checkbox, chosen', token: 'checkbox.checked.bg' },
+      { property: 'Checkbox mark', token: 'checkbox.checked.mark' },
+      { property: 'Checkbox mark stroke', token: 'stroke-width.lg' },
     ],
   },
 ];
@@ -229,7 +232,9 @@ const classes = [
   ['--check / --radio / --checkbox', '<li>', 'The indicator.'],
   ['--active', '<li>', 'The keyboard highlight.'],
   ['aria-disabled="true"', '<li>', 'Shown, but cannot be picked.'],
-  ['cai-option__control', '<span aria-hidden>', 'The radio or checkbox, before the label.'],
+  ['cai-option__control', '<span aria-hidden>', 'The 28px slot for the radio or checkbox.'],
+  ['cai-radio__control', '<span>', "The system's Radio control. --checked, --disabled."],
+  ['cai-checkbox__control', '<span>', "The system's Checkbox control, with cai-checkbox__mark."],
   ['cai-option__icon', 'CaielumIcons sm', 'Optional icon before the label.'],
   ['cai-option__label', '<span>', 'The text. It never wraps.'],
   ['cai-option__meta', '<span>', 'Optional text after the label.'],
@@ -251,6 +256,8 @@ const reactFiles = [
 ];
 const cssFiles = [
   source('packages/web/src/components/listbox.css', 'listbox.css'),
+  source('packages/web/src/components/radio.css', 'radio.css'),
+  source('packages/web/src/components/checkbox.css', 'checkbox.css'),
   source('packages/web/src/components/icon.css', 'icon.css'),
 ];
 const cssImport = `// In your app's entry file, once

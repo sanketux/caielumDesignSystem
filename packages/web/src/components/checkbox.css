@@ -1,0 +1,81 @@
+/*
+ * Checkbox: the control
+ *
+ * The Figma Checkbox's 20px box at radius xs: a navy fill with a white check when checked.
+ * Listbox options use it now; the Checkbox component, with its label and focus ring, will use
+ * it too.
+ *
+ * <span class="cai-checkbox__control cai-checkbox__control--checked" aria-hidden="true">
+ *   <svg class="cai-checkbox__mark" viewBox="0 0 20 20"><path d="M6 10l3 3 5-6"/></svg>
+ * </span>
+ *
+ * The mark is the Figma path: 8 by 6, a 2px round stroke, 6px in and 7px down.
+ * --checked fills the box and shows the mark. --disabled greys it; a disabled checked box keeps
+ * its fill, so a disabled form still shows what was chosen.
+ */
+.cai-checkbox__control {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-block;
+  flex-shrink: 0;
+  --_border: var(--cai-checkbox-unchecked-border-default);
+
+  inline-size: var(--cai-scale-20);
+  block-size: var(--cai-scale-20);
+  /* A 1.5px stroke: browsers round a 1.5px border down, so the last half pixel is a shadow. */
+  border: var(--cai-stroke-width-sm) solid var(--_border);
+  border-radius: var(--cai-radius-xs);
+  background: var(--cai-checkbox-unchecked-bg);
+  box-shadow: inset 0 0 0 calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm))
+    var(--_border);
+}
+
+/* Drawn over the whole 20px box, so the path matches Figma whatever the border. */
+.cai-checkbox__mark {
+  position: absolute;
+  inset: calc(-1 * var(--cai-stroke-width-sm));
+  inline-size: var(--cai-scale-20);
+  block-size: var(--cai-scale-20);
+  fill: none;
+  stroke: var(--cai-checkbox-checked-mark);
+  stroke-width: var(--cai-stroke-width-lg);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+
+.cai-checkbox__control--checked {
+  --_border: var(--cai-checkbox-checked-bg);
+
+  background: var(--cai-checkbox-checked-bg);
+}
+
+.cai-checkbox__control--checked .cai-checkbox__mark {
+  visibility: visible;
+}
+
+.cai-checkbox__control--disabled {
+  --_border: var(--cai-checkbox-disabled-border);
+
+  background: var(--cai-checkbox-disabled-bg);
+}
+
+.cai-checkbox__control--disabled.cai-checkbox__control--checked {
+  --_border: var(--cai-checkbox-disabled-checked-bg);
+
+  background: var(--cai-checkbox-disabled-checked-bg);
+}
+
+@media (forced-colors: active) {
+  .cai-checkbox__control {
+    --_border: CanvasText;
+  }
+
+  .cai-checkbox__mark {
+    stroke: CanvasText;
+  }
+
+  .cai-checkbox__control--disabled {
+    --_border: GrayText;
+  }
+}

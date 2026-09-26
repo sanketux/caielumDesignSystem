@@ -10,4 +10,6 @@
 @import './components/input-field.css';
 @import './components/textarea.css';
 @import './components/date-picker.css';
+@import './components/radio.css';
+@import './components/checkbox.css';
 @import './components/listbox.css';
