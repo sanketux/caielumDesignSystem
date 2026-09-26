@@ -72,7 +72,8 @@ a {
   color: inherit;
 }
 
-:focus-visible {
+/* :where() keeps this at zero specificity, so it never overrides a component's own focus style. */
+:where(:focus-visible) {
   outline: 2px solid var(--site-brand);
   outline-offset: 2px;
   border-radius: 6px;
