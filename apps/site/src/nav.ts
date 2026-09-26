@@ -46,7 +46,7 @@ export const nav: NavGroup[] = [
     title: 'Components',
     items: [
       { label: 'Button', href: '/components/button/', sections: componentSections },
-      { label: 'Input field', href: '', tag: 'Soon' },
+      { label: 'Input field', href: '/components/input-field/', sections: componentSections },
       { label: 'Select', href: '', tag: 'Soon' },
       { label: 'Listbox', href: '', tag: 'Soon' },
       { label: 'Dialog', href: '', tag: 'Soon' },

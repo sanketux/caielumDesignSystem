@@ -1,0 +1,210 @@
+/*
+ * InputField
+ *
+ * <div class="cai-input-field">
+ *   <label class="cai-input-field__label" for="email">
+ *     Email<span class="cai-input-field__required" aria-hidden="true">*</span>
+ *   </label>
+ *   <div class="cai-input-field__control">
+ *     <input class="cai-input-field__input" id="email" type="email" required
+ *            aria-describedby="email-message">
+ *   </div>
+ *   <p class="cai-input-field__message" id="email-message">We reply within a day.</p>
+ * </div>
+ *
+ * Optional parts, inside __control and in this order:
+ *   <span class="cai-input-field__prefix" id="phone-prefix">+91</span>
+ *   <span class="cai-icon cai-icon--sm cai-input-field__icon" aria-hidden="true"><svg>…</svg></span>
+ *   the input, then a trailing icon in the same wrapper.
+ *
+ * States come from the input itself, so there is nothing else to add:
+ *   Hover and focus: the browser. Error: aria-invalid="true", with the error text in the message.
+ *   Disabled: the disabled attribute. Read-only: the readonly attribute.
+ * A label that is obvious from context can be hidden with cai-input-field__label--hidden. It is
+ * still read out, so never remove it.
+ * Keep the message element even when it is empty on fields that can error, so the form does
+ * not jump when an error appears.
+ */
+.cai-input-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-6);
+  min-width: 0;
+  font-family: var(--cai-typography-body-family);
+}
+
+.cai-input-field__label {
+  display: flex;
+  gap: var(--cai-spacing-4);
+  font-size: var(--cai-typography-body-sm-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-body-sm-line-height);
+  color: var(--cai-input-label);
+}
+
+.cai-input-field__label--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cai-input-field__required {
+  color: var(--cai-input-required);
+}
+
+.cai-input-field__control {
+  --_border: var(--cai-input-border-default);
+  --_ring: 0px;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--cai-spacing-10);
+  height: var(--cai-scale-48);
+  padding: 0 var(--cai-spacing-16);
+  border: var(--cai-stroke-width-sm) solid var(--_border);
+  border-radius: var(--cai-radius-md);
+  background: var(--cai-input-bg-default);
+  /* The focus and error borders are 1.5px: the extra half pixel is drawn inside, so nothing moves. */
+  box-shadow: inset 0 0 0 var(--_ring) var(--_border);
+  color: var(--cai-input-fg-placeholder);
+  cursor: text;
+  transition:
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+@media (hover: hover) {
+  .cai-input-field__control:hover {
+    --_border: var(--cai-input-border-hover);
+  }
+}
+
+.cai-input-field__control:has(.cai-input-field__input[aria-invalid='true']) {
+  --_border: var(--cai-input-border-error);
+  --_ring: calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm));
+}
+
+.cai-input-field__control:focus-within {
+  --_border: var(--cai-input-border-focus);
+  --_ring: calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm));
+}
+
+/* An error keeps its colour while focused, so it is not lost when the person goes to fix it. */
+.cai-input-field__control:focus-within:has(.cai-input-field__input[aria-invalid='true']) {
+  --_border: var(--cai-input-border-error);
+}
+
+.cai-input-field__control:has(.cai-input-field__input:read-only:not(:disabled)) {
+  --_border: transparent;
+  --_ring: 0px;
+
+  background: var(--cai-input-bg-readonly);
+  cursor: default;
+}
+
+/* Read-only fields can still be focused and copied from, so they still show focus. */
+.cai-input-field__control:focus-within:has(.cai-input-field__input:read-only:not(:disabled)) {
+  --_border: var(--cai-input-border-focus);
+  --_ring: calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm));
+}
+
+.cai-input-field__control:has(.cai-input-field__input:disabled) {
+  --_border: var(--cai-input-border-default);
+  --_ring: 0px;
+
+  background: var(--cai-input-bg-disabled);
+  color: var(--cai-input-fg-disabled);
+  cursor: not-allowed;
+}
+
+.cai-input-field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--cai-typography-body-md-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-md-line-height);
+  color: var(--cai-input-fg-value);
+  caret-color: var(--cai-input-border-focus);
+}
+
+.cai-input-field__input::placeholder {
+  color: var(--cai-input-fg-placeholder);
+  opacity: 1;
+}
+
+.cai-input-field__input:disabled {
+  color: var(--cai-input-fg-disabled);
+  -webkit-text-fill-color: var(--cai-input-fg-disabled);
+  cursor: not-allowed;
+}
+
+.cai-input-field__input:disabled::placeholder {
+  color: var(--cai-input-fg-disabled);
+}
+
+/* A fixed start, such as a country code, with a hairline before the value. */
+.cai-input-field__prefix {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--cai-spacing-10);
+  font-size: var(--cai-typography-body-md-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-body-md-line-height);
+  color: var(--cai-input-fg-value);
+}
+
+.cai-input-field__prefix::after {
+  content: '';
+  width: var(--cai-stroke-width-sm);
+  height: var(--cai-scale-20);
+  background: var(--cai-border-color-subtle);
+}
+
+.cai-input-field__control:has(.cai-input-field__input:disabled) .cai-input-field__prefix {
+  color: var(--cai-input-fg-disabled);
+}
+
+.cai-input-field__message {
+  min-height: var(--cai-typography-body-xs-line-height);
+  margin: 0;
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+  color: var(--cai-input-helper);
+}
+
+.cai-input-field:has(.cai-input-field__input[aria-invalid='true']) .cai-input-field__message {
+  color: var(--cai-input-error-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-input-field__control {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-input-field__control {
+    border-color: FieldText;
+  }
+
+  .cai-input-field__control:focus-within {
+    outline: var(--cai-stroke-width-lg) solid Highlight;
+  }
+
+  .cai-input-field__control:has(.cai-input-field__input:disabled) {
+    border-color: GrayText;
+  }
+}

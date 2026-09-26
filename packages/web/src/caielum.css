@@ -7,3 +7,4 @@
 @import '@caielum/tokens/css/typography';
 @import './components/icon.css';
 @import './components/button.css';
+@import './components/input-field.css';
