@@ -9,6 +9,7 @@ import {
   toJsx,
   type FieldConfig,
 } from '../../components/input-field/inputFieldCode';
+import { toHtml as textareaHtml } from '../../components/textarea/textareaCode';
 import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
 import CodeBlock from '../../components/page/CodeBlock.astro';
 import DoDont from '../../components/page/DoDont.astro';
@@ -49,8 +50,14 @@ const choose = [
   },
   {
     name: 'Textarea',
-    text: 'Longer text that can run to several lines, such as special requests. Coming soon.',
-    stage: '<div class="soon-stage">Textarea</div>',
+    text: 'Longer text that can run to several lines, such as special requests.',
+    stage: textareaHtml({
+      id: `ex-${++n}`,
+      label: 'Special requests',
+      placeholder: 'Dates you cannot move, dietary needs',
+      content: 'empty',
+      showMessage: false,
+    }),
   },
   {
     name: 'Select',

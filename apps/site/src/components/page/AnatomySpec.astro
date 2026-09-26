@@ -6,7 +6,8 @@ export interface AnatomyPart {
   optional?: boolean;
   /** Shown under the name, for example the icon wrapper it uses. */
   note?: string;
-  specs: Array<{ property: string; token: string }>;
+  /** A token, or for the rare value Figma sets directly, the value itself. */
+  specs: Array<{ property: string; token: string } | { property: string; value: string }>;
 }
 
 interface Props {
@@ -34,8 +35,8 @@ const isColour = (v: string) => /^#|^rgb/.test(v);
     <tbody>
       {parts.map((part, i) =>
         part.specs.map((spec, j) => {
-          const t = token(spec.token);
-          const value = display(t.value);
+          const t = 'token' in spec ? token(spec.token) : null;
+          const value = t ? display(t.value) : (spec as { value: string }).value;
           return (
             <tr class:list={{ 'spec-start': j === 0 }}>
               {j === 0 && (
@@ -55,7 +56,11 @@ const isColour = (v: string) => /^#|^rgb/.test(v);
               )}
               <td>{spec.property}</td>
               <td>
-                <code title={t.cssVar ?? undefined}>{t.name}</code>
+                {t ? (
+                  <code title={t.cssVar ?? undefined}>{t.name}</code>
+                ) : (
+                  <span class="spec-none">No token</span>
+                )}
               </td>
               <td class="spec-value">
                 {isColour(value) && <span class="swatch" style={`background:${value}`} />}

@@ -1,0 +1,747 @@
+---
+import '../../styles/component-page.css';
+import { toHtml as inputHtml } from '../../components/input-field/inputFieldCode';
+import TextareaPlayground from '../../components/textarea/TextareaPlayground';
+import {
+  CONTENTS,
+  STATE_NAMES,
+  STATES,
+  toHtml,
+  toJsx,
+  type TextareaConfig,
+} from '../../components/textarea/textareaCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+let n = 0;
+const field = (patch: Partial<TextareaConfig>): TextareaConfig => ({
+  id: `ex-${++n}`,
+  label: 'Special requests',
+  placeholder: 'Dates you cannot move, dietary needs, anyone travelling with reduced mobility',
+  value: 'Vegetarian meals for two of us, and a ground-floor room for my father.',
+  content: 'empty',
+  ...patch,
+});
+const f = (patch: Partial<TextareaConfig>) => toHtml(field(patch), { pseudo: true });
+
+const choose = [
+  {
+    name: 'Input field',
+    text: 'Short, free text: a name, an email, a phone number, a booking reference.',
+    stage: inputHtml(
+      {
+        id: `ex-${++n}`,
+        label: 'Full name',
+        type: 'text',
+        placeholder: 'As on your passport',
+        content: 'empty',
+        showMessage: false,
+      },
+      { pseudo: true },
+    ),
+  },
+  {
+    name: 'Textarea',
+    text: 'Longer text that can run to several lines, such as special requests.',
+    stage: f({ showMessage: false }),
+  },
+  {
+    name: 'Select',
+    text: 'A choice from a fixed list, such as a destination or a month. Coming soon.',
+    stage: '<div class="soon-stage">Select</div>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: f({
+      label: 'Special requests',
+      placeholder: '',
+      helperText: 'Dates you cannot move, dietary needs, mobility.',
+    }),
+    text: 'Say what to include in the helper text, where it stays while people type.',
+  },
+  {
+    kind: 'dont',
+    stage: f({ label: 'Special requests', hideLabel: true, showMessage: false }),
+    text: 'A placeholder is not a label or a hint. It disappears as soon as someone types.',
+  },
+  {
+    kind: 'do',
+    stage: f({
+      state: 'error',
+      label: 'Your trip',
+      required: true,
+      error: 'Tell us where and when you would like to go.',
+    }),
+    text: 'An error says what to do next, in plain words.',
+  },
+  {
+    kind: 'dont',
+    stage: f({ state: 'error', label: 'Your trip', required: true, error: 'Invalid input.' }),
+    text: 'A vague error leaves people guessing what is wrong.',
+  },
+] as const;
+
+const recipes = [
+  {
+    cfg: field({
+      label: 'Tell us about your trip',
+      placeholder: '',
+      required: true,
+      helperText: 'Where, when and who is travelling. A travel expert replies within a day.',
+    }),
+    title: 'Enquiry message',
+    text: 'The main question on the enquiry form. The helper text says what a useful answer covers.',
+  },
+  {
+    cfg: field({ helperText: 'Optional. Anything that would help us plan.' }),
+    title: 'Optional details',
+    text: 'Say "Optional" at the start of the helper text, so nobody wonders whether to fill it in.',
+  },
+  {
+    cfg: field({
+      label: 'Tell us about your trip',
+      placeholder: '',
+      state: 'error',
+      required: true,
+      helperText: 'Where, when and who is travelling.',
+      error: 'Tell us where and when you would like to go.',
+    }),
+    title: 'Message with an error',
+    text: 'The error replaces the helper text in the same line, so nothing below moves.',
+  },
+  {
+    cfg: field({
+      label: 'Your request',
+      state: 'readonly',
+      content: 'filled',
+      helperText: 'Sent on 12 March. Call us to change it.',
+    }),
+    title: 'A sent request',
+    text: 'People can read and copy it, but not change it. It cannot be resized.',
+  },
+].map((r) => ({
+  title: r.title,
+  text: r.text,
+  stage: toHtml(r.cfg, { pseudo: true }),
+  react: toJsx(r.cfg),
+  html: toHtml(r.cfg),
+}));
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Label',
+    specs: [
+      { property: 'Size', token: 'typography.body.sm.size' },
+      { property: 'Line height', token: 'typography.body.sm.line-height' },
+      { property: 'Weight', token: 'font.weight.semibold' },
+      { property: 'Colour', token: 'input.label' },
+    ],
+  },
+  {
+    name: 'Required mark',
+    optional: true,
+    specs: [{ property: 'Colour', token: 'input.required' }],
+  },
+  {
+    name: 'Field',
+    specs: [
+      { property: 'Minimum height', value: '120px' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Border', token: 'stroke-width.sm' },
+      { property: 'Border, focus and error', token: 'stroke-width.md' },
+      { property: 'Border colour', token: 'input.border.default' },
+      { property: 'Fill', token: 'input.bg.default' },
+      { property: 'Padding, top and bottom', token: 'spacing.12' },
+      { property: 'Padding, left and right', token: 'spacing.16' },
+    ],
+  },
+  {
+    name: 'Value',
+    specs: [
+      { property: 'Size', token: 'typography.body.md.size' },
+      { property: 'Line height', token: 'typography.body.md.line-height' },
+      { property: 'Colour', token: 'input.fg.value' },
+      { property: 'Placeholder colour', token: 'input.fg.placeholder' },
+    ],
+  },
+  {
+    name: 'Resize grip',
+    note: 'Drawn by the browser',
+    specs: [
+      { property: 'Direction', value: 'Vertical only' },
+      { property: 'Disabled and read-only', value: 'Hidden' },
+    ],
+  },
+  {
+    name: 'Message',
+    specs: [
+      { property: 'Size', token: 'typography.body.xs.size' },
+      { property: 'Line height', token: 'typography.body.xs.line-height' },
+      { property: 'Colour', token: 'input.helper' },
+      { property: 'Error colour', token: 'input.error-text' },
+      { property: 'Space above, below label', token: 'spacing.6' },
+    ],
+  },
+];
+
+const props = [
+  ['label', 'ReactNode', '—', 'Names the field. Always set it, even when it is hidden.', true],
+  ['hideLabel', 'boolean', 'false', 'Hides the label on screen but keeps it for screen readers.'],
+  ['helperText', 'ReactNode', '—', 'Help under the field, such as what to include.'],
+  ['error', 'ReactNode', '—', 'Puts the field in its error state and replaces the helper text.'],
+  [
+    'showMessage',
+    'boolean',
+    'true',
+    'Keeps the message line when empty, so an error does not move the form.',
+  ],
+  ['required', 'boolean', 'false', 'Native required, with an asterisk that screen readers skip.'],
+  ['disabled', 'boolean', 'false', 'Not editable, not resizable and skipped by Tab.'],
+  [
+    'readOnly',
+    'boolean',
+    'false',
+    'Focusable and copyable, but not editable or resizable. The value is submitted.',
+  ],
+  ['className', 'string', '—', 'Classes for the wrapper. Every other prop goes to the textarea.'],
+] as const;
+
+const classes = [
+  ['cai-textarea', '<div>', 'The wrapper: label, field and message.', true],
+  [
+    'cai-textarea__label',
+    '<label for>',
+    'The label. Add --hidden to hide it on screen only.',
+    true,
+  ],
+  ['cai-textarea__required', '<span aria-hidden="true">', 'The asterisk inside the label.'],
+  [
+    'cai-textarea__field',
+    '<textarea>',
+    'The box itself: border, fill, focus, error and resize.',
+    true,
+  ],
+  ['cai-textarea__message', '<p id>', 'Helper or error text. Add its id to aria-describedby.'],
+  ['aria-invalid="true"', '<textarea>', 'Error state: red border and red message.'],
+  ['disabled / readonly', '<textarea>', 'Disabled and read-only states. Both hide the grip.'],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/Textarea/Textarea.tsx', 'caielum/Textarea/Textarea.tsx'),
+  source('packages/react/src/Textarea/index.ts', 'caielum/Textarea/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/textarea.css', 'textarea.css')];
+const usage = `import { Textarea } from './caielum/Textarea';
+
+<Textarea
+  label="Tell us about your trip"
+  name="message"
+  required
+  helperText="Where, when and who is travelling."
+  error={errors.message}
+/>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml(
+  field({
+    id: 'message',
+    label: 'Tell us about your trip',
+    placeholder: '',
+    required: true,
+    helperText: 'Where, when and who is travelling.',
+  }),
+);
+---
+
+<DocsLayout
+  title="Textarea"
+  crumbs="Components"
+  lede="Takes longer, free text that can run to several lines, such as special requests. For a short answer, use an input field."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Minimum height', value: '120, grows with the text' },
+        { label: 'Corner radius', value: 'radius.md' },
+        { label: 'Border', value: 'stroke-width.sm · md on focus and error' },
+        { label: 'Resize', value: 'Vertical only' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <TextareaPlayground client:load />
+
+  <Tabs label="Textarea documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right field</h2>
+      <p class="sub">Match the field to the answer you expect.</p>
+      <div class="grid-3">
+        {choose.map((c) => (
+          <div class="card">
+            <div class="card-stage card-stage--field" set:html={c.stage} />
+            <div class="card-body">
+              <h3>{c.name}</h3>
+              <p>{c.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real fields, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        The input field's parts and tokens. The field grows downward from its minimum, with the text
+        at the top.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="80 0 420 216"
+          role="img"
+          aria-label="A textarea with its six parts numbered. The table below lists each part's tokens."
+        >
+          <text
+            x="120"
+            y="42"
+            font-family="Aspekta, sans-serif"
+            font-weight="600"
+            font-size="15"
+            fill="#5e5a56"
+          >
+            Special requests
+          </text>
+          <text
+            x="244"
+            y="42"
+            font-family="Aspekta, sans-serif"
+            font-weight="600"
+            font-size="15"
+            fill="#d4241d"
+          >
+            *
+          </text>
+          <rect
+            x="120.5"
+            y="56.5"
+            width="340"
+            height="120"
+            rx="8"
+            fill="#fff"
+            stroke="#98928d"
+          ></rect>
+          <text x="136" y="86" font-family="Aspekta, sans-serif" font-size="16" fill="#110f0e">
+            Vegetarian meals for two of us, and a
+          </text>
+          <text x="136" y="110" font-family="Aspekta, sans-serif" font-size="16" fill="#110f0e">
+            ground-floor room for my father.
+          </text>
+          <path d="M454 162L446 170M454 166L450 170" fill="none" stroke="#5e5a56"></path>
+          <text x="120" y="200" font-family="Aspekta, sans-serif" font-size="13" fill="#5e5a56">
+            Optional. Anything that would help us plan.
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M248 30V23M461 166H469"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [104, 36],
+              [248, 12],
+              [480, 80],
+              [104, 81],
+              [480, 166],
+              [104, 196],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a textarea: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        Six states, each empty and filled. Hover and focus come from the browser. Disabled and
+        read-only fields cannot be resized.
+      </p>
+      <div class="table-wrap">
+        <table class="table matrix matrix--fields">
+          <thead>
+            <tr>
+              <th>State</th>
+              {CONTENTS.map((c) => (
+                <th>{c === 'empty' ? 'Empty' : 'Filled'}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {STATES.map((state) => (
+              <tr>
+                <td>{STATE_NAMES[state]}</td>
+                {CONTENTS.map((content) => (
+                  <td
+                    set:html={f({
+                      state,
+                      content,
+                      helperText: 'Optional. Anything that would help us plan.',
+                      error: 'Tell us a little about what you need.',
+                    })}
+                  />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common fields, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Textarea has no state of its own, so it works as a server
+              component. Add <code>'use client';</code> only if you pass it event handlers.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup. Give each field its own <code>id</code>, and point{' '}
+              <code>aria-describedby</code> at the message. No script is needed.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+          <li>
+            <p>
+              To show an error, set <code>aria-invalid="true"</code> on the textarea and put the
+              error in the message. Remove both when it is fixed.
+            </p>
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Textarea props</h2>
+      <p class="sub">
+        Also accepts every native <code>&lt;textarea&gt;</code> attribute, such as <code>name</code>
+        , <code>value</code>, <code>rows</code> and <code>maxLength</code>. The ref points to the
+        textarea.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">For HTML and PHP pages. States come from the textarea's own attributes.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        A native <code>&lt;textarea&gt;</code>, so the browser provides all of this.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key or state</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span> / <span class="kbd">Shift</span> +{' '}
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">
+                Moves focus to and from the field. The border turns navy and thickens.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Enter</span>
+              </td>
+              <td class="desc">Starts a new line. It never submits the form.</td>
+            </tr>
+            <tr>
+              <td>Clicking the label</td>
+              <td class="desc">Focuses the field, so the label is part of the target.</td>
+            </tr>
+            <tr>
+              <td>Resizing</td>
+              <td class="desc">
+                The grip needs a pointer. Keyboard users do not need it: the field grows with the
+                text, and where a browser cannot grow it, the text scrolls.
+              </td>
+            </tr>
+            <tr>
+              <td>Read-only</td>
+              <td class="desc">Stays in the tab order so the text can be read and copied.</td>
+            </tr>
+            <tr>
+              <td>Disabled</td>
+              <td class="desc">Skipped by Tab.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Name</td>
+              <td class="desc">
+                The label, linked with <code>for</code> and <code>id</code>. A hidden label is still
+                read out.
+              </td>
+            </tr>
+            <tr>
+              <td>Role</td>
+              <td class="desc">Announced as a multi-line text field.</td>
+            </tr>
+            <tr>
+              <td>Description</td>
+              <td class="desc">
+                The message, through <code>aria-describedby</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>Required</td>
+              <td class="desc">
+                Announced from the native <code>required</code> attribute. The asterisk is hidden
+                from screen readers.
+              </td>
+            </tr>
+            <tr>
+              <td>Error</td>
+              <td class="desc">
+                <code>aria-invalid</code> is announced, then the error text. The colour is never the
+                only signal: the message says what is wrong.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">Falls back to system colours, with a system outline on focus.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>Label, description, error, required, typing, disabled, read-only and refs.</span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks run against each state.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual keyboard and screen reader review, required before Stable.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        The textarea uses the input tokens, with no tokens of its own. Override them on a container
+        to restyle every input field and textarea inside it. The internal <code>--_</code> variables
+        are not public.
+      </p>
+      <TokenTable prefix="input" groups={['bg', 'border', 'fg']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
