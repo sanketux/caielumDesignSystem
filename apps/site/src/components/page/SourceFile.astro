@@ -1,0 +1,27 @@
+---
+import CopyButton from './CopyButton.astro';
+import { fileId, type SourceFile } from './source';
+
+interface Props {
+  file: SourceFile;
+  /** Short note under the file name, such as "Already inside caielum.css". */
+  note?: string;
+}
+const { file, note } = Astro.props;
+const long = file.lines > 24;
+---
+
+<figure class="file" id={fileId(file)} data-code-panel>
+  <figcaption class="file-bar">
+    <span class="file-path">{file.path}</span>
+    {note && <span class="file-note">{note}</span>}
+    <span class="file-lines">{file.lines} lines</span>
+    <CopyButton />
+  </figcaption>
+  <pre class="file-code"><span class="file-gutter" aria-hidden="true">{Array.from({ length: file.lines }, (_, i) => i + 1).join('\n')}</span><code data-copy-source data-copy-text={file.code} set:html={file.html} /></pre>
+  {long && (
+    <button type="button" class="file-expand" data-file-expand aria-expanded="false">
+      Show all {file.lines} lines
+    </button>
+  )}
+</figure>

@@ -49,7 +49,7 @@ A change is complete when every affected part moves together: token source, CSS,
 - Style with tokens only. `packages/web` tests fail if a stylesheet uses a variable that does not exist.
 - Class names start with `cai-` and follow `block__part--modifier`. Internal custom properties start with `--_` and are not public API.
 - Add tests for behaviour (keyboard, focus, states) and an axe check for each state.
-- Document the component on the site with the component page template (`apps/site/src/components/page`, with Button as the reference), and add workshop stories in `apps/docs/src/components/`. The page covers purpose, do's and don'ts, anatomy, states, accessibility, React API, HTML markup, tokens and known limitations.
+- Document the component on the site with the component page template (`apps/site/src/components/page`, with Button as the reference), and add workshop stories in `apps/docs/src/components/`. The page covers purpose, do's and don'ts, anatomy, states, the source code (read from the packages at build time), accessibility, React API, HTML markup, tokens and known limitations.
 
 ## Branches
 
