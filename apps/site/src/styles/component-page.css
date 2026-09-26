@@ -1192,3 +1192,58 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Date picker page */
+.pg-stage-note {
+  font-size: 12px;
+  color: var(--site-quiet);
+}
+.pg-frame--picker,
+.picker-stage {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+.picker-stage {
+  padding: 24px 16px;
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background-color: #fcfbfa;
+}
+.picker-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
+}
+.picker-states figure,
+.picker-layouts figure {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.picker-states figcaption,
+.picker-layouts figcaption,
+.day-states figcaption {
+  font-size: 12px;
+  color: var(--site-quiet);
+  text-align: center;
+}
+.picker-layouts {
+  display: grid;
+  gap: 16px;
+}
+.day-states {
+  font-family: var(--cai-typography-body-family);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.day-states figure {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.day-states .cai-date-picker__grid {
+  width: 44px;
+}

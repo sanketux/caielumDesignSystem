@@ -48,11 +48,11 @@ export const nav: NavGroup[] = [
       { label: 'Button', href: '/components/button/', sections: componentSections },
       { label: 'Input field', href: '/components/input-field/', sections: componentSections },
       { label: 'Textarea', href: '/components/textarea/', sections: componentSections },
+      { label: 'Date picker', href: '/components/date-picker/', sections: componentSections },
       { label: 'Select', href: '', tag: 'Soon' },
       { label: 'Listbox', href: '', tag: 'Soon' },
       { label: 'Dialog', href: '', tag: 'Soon' },
       { label: 'Bottom sheet', href: '', tag: 'Soon' },
-      { label: 'Date picker', href: '', tag: 'Soon' },
     ],
   },
   {
