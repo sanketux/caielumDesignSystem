@@ -3,7 +3,11 @@ import { create } from 'storybook/theming/create';
 // Light only, navy text, restrained gold accent, soft corners.
 export default create({
   base: 'light',
-  brandTitle: 'Caielum Design System · back to the docs',
+  brandTitle: `<span style="display:flex;align-items:center;gap:10px">
+    <img src="./brand/caielum-mark-64.png" width="28" height="28" alt="" />
+    <span style="line-height:1.25">Caielum workshop<br />
+      <small style="font-weight:400;font-size:12px;opacity:.75">← Back to the docs</small></span>
+  </span>`,
   // The workshop is published inside the docs site, so the title leads back to it.
   brandUrl: '/',
   brandTarget: '_self',

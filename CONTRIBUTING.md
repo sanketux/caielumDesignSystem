@@ -31,6 +31,7 @@ pnpm docs:build && pnpm site:build  # the workshop and the site must build too
 | Documentation pages        | `apps/site/src/pages/`                             |
 | Workshop stories           | `apps/docs/src/`                                   |
 | Consumer examples          | `examples/`                                        |
+| Logo and brand mark        | `apps/site/public/brand/`                          |
 
 A change is complete when every affected part moves together: token source, CSS, React, tests, documentation and examples.
 

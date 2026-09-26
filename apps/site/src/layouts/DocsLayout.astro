@@ -41,7 +41,8 @@ const docTitle = title === 'Caielum Design System' ? title : `${title} · Caielu
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{docTitle}</title>
     {lede && <meta name="description" content={lede} />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/brand/caielum-mark-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/brand/caielum-mark-192.png" />
     <link rel="preload" href="/fonts/Aspekta-400.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
@@ -72,6 +73,7 @@ const docTitle = title === 'Caielum Design System' ? title : `${title} · Caielu
         </svg>
       </button>
       <a class="brand" href="/">
+        <img src="/brand/caielum-mark-64.png" width="30" height="30" alt="" />
         <b>Caielum</b>
         <span>Design System</span>
       </a>

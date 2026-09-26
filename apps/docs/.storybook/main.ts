@@ -15,6 +15,10 @@ export default defineMain({
     '@storybook/addon-a11y',
   ],
   core: { disableTelemetry: true },
+  // The brand mark lives with the docs site; the workshop serves the same files.
+  staticDirs: [{ from: '../../site/public/brand', to: '/brand' }],
+  managerHead: (head) =>
+    `${head}<link rel="icon" type="image/png" sizes="32x32" href="./brand/caielum-mark-32.png" />`,
   docs: { defaultName: 'Overview' },
   // Render the React components from their source, so prop tables show their types and
   // descriptions. This is the same code the package build compiles, not a copy.
