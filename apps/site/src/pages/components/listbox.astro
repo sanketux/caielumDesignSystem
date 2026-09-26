@@ -250,6 +250,10 @@ const reactFiles = [
   ),
   source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
   source('packages/react/src/CaielumIcons/glyphs.tsx', 'caielum/CaielumIcons/glyphs.tsx'),
+  source('packages/react/src/Checkbox/Checkbox.tsx', 'caielum/Checkbox/Checkbox.tsx'),
+  source('packages/react/src/Checkbox/index.ts', 'caielum/Checkbox/index.ts'),
+  source('packages/react/src/Radio/Radio.tsx', 'caielum/Radio/Radio.tsx'),
+  source('packages/react/src/Radio/index.ts', 'caielum/Radio/index.ts'),
   source('packages/react/src/Listbox/navigation.ts', 'caielum/Listbox/navigation.ts'),
   source('packages/react/src/Listbox/Option.tsx', 'caielum/Listbox/Option.tsx'),
   source('packages/react/src/Listbox/Listbox.tsx', 'caielum/Listbox/Listbox.tsx'),
@@ -510,7 +514,8 @@ const usage = toReact({ ...examples.single!, value: undefined, active: undefined
           <li>
             <p>
               Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
-              the imports work. Listbox uses CaielumIcons for its check.
+              the imports work. Options draw the check with CaielumIcons, and the Radio and Checkbox
+              controls with those components.
             </p>
             <p class="step-note">
               Next.js App Router: Listbox keeps state, so the file that renders it needs{' '}
