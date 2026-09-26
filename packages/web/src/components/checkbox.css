@@ -1,25 +1,82 @@
 /*
- * Checkbox: the control
+ * Checkbox
  *
- * The Figma Checkbox's 20px box at radius xs: a navy fill with a white check when checked.
- * Listbox options use it now; the Checkbox component, with its label and focus ring, will use
- * it too.
+ * A native checkbox with its label. It works with no script.
  *
- * <span class="cai-checkbox__control cai-checkbox__control--checked" aria-hidden="true">
- *   <svg class="cai-checkbox__mark" viewBox="0 0 20 20"><path d="M6 10l3 3 5-6"/></svg>
- * </span>
+ * <label class="cai-checkbox">
+ *   <span class="cai-checkbox__box">
+ *     <input class="cai-checkbox__input" type="checkbox" name="types" value="honeymoon" checked>
+ *     <span class="cai-checkbox__control" aria-hidden="true">
+ *       <svg class="cai-checkbox__mark" viewBox="0 0 20 20"><path d="M6 10l3 3 5-6"/></svg>
+ *     </span>
+ *   </span>
+ *   <span class="cai-checkbox__label">Honeymoon</span>
+ * </label>
+ *
+ * The 28px box holds the 20px control and carries the focus ring, 2px outside the control.
+ * States come from the input: checked, disabled, hover and keyboard focus. A disabled checked box
+ * keeps its fill, so a disabled form still shows what was chosen. There is no indeterminate state.
+ * cai-checkbox__label--hidden hides the label on screen but keeps it for screen readers.
+ *
+ * The control on its own, for rows that carry the meaning themselves, such as listbox options:
+ * <span class="cai-checkbox__control cai-checkbox__control--checked" aria-hidden="true">…</span>
+ * with --checked and --disabled in place of the input's states.
  *
  * The mark is the Figma path: 8 by 6, a 2px round stroke, 6px in and 7px down.
- * --checked fills the box and shows the mark. --disabled greys it; a disabled checked box keeps
- * its fill, so a disabled form still shows what was chosen.
  */
+.cai-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cai-spacing-10);
+  font-family: var(--cai-typography-body-family);
+  cursor: pointer;
+}
+
+.cai-checkbox__box {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: var(--cai-scale-28);
+  block-size: var(--cai-scale-28);
+  border-radius: var(--cai-radius-sm);
+}
+
+/* The real input covers the box, so it is the click and tap target, but it draws nothing. */
+.cai-checkbox__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.cai-checkbox__label {
+  font-size: var(--cai-typography-body-md-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-md-line-height);
+  color: var(--cai-checkbox-label-default);
+}
+
+.cai-checkbox__label--hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .cai-checkbox__control {
+  --_border: var(--cai-checkbox-unchecked-border-default);
+
   position: relative;
   box-sizing: border-box;
   display: inline-block;
   flex-shrink: 0;
-  --_border: var(--cai-checkbox-unchecked-border-default);
-
   inline-size: var(--cai-scale-20);
   block-size: var(--cai-scale-20);
   /* A 1.5px stroke: browsers round a 1.5px border down, so the last half pixel is a shadow. */
@@ -44,26 +101,62 @@
   visibility: hidden;
 }
 
-.cai-checkbox__control--checked {
+@media (hover: hover) {
+  .cai-checkbox:hover .cai-checkbox__input:not(:disabled) + .cai-checkbox__control {
+    --_border: var(--cai-checkbox-unchecked-border-hover);
+  }
+}
+
+.cai-checkbox__control--checked,
+.cai-checkbox__input:checked + .cai-checkbox__control {
   --_border: var(--cai-checkbox-checked-bg);
 
   background: var(--cai-checkbox-checked-bg);
 }
 
-.cai-checkbox__control--checked .cai-checkbox__mark {
+.cai-checkbox__control--checked .cai-checkbox__mark,
+.cai-checkbox__input:checked + .cai-checkbox__control .cai-checkbox__mark {
   visibility: visible;
 }
 
-.cai-checkbox__control--disabled {
+@media (hover: hover) {
+  .cai-checkbox:hover .cai-checkbox__input:checked:not(:disabled) + .cai-checkbox__control {
+    --_border: var(--cai-checkbox-checked-hover);
+
+    background: var(--cai-checkbox-checked-hover);
+  }
+}
+
+/* The ring sits on the 28px box, 2px outside the control, rather than thickening it. */
+.cai-checkbox__box:has(.cai-checkbox__input:focus-visible) {
+  box-shadow: inset 0 0 0 var(--cai-stroke-width-lg) var(--cai-checkbox-focus-ring);
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-checkbox__input:focus-visible {
+  outline: none;
+}
+
+.cai-checkbox__control--disabled,
+.cai-checkbox__input:disabled + .cai-checkbox__control {
   --_border: var(--cai-checkbox-disabled-border);
 
   background: var(--cai-checkbox-disabled-bg);
 }
 
-.cai-checkbox__control--disabled.cai-checkbox__control--checked {
+.cai-checkbox__control--disabled.cai-checkbox__control--checked,
+.cai-checkbox__input:disabled:checked + .cai-checkbox__control {
   --_border: var(--cai-checkbox-disabled-checked-bg);
 
   background: var(--cai-checkbox-disabled-checked-bg);
+}
+
+.cai-checkbox:has(.cai-checkbox__input:disabled) {
+  cursor: not-allowed;
+}
+
+.cai-checkbox:has(.cai-checkbox__input:disabled) .cai-checkbox__label {
+  color: var(--cai-checkbox-label-disabled);
 }
 
 @media (forced-colors: active) {
@@ -75,7 +168,12 @@
     stroke: CanvasText;
   }
 
-  .cai-checkbox__control--disabled {
+  .cai-checkbox__control--disabled,
+  .cai-checkbox__input:disabled + .cai-checkbox__control {
     --_border: GrayText;
+  }
+
+  .cai-checkbox__box:has(.cai-checkbox__input:focus-visible) {
+    outline: var(--cai-stroke-width-lg) solid Highlight;
   }
 }
