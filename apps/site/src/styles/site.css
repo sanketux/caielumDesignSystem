@@ -429,6 +429,12 @@ a {
   border-spacing: 0;
   font-size: 14px;
 }
+/* Wide screens: a real table, so rows fill the border. Narrow screens keep the scrolling block. */
+@media (min-width: 641px) {
+  .prose table:not(.table) {
+    display: table;
+  }
+}
 .prose table:not(.table) th {
   padding: 12px 16px;
   border-bottom: 1px solid var(--site-line);

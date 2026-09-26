@@ -97,7 +97,7 @@ export function toReact(cfg: ButtonConfig): string {
     ? [ICONS[cfg.icon ?? 'arrow'].component]
     : [cfg.iconLeft, cfg.iconRight].filter(Boolean).map((k) => ICONS[k as IconKey].component);
   let out = `import { ${iconOnly ? 'IconButton' : 'Button'} } from '@caielum/react';\n`;
-  if (icons.length) out += `import { ${icons.join(', ')} } from './icons'; // your SVG icons\n`;
+  if (icons.length) out += `import { ${icons.join(', ')} } from '@phosphor-icons/react';\n`;
   return `${out}\n${toJsx(cfg)}`;
 }
 

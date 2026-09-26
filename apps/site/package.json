@@ -17,6 +17,7 @@
     "@caielum/react": "workspace:*",
     "@caielum/tokens": "workspace:*",
     "@caielum/web": "workspace:*",
+    "@phosphor-icons/core": "^2.1.1",
     "astro": "^7.3.5",
     "prismjs": "^1.30.0",
     "react": "^19.3.0",

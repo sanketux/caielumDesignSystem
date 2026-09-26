@@ -143,10 +143,11 @@ const reactFiles = [
 ];
 const cssFiles = [source('packages/web/src/components/button.css', 'button.css')];
 
-const usage = `import { Button, IconButton } from './caielum/Button';
+const usage = `import { Heart } from '@phosphor-icons/react';
+import { Button, IconButton } from './caielum/Button';
 
 <Button onClick={save}>Save changes</Button>
-<IconButton icon={<HeartIcon />} aria-label="Save to favourites" />`;
+<IconButton icon={<Heart />} aria-label="Save to favourites" />`;
 const cssImport = `// In your app's entry file, once
 import './styles/caielum.css';`;
 const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
@@ -415,6 +416,10 @@ const tabs = [
               Next.js App Router: add <code>'use client';</code> as the first line of{' '}
               <code>Button.tsx</code> and <code>IconButton.tsx</code>.
             </p>
+            <p class="step-note">
+              Icons are Phosphor glyphs: <code>npm install @phosphor-icons/react</code>. Pass the
+              glyph; the button sizes it as <a href="/foundations/icons/">CaielumIcons</a>.
+            </p>
           </li>
           <li>
             <p>Import and render.</p>
@@ -535,7 +540,10 @@ const tabs = [
                 <code>ReactNode</code>
               </td>
               <td>—</td>
-              <td class="desc">Icon before the label. The spinner replaces it while loading.</td>
+              <td class="desc">
+                A Phosphor glyph before the label, sized as CaielumIcons. The spinner replaces it
+                while loading.
+              </td>
             </tr>
             <tr>
               <td>
@@ -545,7 +553,7 @@ const tabs = [
                 <code>ReactNode</code>
               </td>
               <td>—</td>
-              <td class="desc">Icon after the label.</td>
+              <td class="desc">A Phosphor glyph after the label, sized as CaielumIcons.</td>
             </tr>
             <tr>
               <td>
@@ -610,7 +618,9 @@ const tabs = [
                 <code>ReactNode</code>
               </td>
               <td>—</td>
-              <td class="desc">The icon. Hidden from screen readers.</td>
+              <td class="desc">
+                A Phosphor glyph, sized as CaielumIcons. Hidden from screen readers.
+              </td>
             </tr>
             <tr>
               <td>
@@ -704,7 +714,7 @@ const tabs = [
               <td>
                 <code>&lt;span aria-hidden="true"&gt;</code>
               </td>
-              <td class="desc">Wraps an SVG and sizes it.</td>
+              <td class="desc">Wraps a glyph SVG and sizes it: the button's CaielumIcons slot.</td>
             </tr>
             <tr>
               <td>

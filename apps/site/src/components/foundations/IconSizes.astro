@@ -1,0 +1,66 @@
+---
+// The four CaielumIcons sizes: a live preview and the tokens behind each one.
+import '../../styles/foundations.css';
+import arrowRight from '@phosphor-icons/core/regular/arrow-right.svg?raw';
+import { display, tokens } from './tokens';
+
+const value = (name: string) => {
+  const t = tokens.find((x) => x.name === name);
+  if (!t) throw new Error(`Unknown token: ${name}`);
+  return { name, value: display(t.value), cssVar: t.cssVar };
+};
+const px = (v: string) => parseInt(v, 10);
+
+const sizes = [
+  { size: 'xs', box: 'scale.16', pad: 'spacing.2', use: 'Dense rows; xs and sm buttons.' },
+  { size: 'sm', box: 'scale.20', pad: 'spacing.2', use: 'Beside body text; md and lg buttons.' },
+  { size: 'md', box: 'scale.24', pad: 'spacing.2', use: 'Icons that stand alone.' },
+  { size: 'lg', box: 'scale.32', pad: 'spacing.4', use: 'Empty states and feature highlights.' },
+].map((s) => {
+  const box = value(s.box);
+  const pad = value(s.pad);
+  return { ...s, box, pad, glyph: `${px(box.value) - 2 * px(pad.value)}px` };
+});
+const svg = arrowRight.replace(/ xmlns="[^"]*"/, '');
+---
+
+<div class="icon-sizes" aria-hidden="true">
+  {sizes.map((s) => (
+    <figure>
+      <span
+        class:list={['cai-icon', { [`cai-icon--${s.size}`]: s.size !== 'xs' }]}
+        set:html={svg}
+      />
+      <figcaption>{s.size}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Size</th>
+      <th scope="col">Box</th>
+      <th scope="col">Padding</th>
+      <th scope="col">Glyph</th>
+      <th scope="col">Use for</th>
+    </tr>
+  </thead>
+  <tbody>
+    {sizes.map((s) => (
+      <tr>
+        <th scope="row">
+          <code>{s.size}</code>
+        </th>
+        <td>
+          <code title={s.box.cssVar ?? undefined}>{s.box.name}</code> {s.box.value}
+        </td>
+        <td>
+          <code title={s.pad.cssVar ?? undefined}>{s.pad.name}</code> {s.pad.value}
+        </td>
+        <td>{s.glyph}</td>
+        <td>{s.use}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

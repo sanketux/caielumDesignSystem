@@ -26,6 +26,7 @@ export const nav: NavGroup[] = [
       { label: 'Typography', href: '/foundations/typography/' },
       { label: 'Spacing and shape', href: '/foundations/spacing-and-shape/' },
       { label: 'Elevation and gradients', href: '/foundations/elevation/' },
+      { label: 'Icons', href: '/foundations/icons/' },
       { label: 'Layout', href: '/foundations/layout/' },
     ],
   },
