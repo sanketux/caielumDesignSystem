@@ -5,3 +5,6 @@ pnpm-lock.yaml
 CHANGELOG.md
 examples/html/assets
 .astro
+
+# Written by the accessibility audit (pnpm --filter @caielum/site a11y)
+apps/site/src/data/a11y
