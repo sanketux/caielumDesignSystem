@@ -1,0 +1,752 @@
+---
+import '../../styles/component-page.css';
+import ListboxPlayground from '../../components/listbox/ListboxPlayground';
+import {
+  DESTINATIONS,
+  MODE_NAMES,
+  MODES,
+  TIERS,
+  TRIP_TYPES,
+  optionHtml,
+  toHtml,
+  toReact,
+  type ListConfig,
+} from '../../components/listbox/listboxCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const examples: Record<string, ListConfig> = {
+  single: {
+    id: 'ex-dest',
+    label: 'Destination',
+    options: DESTINATIONS,
+    value: 'kashmir',
+    active: 'kashmir',
+  },
+  'single-radio': {
+    id: 'ex-tier',
+    label: 'Tier',
+    mode: 'single-radio',
+    options: TIERS,
+    value: 'deluxe',
+    active: 'standard',
+  },
+  multi: {
+    id: 'ex-type',
+    label: 'Trip type',
+    mode: 'multi',
+    options: TRIP_TYPES,
+    value: ['honeymoon', 'leisure'],
+    active: 'honeymoon',
+  },
+};
+
+const choose = [
+  {
+    name: 'Single',
+    text: 'One choice, marked with a check. The mode for a dropdown, such as under Select.',
+    stage: toHtml(examples.single!),
+  },
+  {
+    name: 'Single radio',
+    text: 'One choice, with radios. For a list shown on the page rather than in a dropdown.',
+    stage: toHtml(examples['single-radio']!),
+  },
+  {
+    name: 'Multi',
+    text: 'Several choices, with checkboxes. For filters.',
+    stage: toHtml(examples.multi!),
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: toHtml({ ...examples.single!, id: 'dd-1', options: DESTINATIONS.slice(0, 4) }),
+    text: 'In a dropdown, mark one choice with a check. The dropdown already says "pick one".',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({
+      ...examples.single!,
+      id: 'dd-2',
+      mode: 'single-radio',
+      options: DESTINATIONS.slice(0, 4),
+    }),
+    text: 'Radios in a dropdown add a column of width and say the same thing twice.',
+  },
+  {
+    kind: 'do',
+    stage: toHtml({ ...examples.single!, id: 'dd-3', options: DESTINATIONS.slice(0, 4) }),
+    text: 'Use the meta to help people choose, such as how many packages a place has.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({
+      id: 'dd-4',
+      label: 'Destination',
+      options: [
+        { value: 'a', label: 'Kashmir, Gulmarg and Pahalgam with a houseboat stay' },
+        { value: 'b', label: 'Karnataka coast, Coorg hills and Hampi ruins' },
+      ],
+    }),
+    text: 'Long labels are cut short. Keep options to a few words.',
+  },
+] as const;
+
+const recipes = [
+  {
+    cfg: { ...examples.single!, id: 'r-1' },
+    title: 'Destinations with package counts',
+    text: 'The Figma example: one choice, with the meta telling people what each place offers.',
+  },
+  {
+    cfg: { ...examples['single-radio']!, id: 'r-2' },
+    title: 'A tier on the page',
+    text: 'Radios for a short list shown on the page, outside a dropdown.',
+  },
+  {
+    cfg: { ...examples.multi!, id: 'r-3' },
+    title: 'Trip type filters',
+    text: 'Several choices with checkboxes. Space toggles the highlighted row.',
+  },
+].map((r) => ({
+  title: r.title,
+  text: r.text,
+  stage: toHtml(r.cfg),
+  react: toReact({ ...r.cfg, active: undefined }),
+  html: toHtml(r.cfg),
+}));
+
+const states = [
+  { name: 'Default', props: {} },
+  { name: 'Selected', props: { selected: true } },
+  { name: 'Active', props: { active: true } },
+  { name: 'Active, selected', props: { active: true, selected: true } },
+  { name: 'Disabled', props: { disabled: true } },
+  { name: 'Disabled, selected', props: { disabled: true, selected: true } },
+] as const;
+const indicators = [
+  ['check', 'Check'],
+  ['radio', 'Radio'],
+  ['checkbox', 'Checkbox'],
+] as const;
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Panel',
+    specs: [
+      { property: 'Padding, top and bottom', token: 'spacing.4' },
+      { property: 'Corner radius', token: 'radius.lg' },
+      { property: 'Border', token: 'stroke-width.sm' },
+      { property: 'Border colour', token: 'listbox.border' },
+      { property: 'Fill', token: 'listbox.bg' },
+      { property: 'Shadow', token: 'elevation.2' },
+      { property: 'Scrollbar', token: 'listbox.scrollbar' },
+      { property: 'Most rows before scrolling', value: '5½' },
+    ],
+  },
+  {
+    name: 'Option',
+    specs: [
+      { property: 'Height', token: 'scale.48' },
+      { property: 'Padding, left and right', token: 'spacing.16' },
+      { property: 'Gap between parts', token: 'spacing.12' },
+      { property: 'Fill', token: 'option.bg.default' },
+      { property: 'Highlighted fill', token: 'option.bg.active' },
+    ],
+  },
+  {
+    name: 'Label',
+    specs: [
+      { property: 'Size', token: 'typography.body.md.size' },
+      { property: 'Weight, when chosen', token: 'font.weight.semibold' },
+      { property: 'Colour', token: 'option.label.default' },
+      { property: 'Disabled colour', token: 'option.label.disabled' },
+    ],
+  },
+  {
+    name: 'Meta',
+    optional: true,
+    specs: [
+      { property: 'Size', token: 'typography.body.xs.size' },
+      { property: 'Colour', token: 'option.meta' },
+    ],
+  },
+  {
+    name: 'Check',
+    note: 'CaielumIcons sm, when chosen',
+    specs: [{ property: 'Colour', token: 'option.check' }],
+  },
+  {
+    name: 'Radio or checkbox',
+    note: 'Single radio and Multi',
+    specs: [
+      { property: 'Slot', token: 'scale.28' },
+      { property: 'Control', token: 'scale.20' },
+      { property: 'Border', token: 'stroke-width.md' },
+      { property: 'Radio, chosen', token: 'radio.checked.dot' },
+      { property: 'Checkbox, chosen', token: 'checkbox.checked.bg' },
+    ],
+  },
+];
+
+const listProps = [
+  ['options', 'ListboxOption[]', '—', 'The rows: value, label, and optional meta, icon, disabled.'],
+  [
+    'mode',
+    "'single' | 'single-radio' | 'multi'",
+    "'single'",
+    'A check, radios, or checkboxes for several.',
+  ],
+  ['value', 'string | null, or string[] for multi', '—', 'The chosen value, when you control it.'],
+  ['defaultValue', 'as value', '—', 'The value to start with, when the list keeps its own.'],
+  ['onChange', '(value) => void', '—', 'Every pick. Multi gets the whole new list.'],
+  ['label', 'string', '—', 'Names the list. Or use aria-labelledby.'],
+  ['emptyMessage', 'ReactNode', "'No matches'", 'Shown when there are no options.'],
+  ['emptyHint', 'ReactNode', '—', 'A second line under the empty message.'],
+  ['listId', 'string', 'Generated', 'The list id. Options are listId-option-index.'],
+  ['activeValue', 'string | null', '—', 'For fields such as Select: the highlight they control.'],
+  ['focusable', 'boolean', 'true', 'False when a field keeps focus and drives the list.'],
+] as const;
+
+const classes = [
+  ['cai-listbox', '<div>', 'The panel. --empty when there are no options.'],
+  ['cai-listbox__list', '<ul role="listbox">', 'The list. It scrolls at five and a half rows.'],
+  ['cai-option', '<li role="option">', 'One row. aria-selected is the chosen value.'],
+  ['--check / --radio / --checkbox', '<li>', 'The indicator.'],
+  ['--active', '<li>', 'The keyboard highlight.'],
+  ['aria-disabled="true"', '<li>', 'Shown, but cannot be picked.'],
+  ['cai-option__control', '<span aria-hidden>', 'The radio or checkbox, before the label.'],
+  ['cai-option__icon', 'CaielumIcons sm', 'Optional icon before the label.'],
+  ['cai-option__label', '<span>', 'The text. It never wraps.'],
+  ['cai-option__meta', '<span>', 'Optional text after the label.'],
+  ['cai-option__check', 'CaielumIcons sm', 'The check on the chosen option.'],
+  ['cai-listbox__empty', '<div role="status">', 'In place of the list: message and hint.'],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/Listbox/navigation.ts', 'caielum/Listbox/navigation.ts'),
+  source('packages/react/src/Listbox/Option.tsx', 'caielum/Listbox/Option.tsx'),
+  source('packages/react/src/Listbox/Listbox.tsx', 'caielum/Listbox/Listbox.tsx'),
+  source('packages/react/src/Listbox/index.ts', 'caielum/Listbox/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/listbox.css', 'listbox.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const usage = toReact({ ...examples.single!, value: undefined, active: undefined }).replace(
+  "from '@caielum/react'",
+  "from './caielum/Listbox'",
+);
+---
+
+<DocsLayout
+  title="Listbox"
+  crumbs="Components"
+  lede="A panel of options, for one choice or several. It stands on its own, or sits under a field: Select, and later Combobox and the destination search."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Styles only']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Row', value: 'scale.48' },
+        { label: 'Panel', value: 'radius.lg · elevation.2' },
+        { label: 'Height', value: '5½ rows, then it scrolls' },
+        { label: 'Modes', value: 'Single, Single radio, Multi' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <ListboxPlayground client:load />
+
+  <Tabs label="Listbox documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the mode</h2>
+      <p class="sub">
+        Chosen and highlighted are separate: the check or dot is the value, the tint is where the
+        keyboard is.
+      </p>
+      <div class="grid-3">
+        {choose.map((c) => (
+          <div class="card">
+            <div class="card-stage card-stage--list" set:html={c.stage} />
+            <div class="card-body">
+              <h3>{c.name}</h3>
+              <p>{c.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real lists, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token. Rows carry their own 16px inset, so the panel has no side
+        padding.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="20 0 440 200"
+          role="img"
+          aria-label="A listbox with its parts numbered. The table below lists each part's tokens."
+        >
+          <rect
+            x="80.5"
+            y="20.5"
+            width="320"
+            height="156"
+            rx="12"
+            fill="#fff"
+            stroke="#e8e3de"
+          ></rect>
+          <rect x="81" y="25" width="319" height="48" fill="#eef7fe"></rect>
+          <g font-family="Aspekta, sans-serif" font-size="16">
+            <text x="96" y="55" font-weight="600" fill="#133d63">
+              Kashmir
+            </text>
+            <text x="96" y="103" fill="#133d63">
+              Karnataka
+            </text>
+            <text x="96" y="151" fill="#133d63">
+              Kanyakumari
+            </text>
+          </g>
+          <g font-family="Aspekta, sans-serif" font-size="13" fill="#98928d" text-anchor="end">
+            <text x="344" y="54">
+              8 packages
+            </text>
+            <text x="376" y="102">
+              6 packages
+            </text>
+            <text x="376" y="150">
+              3 packages
+            </text>
+          </g>
+          <path
+            d="M357 49l4 4 8-9"
+            fill="none"
+            stroke="#133d63"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <rect x="393" y="30" width="4" height="60" rx="2" fill="#dcd6d0"></rect>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M51 49H78M140 8V38M300 186V58M430 49H372"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [420, 14],
+              [40, 49],
+              [140, 8],
+              [300, 192],
+              [440, 49],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a listbox: each part, its tokens and their values. The radio and checkbox are shown under Every state."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        Option: three indicators, each chosen or not, at rest, highlighted and disabled.
+      </p>
+      <div class="table-wrap">
+        <table class="table matrix matrix--options">
+          <thead>
+            <tr>
+              <th>Indicator</th>
+              {states.map((s) => (
+                <th>{s.name}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {indicators.map(([indicator, name]) => (
+              <tr>
+                <td>{name}</td>
+                {states.map((s) => (
+                  <td set:html={optionHtml({ indicator, children: 'Option', ...s.props })} />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <p class="sub">Listbox: the three modes, and no options.</p>
+      <div class="list-states">
+        {MODES.map((mode) => (
+          <figure>
+            <div set:html={toHtml({ ...examples[mode]!, id: `st-${mode}` })} />
+            <figcaption>{MODE_NAMES[mode]}</figcaption>
+          </figure>
+        ))}
+        <figure>
+          <div
+            set:html={toHtml({
+              id: 'st-empty',
+              label: 'Destination',
+              options: [],
+              emptyHint: 'Try a different spelling or place',
+            })}
+          />
+          <figcaption>Empty</figcaption>
+        </figure>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">
+        Common lists, ready to copy. The HTML is the markup React renders for the state shown.
+      </p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work. Listbox uses CaielumIcons for its check.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Listbox keeps state, so the file that renders it needs{' '}
+              <code>'use client';</code>. The package build adds it for you.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              The styles are already in <code>caielum.css</code>.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+          </li>
+          <li>
+            <p>
+              Moving the highlight and picking need a script, which the React component has. On an
+              HTML or PHP page, use a native <code>&lt;select&gt;</code> for a dropdown (the Select
+              page shows it styled), or a group of radios or checkboxes for a list on the page.
+            </p>
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Listbox props</h2>
+      <p class="sub">
+        Also accepts the attributes of a <code>&lt;div&gt;</code>, which is the panel. The ref
+        points to the panel. Each option is{' '}
+        <code>{'{ value, label, meta?, icon?, disabled? }'}</code>.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {listProps.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">What the React component renders, for styling and testing.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        On its own, the list is one tab stop. Under a field such as Select, the field keeps the
+        focus and these keys work from there.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">Into the list, highlighting the chosen option or the first.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">↑</span> <span class="kbd">↓</span>
+              </td>
+              <td class="desc">The previous or next option, skipping disabled ones.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Home</span> / <span class="kbd">End</span>
+              </td>
+              <td class="desc">The first or last option.</td>
+            </tr>
+            <tr>
+              <td>Letters</td>
+              <td class="desc">
+                The next option starting with them. The same letter again moves on to the next
+                match.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Enter</span> / <span class="kbd">Space</span>
+              </td>
+              <td class="desc">Picks the highlighted option. In Multi, turns it on or off.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>List</td>
+              <td class="desc">
+                A listbox named by <code>label</code>. Multi is announced as multi-select.
+              </td>
+            </tr>
+            <tr>
+              <td>Option</td>
+              <td class="desc">
+                Its label and meta, and whether it is selected or unavailable. The radio, checkbox
+                and check are drawn, not read.
+              </td>
+            </tr>
+            <tr>
+              <td>Highlight</td>
+              <td class="desc">
+                Followed with <code>aria-activedescendant</code>, so the list scrolls to it without
+                moving the focus.
+              </td>
+            </tr>
+            <tr>
+              <td>No options</td>
+              <td class="desc">The message is a status, so it is announced when it appears.</td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                The highlight becomes a system outline; chosen controls use the system highlight.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            All three modes, keyboard, typeahead, disabled rows, controlled, driven by a field, and
+            empty.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on each mode and the empty state.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>
+            The meta colour (option.meta) is 3.07:1 on white, under the 4.5:1 minimum. Manual screen
+            reader review is also still to do.
+          </span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Option tokens</h2>
+      <p class="sub">
+        The highlight tint is the same colour as the date picker's range. Selection looks the same
+        across the system.
+      </p>
+      <TokenTable prefix="option" groups={['bg', 'label']} />
+    </div>
+    <div>
+      <h2>Panel tokens</h2>
+      <TokenTable prefix="listbox" groups={['empty']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
