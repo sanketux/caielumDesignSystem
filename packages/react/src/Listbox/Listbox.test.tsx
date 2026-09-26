@@ -113,6 +113,13 @@ describe('Listbox', () => {
       'aria-hidden',
       'true',
     );
+    // The system's Radio control, checked on the chosen row only.
+    expect(option('Deluxe').querySelector('.cai-radio__control')).toHaveClass(
+      'cai-radio__control--checked',
+    );
+    expect(option('Standard').querySelector('.cai-radio__control')).not.toHaveClass(
+      'cai-radio__control--checked',
+    );
     expect(option('Deluxe').querySelector('.cai-option__check')).toBeNull();
     expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-multiselectable');
     await expectNoAxeViolations(container);
@@ -136,6 +143,13 @@ describe('Listbox', () => {
     const list = screen.getByRole('listbox');
     expect(list).toHaveAttribute('aria-multiselectable', 'true');
     expect(option('Leisure')).toHaveClass('cai-option--checkbox');
+    // The system's Checkbox control, with the Figma mark.
+    const box = option('Honeymoon').querySelector('.cai-checkbox__control');
+    expect(box).toHaveClass('cai-checkbox__control--checked');
+    expect(box?.querySelector('.cai-checkbox__mark path')).toHaveAttribute('d', 'M6 10l3 3 5-6');
+    expect(option('Leisure').querySelector('.cai-checkbox__control')).not.toHaveClass(
+      'cai-checkbox__control--checked',
+    );
     await userEvent.click(option('Leisure'));
     expect(onChange).toHaveBeenLastCalledWith(['honeymoon', 'leisure']);
     await userEvent.keyboard('{Home} ');

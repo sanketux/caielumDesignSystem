@@ -56,7 +56,24 @@ export const Option = forwardRef<HTMLLIElement, OptionProps>(function Option(
         className,
       )}
     >
-      {indicator !== 'check' && <span className="cai-option__control" aria-hidden="true" />}
+      {indicator !== 'check' && (
+        // The system's Radio or Checkbox control. The row carries the meaning, so it is hidden.
+        <span className="cai-option__control" aria-hidden="true">
+          <span
+            className={cx(
+              `cai-${indicator}__control`,
+              selected && `cai-${indicator}__control--checked`,
+              disabled && `cai-${indicator}__control--disabled`,
+            )}
+          >
+            {indicator === 'checkbox' && (
+              <svg className="cai-checkbox__mark" viewBox="0 0 20 20">
+                <path d="M6 10l3 3 5-6" />
+              </svg>
+            )}
+          </span>
+        </span>
+      )}
       {icon && <CaielumIcons size="sm" glyph={icon} className="cai-option__icon" />}
       <span className="cai-option__label">{children}</span>
       {meta !== undefined && meta !== null && <span className="cai-option__meta">{meta}</span>}

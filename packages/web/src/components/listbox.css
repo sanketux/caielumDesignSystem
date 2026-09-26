@@ -17,8 +17,9 @@
  * </div>
  *
  * Option indicators: --check (a check after the label when selected), --radio and --checkbox
- * (a control before the label, drawn by cai-option__control). The row's aria-selected and
- * aria-disabled carry the meaning; the control is decoration.
+ * (the system's Radio or Checkbox control, from radio.css and checkbox.css, in a 28px slot
+ * before the label). The row's aria-selected and aria-disabled carry the meaning; the control
+ * is hidden from screen readers and mirrors them with its --checked and --disabled modifiers.
  * --active is the keyboard highlight, separate from aria-selected, which is the chosen value.
  * An optional icon (cai-option__icon) goes before the label.
  *
@@ -104,68 +105,13 @@
   color: var(--cai-option-check);
 }
 
-/* The radio or checkbox: 20 wide, in a 28 slot. */
+/* The slot for the system's Radio or Checkbox control (radio.css, checkbox.css): 28 wide. */
 .cai-option__control {
   flex-shrink: 0;
   display: grid;
   place-items: center;
   inline-size: var(--cai-scale-28);
   block-size: var(--cai-scale-28);
-}
-
-.cai-option__control::before {
-  content: '';
-  box-sizing: border-box;
-  inline-size: var(--cai-scale-20);
-  block-size: var(--cai-scale-20);
-  border: var(--cai-stroke-width-md) solid var(--_control-border);
-  background: var(--_control-bg);
-}
-
-.cai-option--radio .cai-option__control::before {
-  --_control-border: var(--cai-radio-unchecked-border-default);
-  --_control-bg: var(--cai-radio-unchecked-bg);
-
-  border-radius: var(--cai-radius-full);
-}
-
-.cai-option--radio[aria-selected='true'] .cai-option__control::before {
-  --_control-border: var(--cai-radio-checked-border);
-
-  /* The 10px dot: the space between the border and the dot is the background. */
-  background: radial-gradient(
-    circle,
-    var(--cai-radio-checked-dot) calc(var(--cai-scale-10) / 2),
-    var(--_control-bg) calc(var(--cai-scale-10) / 2 + 0.5px)
-  );
-}
-
-.cai-option--checkbox .cai-option__control::before {
-  --_control-border: var(--cai-checkbox-unchecked-border-default);
-  --_control-bg: var(--cai-checkbox-unchecked-bg);
-
-  border-radius: var(--cai-radius-xs);
-}
-
-.cai-option--checkbox[aria-selected='true'] .cai-option__control::before {
-  --_control-border: var(--cai-checkbox-checked-bg);
-  --_control-bg: var(--cai-checkbox-checked-bg);
-}
-
-/* The tick, drawn over the filled box. */
-.cai-option--checkbox[aria-selected='true'] .cai-option__control {
-  position: relative;
-}
-
-.cai-option--checkbox[aria-selected='true'] .cai-option__control::after {
-  content: '';
-  position: absolute;
-  inline-size: var(--cai-scale-8);
-  block-size: var(--cai-scale-4);
-  margin-block-start: calc(-1 * var(--cai-scale-2));
-  border-block-end: var(--cai-stroke-width-lg) solid var(--cai-checkbox-checked-mark);
-  border-inline-start: var(--cai-stroke-width-lg) solid var(--cai-checkbox-checked-mark);
-  transform: rotate(-45deg);
 }
 
 .cai-option[aria-disabled='true'] {
@@ -175,29 +121,6 @@
 
 .cai-option[aria-disabled='true'] .cai-option__check {
   color: var(--cai-option-label-disabled);
-}
-
-.cai-option--radio[aria-disabled='true'] .cai-option__control::before {
-  --_control-border: var(--cai-radio-disabled-border);
-  --_control-bg: var(--cai-radio-disabled-bg);
-}
-
-.cai-option--radio[aria-disabled='true'][aria-selected='true'] .cai-option__control::before {
-  background: radial-gradient(
-    circle,
-    var(--cai-radio-disabled-dot) calc(var(--cai-scale-10) / 2),
-    var(--_control-bg) calc(var(--cai-scale-10) / 2 + 0.5px)
-  );
-}
-
-.cai-option--checkbox[aria-disabled='true'] .cai-option__control::before {
-  --_control-border: var(--cai-checkbox-disabled-border);
-  --_control-bg: var(--cai-checkbox-disabled-bg);
-}
-
-.cai-option--checkbox[aria-disabled='true'][aria-selected='true'] .cai-option__control::before {
-  --_control-border: var(--cai-checkbox-disabled-checked-bg);
-  --_control-bg: var(--cai-checkbox-disabled-checked-bg);
 }
 
 .cai-listbox__empty {
@@ -237,15 +160,5 @@
 
   .cai-option[aria-disabled='true'] {
     color: GrayText;
-  }
-
-  .cai-option__control::before {
-    border-color: CanvasText;
-  }
-
-  .cai-option[aria-selected='true'] .cai-option__control::before {
-    forced-color-adjust: none;
-    border-color: Highlight;
-    background: Highlight;
   }
 }
