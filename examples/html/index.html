@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Caielum HTML example</title>
+    <link rel="stylesheet" href="assets/caielum.min.css" />
+    <link rel="stylesheet" href="assets/base.css" />
+  </head>
+  <body>
+    <main style="max-width: 480px; margin: 0 auto; padding: var(--cai-spacing-page-x)">
+      <h1 class="cai-text-heading-lg-semibold" style="color: var(--cai-surface-text-brand)">
+        Kerala backwaters, 5 nights
+      </h1>
+      <form id="enquiry" style="display: flex; gap: var(--cai-spacing-12)">
+        <button class="cai-button cai-button--primary cai-button--md" type="submit">
+          <span class="cai-button__label">Send enquiry</span>
+        </button>
+        <button class="cai-button cai-button--secondary cai-button--md" type="button">
+          <span class="cai-button__label">Save for later</span>
+        </button>
+      </form>
+      <p id="status" role="status" class="cai-text-body-sm-regular"></p>
+    </main>
+
+    <script>
+      // Loading state for plain HTML: mark the button busy, show the spinner, ignore repeat submits.
+      const form = document.getElementById('enquiry');
+      const submit = form.querySelector('[type="submit"]');
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (submit.getAttribute('aria-disabled') === 'true') return;
+
+        submit.setAttribute('aria-busy', 'true');
+        submit.setAttribute('aria-disabled', 'true');
+        submit.insertAdjacentHTML(
+          'afterbegin',
+          '<span class="cai-button__spinner" aria-hidden="true"></span>',
+        );
+        submit.querySelector('.cai-button__label').textContent = 'Sending enquiry';
+
+        setTimeout(() => {
+          submit.removeAttribute('aria-busy');
+          submit.removeAttribute('aria-disabled');
+          submit.querySelector('.cai-button__spinner').remove();
+          submit.querySelector('.cai-button__label').textContent = 'Send enquiry';
+          document.getElementById('status').textContent =
+            'Enquiry sent. We will reply within a day.';
+        }, 1500);
+      });
+    </script>
+  </body>
+</html>

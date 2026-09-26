@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Contributing and governance" />
+
+# Contributing and governance
+
+## Ownership
+
+Aniket owns and maintains the Caielum Design System. He decides what belongs in the core, confirms consequential interaction decisions, and chooses when to release. Anyone can propose a change.
+
+## What belongs in the core
+
+A core component solves a generic interface need with a clear contract. The test: if adding a new holiday theme would change the component, it belongs in the product, not here.
+
+Product rules stay with products. For example, the date picker defines how dates are chosen and accepts a range of selectable dates; a holiday product supplies its own booking window, and a hotel product supplies its own check-in rules.
+
+## Proposing a change
+
+| Change                      | What to provide                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| Documentation correction    | A focused pull request explaining the correction.                                 |
+| Behaviour or visual bug     | An issue that reproduces it and states the intended behaviour, then a linked fix. |
+| New component or capability | A proposal: the use case, existing alternatives, API, examples and upkeep cost.   |
+| Breaking change             | A proposal: who is affected, how they move over, and migration instructions.      |
+
+Fixes to accessibility, behaviour and consistency are part of completing the existing core. New components are not added speculatively.
+
+## Component lifecycle
+
+| Status       | Meaning                                                                    |
+| ------------ | -------------------------------------------------------------------------- |
+| Draft        | The design or behaviour is still being defined.                            |
+| Experimental | Available to try. The API may still change.                                |
+| Stable       | Meets the documented support and release requirements.                     |
+| Deprecated   | Still supported for a stated period, with a replacement or migration path. |
+
+React and HTML/CSS carry separate statuses. Being adopted by a product is a separate fact: a component can be Stable before any product uses it.
+
+## Design and code
+
+Visual decisions are explored and approved in design. The released behaviour is whatever is in the repository. Approved changes arrive through a pull request that updates the tokens or code, the examples and this documentation together. Draft design work never changes a published package.
+
+## Support
+
+The current major version is supported, with migration guides from the previous one. A broader support commitment will follow real adoption.

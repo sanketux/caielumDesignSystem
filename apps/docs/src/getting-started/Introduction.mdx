@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Getting started/Introduction" />
+
+# Caielum Design System
+
+Shared foundations and core components for Caielum's products. This site explains what each part is for, how it behaves, and how to install and use it.
+
+The system is being built ahead of product development. It has not been adopted by a product yet; the holiday packages product is the intended first adopter.
+
+## What is in scope
+
+Version one covers the shared foundations and the core, product-agnostic components.
+
+| Layer            | Includes                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Foundations      | Colour, typography, spacing, radius, borders, elevation, gradients and layout grids.                                           |
+| Core components  | Generic controls such as buttons, inputs, selection controls, alerts, dialogs, bottom sheets and date pickers.                 |
+| Common behaviour | Selection, focus, keyboard interaction, validation display and responsive behaviour that belong to the component.              |
+| Product rules    | Not in the system. Products pass their own rules in through documented options, such as a date picker's selectable date range. |
+
+Flights, hotels and forex screens, and any product's business rules, stay with the product.
+
+## Two ways to use it
+
+- **React** — install `@caielum/react` and import components.
+- **HTML, PHP and other server-rendered pages** — link the `@caielum/web` stylesheet and write the documented markup. Components that need browser behaviour will ship small scripts alongside the CSS.
+
+Both use the same tokens and the same stylesheet, so they look identical.
+
+## Status
+
+Each implementation carries its own lifecycle status. See [Contributing and governance](?path=/docs/guides-contributing-and-governance--overview) for what each status means.
+
+| Part                  | React        | HTML and CSS | Notes                                                                                 |
+| --------------------- | ------------ | ------------ | ------------------------------------------------------------------------------------- |
+| Tokens and typography | —            | Experimental | Generated from the reviewed token source.                                             |
+| Button, IconButton    | Experimental | Experimental | First pilot component. Not yet published to npm.                                      |
+| Other core components | Draft        | Draft        | Planned: Input, Select and Listbox, Dialog, Bottom sheet, Date picker, then the rest. |
+
+Nothing is published to npm yet. The package scope, licence and hosting are still being decided.
+
+## How this site is organised
+
+- **Getting started** — scope, status and installation.
+- **Foundations** — tokens and styles, with the rules for using them.
+- **Components** — usage, behaviour, a live playground and code for each component.
+- **Guides** — accessibility and interaction expectations, contributing and governance, and releases and migration.

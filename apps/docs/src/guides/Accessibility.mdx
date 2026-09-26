@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Accessibility and interaction" />
+
+# Accessibility and interaction
+
+Every component is built to the expectations below. A component's own page lists anything specific to it, and any known gap.
+
+A component that looks right in the design file is not automatically accessible. Behaviour is defined and tested in code.
+
+## Keyboard
+
+- Everything interactive can be reached with Tab and Shift+Tab, in reading order.
+- Focus is shown only for keyboard use (`:focus-visible`), as a 2px white separator and a 2px navy outline that match the control's corners. The outline never shifts the layout and must not be clipped or covered by sticky content.
+- Disabled controls leave the tab order. Loading controls stay in it.
+- Overlays such as dialogs and bottom sheets keep focus inside while open and return it to the control that opened them when they close.
+
+## Selection
+
+Selection controls separate the **committed value** from the **highlighted option**. Moving through a listbox with the arrow keys highlights options; Enter or a click commits one.
+
+## Touch
+
+Touch targets are at least 44px. Where a control is drawn smaller, such as the xs and sm buttons, its tap area is padded to 44px.
+
+## Colour and contrast
+
+- Text meets 4.5:1 against its background.
+- Control boundaries, such as input borders, meet 3:1.
+- Colour never carries meaning on its own: errors have a message, links have an underline, and alert intents have different icons.
+- In Windows high contrast mode, components fall back to system colours.
+
+## Motion
+
+Transitions are short and are removed when the operating system asks for reduced motion. Loading spinners slow down instead of stopping, because they signal that work is in progress.
+
+## Forms and errors
+
+- Every field has a visible label.
+- Space for a message is reserved under a field, so an error appearing does not shift the form.
+- Errors say what went wrong and how to fix it.
+
+## How this is checked
+
+- Automated: component tests run axe-core against each state, and every example on this site shows its axe results in the Accessibility panel.
+- Manual: keyboard and screen reader checks before a component is marked Stable.

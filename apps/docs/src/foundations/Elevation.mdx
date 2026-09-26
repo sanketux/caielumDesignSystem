@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Tiles } from './blocks';
+
+<Meta title="Foundations/Elevation and gradients" />
+
+# Elevation and gradients
+
+## Elevation
+
+Shadows lift a surface above the page. Use the lowest level that separates the surface from what is beneath it.
+
+The design file currently holds two elevation sets: a navy-tinted set of three, with documented uses, and a warm-grey set of five. Both are published so nothing is lost. Which set becomes the standard is an open audit item; until it is settled, prefer the documented set.
+
+### Documented set
+
+<div className="docs-canvas">
+  <Tiles
+    prefix="elevation"
+    names={['elevation.1', 'elevation.2', 'elevation.3']}
+    property="shadow"
+  />
+</div>
+
+### Warm-grey set
+
+<div className="docs-canvas">
+  <Tiles
+    prefix="elevation"
+    names={['elevation.e1', 'elevation.e2', 'elevation.e3', 'elevation.e4', 'elevation.e5']}
+    property="shadow"
+  />
+</div>
+
+## Gradients
+
+<Tiles prefix="gradient" property="gradient" />

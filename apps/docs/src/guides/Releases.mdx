@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Releases and migration" />
+
+# Releases and versioning
+
+No version has been released yet. The packages are at `0.0.0` while the first components are built.
+
+## Semantic versioning
+
+The public contract is the React props, the HTML markup and classes, the CSS variables, and the documented interaction and layout behaviour.
+
+| Change | Example                                                  | After 1.2.3 |
+| ------ | -------------------------------------------------------- | ----------- |
+| Patch  | Fix documented behaviour without breaking supported use. | 1.2.4       |
+| Minor  | Add an optional capability; existing use keeps working.  | 1.3.0       |
+| Major  | Remove a prop or public token.                           | 2.0.0       |
+
+Before 1.0.0, releases are prereleases and the API may still change. 1.0.0 marks the first stable API.
+
+## Renaming a token
+
+1. Add the new token.
+2. Keep the old name as a deprecated alias of the new one.
+3. Document the migration.
+4. Remove the old name in the next major release.
+
+## Channels
+
+- `next` — prereleases for early testers.
+- `latest` — the recommended release.
+
+The three packages always share one version number, so any combination with the same version works together.
+
+## Changelog
+
+Each release lists its changes per package, with upgrade instructions for anything that needs action.
