@@ -200,6 +200,24 @@ describe('DatePicker', () => {
     expect(container.firstElementChild).toHaveClass('cai-date-picker--stacked');
   });
 
+  it('keeps six week rows in every month, so its height does not change', async () => {
+    const { container } = render(
+      <DatePicker today="2026-09-08" months={2} layout="side-by-side" defaultMonth="2026-11-01" />,
+    );
+    const rows = () =>
+      [...container.querySelectorAll<HTMLTableSectionElement>('.cai-date-picker__grid tbody')].map(
+        (b) => b.rows.length,
+      );
+    expect(rows()).toEqual([6, 6]); // November and December need five weeks each.
+    await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(screen.getByRole('grid', { name: 'January 2027' })).toBeInTheDocument();
+    expect(rows()).toEqual([6, 6]); // January needs six.
+    const spare = container.querySelector('tbody tr[aria-hidden="true"]')!;
+    expect(spare.querySelectorAll('td')).toHaveLength(7);
+    expect(spare.querySelector('button')).toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
   it('opens on the month given, and can start weeks on Monday', () => {
     render(<DatePicker today="2026-09-08" defaultMonth="2027-01-15" weekStartsOn={1} />);
     const grid = screen.getByRole('grid', { name: 'January 2027' });

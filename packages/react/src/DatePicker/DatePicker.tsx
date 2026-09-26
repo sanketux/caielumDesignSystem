@@ -76,6 +76,8 @@ export interface DatePickerProps extends Omit<
 }
 
 const WIDE = '(min-width: 744px)';
+/** The most weeks a month can span. */
+const WEEKS = 6;
 
 /** True from the tablet breakpoint, in the browser only. Servers and tests get false. */
 function useWide(listen: boolean): boolean {
@@ -264,6 +266,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(function D
 
   const renderMonth = (month: ISODate, index: number) => {
     const titleId = `${baseId}-month-${index}`;
+    const weeks = monthGrid(month, weekStartsOn);
     const title = (
       <div
         className="cai-date-picker__title"
@@ -299,7 +302,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(function D
           </tr>
         </thead>
         <tbody>
-          {monthGrid(month, weekStartsOn).map((week, w) => (
+          {weeks.map((week, w) => (
             <tr key={w}>
               {week.map((date, d) => {
                 if (!date) return <td key={d} className="cai-date-picker__cell" />;
@@ -334,6 +337,14 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(function D
                   </td>
                 );
               })}
+            </tr>
+          ))}
+          {/* Every month is six weeks tall, so the picker keeps its height between months. */}
+          {Array.from({ length: WEEKS - weeks.length }, (_, i) => (
+            <tr key={`pad-${i}`} aria-hidden="true">
+              {Array.from({ length: 7 }, (_, d) => (
+                <td key={d} className="cai-date-picker__cell" />
+              ))}
             </tr>
           ))}
         </tbody>
