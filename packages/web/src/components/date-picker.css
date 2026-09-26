@@ -1,0 +1,322 @@
+/*
+ * Date picker
+ *
+ * A calendar for picking a date range, in one month or two. Built by @caielum/react's
+ * DatePicker, which handles picking and the keyboard. The markup it renders:
+ *
+ * <div class="cai-date-picker" role="group" aria-label="Travel dates">
+ *   <div class="cai-date-picker__header">
+ *     <button class="cai-date-picker__nav" aria-label="Previous month">…</button>
+ *     <div class="cai-date-picker__title" id="m0" aria-live="polite">September 2026</div>
+ *     <button class="cai-date-picker__nav" aria-label="Next month">…</button>
+ *   </div>
+ *   <p class="cai-date-picker__summary" aria-live="polite">25 Sep – 29 Sep</p>
+ *   <table class="cai-date-picker__grid" role="grid" aria-labelledby="m0">
+ *     <thead><tr><th class="cai-date-picker__weekday" scope="col" abbr="Sunday">S</th>…</tr></thead>
+ *     <tbody><tr>
+ *       <td class="cai-date-picker__cell cai-date-picker__cell--range-start" aria-selected="true">
+ *         <button class="cai-date-picker__day" data-date="2026-09-25" aria-label="…">25</button>
+ *       </td>…
+ *     </tr></tbody>
+ *   </table>
+ *   <p class="cai-date-picker__note">We take bookings from 23 Sep…</p>
+ * </div>
+ *
+ * Two months: add cai-date-picker--dual. The summary moves above both months, and each month
+ * sits in a cai-date-picker__month with its header and grid. They sit side by side from the
+ * tablet breakpoint (744px); --side-by-side or --stacked fixes the layout.
+ *
+ * Day states: --selected, --range-start, --in-range and --range-end on the cell, with
+ * aria-selected="true". Today: aria-current="date" on the day. Outside the booking window:
+ * aria-disabled="true" on the day. The whole calendar inactive: aria-disabled="true" on the root.
+ *
+ * Each day column is square and is both the tap target and the range fill; the visible circle
+ * is drawn inside it, 2px in from each side (40 in a 44 column).
+ */
+.cai-date-picker {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-12);
+  inline-size: 100%;
+  max-inline-size: calc(7 * var(--cai-scale-44) + 2 * var(--cai-spacing-16));
+  padding: var(--cai-spacing-16);
+  border: var(--cai-stroke-width-sm) solid var(--cai-calendar-card-border);
+  border-radius: var(--cai-radius-xl);
+  background: var(--cai-calendar-card-bg);
+  box-shadow: var(--cai-elevation-2);
+  font-family: var(--cai-typography-body-family);
+}
+
+.cai-date-picker--dual {
+  gap: var(--cai-spacing-16);
+}
+
+.cai-date-picker__months {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cai-spacing-20);
+}
+
+.cai-date-picker__month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-12);
+  min-inline-size: 0;
+}
+
+.cai-date-picker--side-by-side {
+  max-inline-size: calc(
+    14 * var(--cai-scale-44) + var(--cai-spacing-24) + 2 * var(--cai-spacing-16)
+  );
+}
+
+.cai-date-picker--side-by-side .cai-date-picker__months {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cai-spacing-24);
+}
+
+/* The tablet breakpoint, breakpoint.tablet. Media queries cannot read custom properties. */
+@media (min-width: 744px) {
+  .cai-date-picker--dual:not(.cai-date-picker--stacked) {
+    max-inline-size: calc(
+      14 * var(--cai-scale-44) + var(--cai-spacing-24) + 2 * var(--cai-spacing-16)
+    );
+  }
+
+  .cai-date-picker--dual:not(.cai-date-picker--stacked) .cai-date-picker__months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cai-spacing-24);
+  }
+}
+
+.cai-date-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cai-date-picker__nav,
+.cai-date-picker__nav-spacer {
+  flex-shrink: 0;
+  inline-size: var(--cai-scale-32);
+  block-size: var(--cai-scale-32);
+}
+
+.cai-date-picker__nav {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cai-radius-md);
+  background: transparent;
+  color: var(--cai-calendar-nav-icon);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .cai-date-picker__nav:not([aria-disabled='true']):hover {
+    background: var(--cai-calendar-nav-bg-hover);
+  }
+}
+
+.cai-date-picker__nav:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: 0;
+}
+
+.cai-date-picker__nav[aria-disabled='true'] {
+  color: var(--cai-calendar-label-disabled);
+  cursor: default;
+}
+
+.cai-date-picker__title {
+  font-size: var(--cai-typography-label-lg-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-label-lg-line-height);
+  color: var(--cai-calendar-month-label);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cai-date-picker__summary,
+.cai-date-picker__note {
+  margin: 0;
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+}
+
+.cai-date-picker__summary {
+  color: var(--cai-calendar-range-label);
+}
+
+.cai-date-picker__note {
+  color: var(--cai-calendar-note-fg);
+}
+
+.cai-date-picker__grid {
+  inline-size: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.cai-date-picker__weekday {
+  block-size: var(--cai-scale-20);
+  padding: 0;
+  font-size: var(--cai-typography-label-sm-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-label-sm-line-height);
+  color: var(--cai-calendar-weekday);
+  text-align: center;
+}
+
+.cai-date-picker__cell {
+  padding: 0;
+}
+
+.cai-date-picker__cell--in-range {
+  background: var(--cai-calendar-day-range-bg);
+}
+
+.cai-date-picker__day {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--cai-typography-body-sm-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-sm-line-height);
+  color: var(--cai-calendar-day-fg);
+  cursor: pointer;
+}
+
+/* The visible circle, 2px in from the column on every side. */
+.cai-date-picker__day::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--cai-spacing-2);
+  border-radius: var(--cai-radius-full);
+  transition: background-color 120ms ease-out;
+}
+
+@media (hover: hover) {
+  .cai-date-picker__cell:not([aria-selected='true'])
+    > .cai-date-picker__day:not([aria-disabled='true']):hover::before {
+    background: var(--cai-calendar-day-bg-hover);
+  }
+}
+
+/* Named in full so a page's own focus style cannot add a square ring around the column. */
+.cai-date-picker__day:focus-visible {
+  outline: none;
+}
+
+.cai-date-picker__day:focus-visible::before {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-sm);
+}
+
+.cai-date-picker__day[aria-current='date']::before {
+  box-shadow: inset 0 0 0 var(--cai-stroke-width-sm) var(--cai-calendar-day-today-ring);
+}
+
+.cai-date-picker__cell--in-range > .cai-date-picker__day {
+  color: var(--cai-calendar-day-range-fg);
+}
+
+.cai-date-picker__cell:is(
+    .cai-date-picker__cell--selected,
+    .cai-date-picker__cell--range-start,
+    .cai-date-picker__cell--range-end
+  )
+  > .cai-date-picker__day {
+  font-weight: var(--cai-font-weight-semibold);
+  color: var(--cai-calendar-day-edge-fg);
+}
+
+.cai-date-picker__cell:is(
+    .cai-date-picker__cell--selected,
+    .cai-date-picker__cell--range-start,
+    .cai-date-picker__cell--range-end
+  )
+  > .cai-date-picker__day::before {
+  background: var(--cai-calendar-day-edge-bg);
+}
+
+.cai-date-picker__day[aria-disabled='true'] {
+  color: var(--cai-calendar-day-fg-disabled);
+  cursor: default;
+}
+
+/* The whole calendar inactive, for example when flexible dates are chosen. */
+.cai-date-picker[aria-disabled='true'] {
+  background: var(--cai-calendar-card-bg-disabled);
+}
+
+.cai-date-picker[aria-disabled='true'] :is(.cai-date-picker__title, .cai-date-picker__weekday) {
+  color: var(--cai-calendar-label-disabled);
+}
+
+.cai-date-picker[aria-disabled='true'] .cai-date-picker__day::before {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-date-picker__day::before {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-date-picker {
+    border-color: CanvasText;
+  }
+
+  .cai-date-picker__cell:is(
+      .cai-date-picker__cell--selected,
+      .cai-date-picker__cell--range-start,
+      .cai-date-picker__cell--range-end
+    )
+    > .cai-date-picker__day {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+
+  .cai-date-picker__cell:is(
+      .cai-date-picker__cell--selected,
+      .cai-date-picker__cell--range-start,
+      .cai-date-picker__cell--range-end
+    )
+    > .cai-date-picker__day::before {
+    background: Highlight;
+  }
+
+  .cai-date-picker__cell--in-range > .cai-date-picker__day {
+    text-decoration: underline;
+  }
+
+  .cai-date-picker__day[aria-current='date']::before {
+    box-shadow: inset 0 0 0 var(--cai-stroke-width-sm) CanvasText;
+  }
+
+  .cai-date-picker__day[aria-disabled='true'],
+  .cai-date-picker__nav[aria-disabled='true'] {
+    color: GrayText;
+  }
+
+  .cai-date-picker__day:focus-visible::before {
+    outline-color: Highlight;
+  }
+}

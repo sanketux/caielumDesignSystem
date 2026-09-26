@@ -1,0 +1,798 @@
+---
+import '../../styles/component-page.css';
+import DatePickerPlayground from '../../components/date-picker/DatePickerPlayground';
+import {
+  DEMO,
+  dayStateHtml,
+  DAY_STATES,
+  toHtml,
+  toReact,
+  type PickerConfig,
+} from '../../components/date-picker/datePickerCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const booking: PickerConfig = { label: 'Travel dates', leadDays: 15, note: DEMO.note };
+const range = { start: '2026-09-25', end: '2026-09-29' };
+const dualRange = { start: '2026-09-25', end: '2026-10-02' };
+const flexible: PickerConfig = {
+  ...booking,
+  disabled: true,
+  rangeLabel: 'Flexible dates',
+  note: DEMO.flexibleNote,
+};
+
+const choose = [
+  {
+    name: 'One month',
+    text: 'The default. It fits a phone and a form column, and most trips start and end in the same month or the next.',
+    stage: toHtml({ ...booking, ...range }),
+  },
+  {
+    name: 'Two months',
+    text: 'For trips that cross a month, where there is room. Side by side on tablets and desktops, stacked on phones.',
+    stage: toHtml({ ...booking, ...dualRange, months: 2, layout: 'stacked' }),
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: toHtml(booking),
+    text: 'Say why days cannot be picked. The note names the first date that can.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({ ...booking, note: undefined }),
+    text: 'Grey days with no explanation look broken.',
+  },
+  {
+    kind: 'do',
+    stage: toHtml(flexible),
+    text: 'When dates do not apply, grey the whole calendar and say what happens instead.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({ ...booking, note: undefined, disabled: true }),
+    text: 'A grey calendar with no words leaves people stuck.',
+  },
+] as const;
+
+const recipes = [
+  {
+    cfg: { ...booking, months: 2 } satisfies PickerConfig,
+    stageCfg: { ...booking, ...dualRange, months: 2, layout: 'side-by-side' } as PickerConfig,
+    title: 'Enquiry dates',
+    text: 'Two months with the 15-day booking window. The window is computed from today; check it again on the server.',
+  },
+  {
+    cfg: flexible,
+    stageCfg: flexible,
+    title: 'Flexible dates',
+    text: 'When someone ticks "My dates are flexible", disable the picker and swap the summary and note.',
+  },
+  {
+    cfg: { ...booking, ...range } satisfies PickerConfig,
+    stageCfg: { ...booking, ...range },
+    title: 'Dates already chosen',
+    text: 'Pass the saved range as defaultValue, or control it with value and onChange.',
+  },
+].map((r) => ({
+  title: r.title,
+  text: r.text,
+  stage: toHtml(r.stageCfg),
+  react: toReact(r.cfg),
+  html: toHtml(r.stageCfg),
+}));
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Card',
+    specs: [
+      { property: 'Padding', token: 'spacing.16' },
+      { property: 'Gap between rows', token: 'spacing.12' },
+      { property: 'Corner radius', token: 'radius.xl' },
+      { property: 'Border', token: 'stroke-width.sm' },
+      { property: 'Border colour', token: 'calendar.card.border' },
+      { property: 'Fill', token: 'calendar.card.bg' },
+      { property: 'Shadow', token: 'elevation.2' },
+    ],
+  },
+  {
+    name: 'Month buttons',
+    note: 'CaielumIcons, size xs',
+    specs: [
+      { property: 'Size', token: 'scale.32' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Caret colour', token: 'calendar.nav.icon' },
+      { property: 'Hover fill', token: 'calendar.nav.bg-hover' },
+    ],
+  },
+  {
+    name: 'Month label',
+    specs: [
+      { property: 'Size', token: 'typography.label.lg.size' },
+      { property: 'Weight', token: 'font.weight.semibold' },
+      { property: 'Colour', token: 'calendar.month-label' },
+    ],
+  },
+  {
+    name: 'Summary',
+    specs: [
+      { property: 'Size', token: 'typography.body.xs.size' },
+      { property: 'Colour', token: 'calendar.range-label' },
+    ],
+  },
+  {
+    name: 'Weekdays',
+    specs: [
+      { property: 'Size', token: 'typography.label.sm.size' },
+      { property: 'Row height', token: 'scale.20' },
+      { property: 'Colour', token: 'calendar.weekday' },
+    ],
+  },
+  {
+    name: 'Day',
+    note: 'The column is the tap target',
+    specs: [
+      { property: 'Column', token: 'scale.44' },
+      { property: 'Circle inset', token: 'spacing.2' },
+      { property: 'Circle radius', token: 'radius.full' },
+      { property: 'Size', token: 'typography.body.sm.size' },
+      { property: 'Colour', token: 'calendar.day.fg' },
+      { property: 'Hover fill', token: 'calendar.day.bg-hover' },
+      { property: 'Today ring', token: 'calendar.day.today-ring' },
+      { property: 'Outside the window', token: 'calendar.day.fg-disabled' },
+    ],
+  },
+  {
+    name: 'Range',
+    specs: [
+      { property: 'Start and end fill', token: 'calendar.day.edge-bg' },
+      { property: 'Start and end number', token: 'calendar.day.edge-fg' },
+      { property: 'Days between, fill', token: 'calendar.day.range-bg' },
+      { property: 'Days between, number', token: 'calendar.day.range-fg' },
+    ],
+  },
+  {
+    name: 'Note',
+    optional: true,
+    specs: [
+      { property: 'Size', token: 'typography.body.xs.size' },
+      { property: 'Colour', token: 'calendar.note.fg' },
+    ],
+  },
+];
+
+const props = [
+  ['months', '1 | 2', '1', 'One month, or two for the dual-month picker.'],
+  [
+    'layout',
+    "'auto' | 'side-by-side' | 'stacked'",
+    "'auto'",
+    'Two months only. Auto puts them side by side from 744px wide.',
+  ],
+  ['value', 'DateRange', '—', "The picked range, when you control it. Dates are 'YYYY-MM-DD'."],
+  ['defaultValue', 'DateRange', '—', 'The range to start with, when the picker keeps its own.'],
+  ['onChange', '(range: DateRange) => void', '—', 'Every pick. end is null until the second.'],
+  ['minDate', 'string', '—', 'The first date that can be picked, such as the booking window.'],
+  ['maxDate', 'string', '—', 'The last date that can be picked.'],
+  ['defaultMonth', 'string', '—', 'The month to open on. Else the start date, minDate, today.'],
+  ['today', 'string', 'This device', 'Marks today. Set it when rendering on a server.'],
+  ['disabled', 'boolean', 'false', 'Greys the whole calendar. Say why in note.'],
+  ['label', 'string', "'Dates'", 'Names the calendar for screen readers.'],
+  ['placeholder', 'ReactNode', "'Select a date range'", 'The summary when nothing is picked.'],
+  ['rangeLabel', 'ReactNode', '—', 'Replaces the summary, such as "Flexible dates".'],
+  ['note', 'ReactNode', '—', 'A line under the grid, such as the booking window.'],
+  ['weekStartsOn', '0 | 1', '0', '0 starts weeks on Sunday, as in Figma; 1 on Monday.'],
+] as const;
+
+const helpers = [
+  ['addDays(date, days)', "addDays('2026-09-08', 15) is '2026-09-23'."],
+  ['todayDate()', "Today on this device, as 'YYYY-MM-DD'."],
+  ['formatShort(date)', "'25 Sep', as the summary writes dates."],
+  ['formatRange(range)', "'25 Sep – 2 Oct', or null when nothing is picked."],
+] as const;
+
+const classes = [
+  ['cai-date-picker', '<div role="group">', 'The card. Add --dual for two months.'],
+  ['--side-by-side / --stacked', '<div>', 'Fixes the two-month layout.'],
+  ['cai-date-picker__month', '<div>', 'Two months only: one month with its header and grid.'],
+  ['cai-date-picker__header', '<div>', 'Month buttons and the month label.'],
+  ['cai-date-picker__nav', '<button>', 'Previous or next month.'],
+  ['cai-date-picker__summary', '<p aria-live>', 'The picked range.'],
+  ['cai-date-picker__grid', '<table role="grid">', 'One month.'],
+  ['cai-date-picker__cell--*', '<td aria-selected>', 'selected, range-start, in-range, range-end.'],
+  ['cai-date-picker__day', '<button>', 'One day. aria-current="date" marks today.'],
+  ['aria-disabled="true"', '<button> / root', 'A day outside the window, or the whole calendar.'],
+  ['cai-date-picker__note', '<p>', 'The line under the grid.'],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/DatePicker/dates.ts', 'caielum/DatePicker/dates.ts'),
+  source('packages/react/src/DatePicker/DatePicker.tsx', 'caielum/DatePicker/DatePicker.tsx'),
+  source('packages/react/src/DatePicker/index.ts', 'caielum/DatePicker/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/date-picker.css', 'date-picker.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { useState } from 'react';
+import { DatePicker, addDays, formatShort, todayDate, type DateRange } from './caielum/DatePicker';
+
+const minDate = addDays(todayDate(), 15);
+const [dates, setDates] = useState<DateRange>({ start: null, end: null });
+
+<DatePicker
+  months={2}
+  label="Travel dates"
+  minDate={minDate}
+  value={dates}
+  onChange={setDates}
+  note={\`We take bookings from \${formatShort(minDate)} - 15 days ahead, so the trip is planned properly.\`}
+/>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+---
+
+<DocsLayout
+  title="Date picker"
+  crumbs="Components"
+  lede="Picks a date range for a trip, in one month or two. It carries the booking rules: the booking window, and flexible dates."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Styles only']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Day', value: 'scale.44 column, 40 circle' },
+        { label: 'Card', value: 'radius.xl · elevation.2' },
+        { label: 'Range fill', value: 'calendar.day.range-bg' },
+        { label: 'Months', value: 'One, or two' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <DatePickerPlayground client:only="react" />
+
+  <Tabs label="Date picker documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>One month or two</h2>
+      <p class="sub">Both pick a range: the first click starts it, the second ends it.</p>
+      <div class="grid-2">
+        {choose.map((c) => (
+          <div class="card">
+            <div class="card-stage picker-stage" set:html={c.stage} />
+            <div class="card-body">
+              <h3>{c.name}</h3>
+              <p>{c.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real pickers, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token. Days between the start and end fill the whole column, so the
+        range reads as one band.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="20 0 420 300"
+          role="img"
+          aria-label="A date picker with its eight parts numbered. The table below lists each part's tokens."
+        >
+          <rect
+            x="60.5"
+            y="20.5"
+            width="340"
+            height="262"
+            rx="16"
+            fill="#fff"
+            stroke="#e8e3de"
+          ></rect>
+          <path
+            d="M96 50l-6 6 6 6M366 50l6 6-6 6"
+            fill="none"
+            stroke="#2a2725"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <text
+            x="230"
+            y="61"
+            font-family="Aspekta, sans-serif"
+            font-weight="600"
+            font-size="14"
+            fill="#133d63"
+            text-anchor="middle"
+          >
+            September 2026
+          </text>
+          <text x="76" y="92" font-family="Aspekta, sans-serif" font-size="12" fill="#98928d">
+            25 Sep – 29 Sep
+          </text>
+          <g font-family="Aspekta, sans-serif" font-size="12" fill="#5e5a56" text-anchor="middle">
+            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+              <text x={98 + i * 44} y="118">
+                {d}
+              </text>
+            ))}
+          </g>
+          <rect x="340" y="126" width="44" height="44" fill="#eef7fe"></rect>
+          <rect x="76" y="170" width="88" height="44" fill="#eef7fe"></rect>
+          <circle cx="318" cy="148" r="20" fill="#133d63"></circle>
+          <circle cx="186" cy="192" r="20" fill="#133d63"></circle>
+          <g font-family="Aspekta, sans-serif" font-size="14" text-anchor="middle">
+            {[
+              ['20', 98, 153, '#c5bfb9'],
+              ['21', 142, 153, '#c5bfb9'],
+              ['22', 186, 153, '#c5bfb9'],
+              ['23', 230, 153, '#5e5a56'],
+              ['24', 274, 153, '#5e5a56'],
+              ['25', 318, 153, '#fff'],
+              ['26', 362, 153, '#133d63'],
+              ['27', 98, 197, '#133d63'],
+              ['28', 142, 197, '#133d63'],
+              ['29', 186, 197, '#fff'],
+              ['30', 230, 197, '#5e5a56'],
+            ].map(([t, x, y, fill]) => (
+              <text x={x} y={y} fill={fill as string}>
+                {t}
+              </text>
+            ))}
+          </g>
+          <text x="76" y="244" font-family="Aspekta, sans-serif" font-size="12" fill="#98928d">
+            We take bookings from 23 Sep - 15 days ahead,
+          </text>
+          <text x="76" y="262" font-family="Aspekta, sans-serif" font-size="12" fill="#98928d">
+            so the trip is planned properly.
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M51 56H84M230 19V44M51 88H72M51 114H90M51 148H86M409 148H386M51 250H72"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [420, 20],
+              [40, 56],
+              [230, 8],
+              [40, 88],
+              [40, 114],
+              [40, 148],
+              [420, 148],
+              [40, 250],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a date picker: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        The nine Calendar day states, plus keyboard focus. Hover and focus come from the browser.
+      </p>
+      <div class="day-states">
+        {DAY_STATES.map((s) => (
+          <figure>
+            <div set:html={dayStateHtml(s.key)} />
+            <figcaption>{s.name}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <p class="sub">The picker: empty, with a range, and disabled for flexible dates.</p>
+      <div class="picker-states">
+        <figure>
+          <div class="picker-stage" set:html={toHtml(booking)} />
+          <figcaption>Empty</figcaption>
+        </figure>
+        <figure>
+          <div class="picker-stage" set:html={toHtml({ ...booking, ...range })} />
+          <figcaption>Range selected</figcaption>
+        </figure>
+        <figure>
+          <div class="picker-stage" set:html={toHtml(flexible)} />
+          <figcaption>Disabled</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <p class="sub">
+        Two months: side by side from 744px wide, stacked below it. <code>layout</code> fixes
+        either.
+      </p>
+      <div class="picker-layouts">
+        <figure>
+          <div
+            class="picker-stage"
+            set:html={toHtml({ ...booking, ...dualRange, months: 2, layout: 'side-by-side' })}
+          />
+          <figcaption>Side by side</figcaption>
+        </figure>
+        <figure>
+          <div
+            class="picker-stage"
+            set:html={toHtml({ ...booking, ...dualRange, months: 2, layout: 'stacked' })}
+          />
+          <figcaption>Stacked</figcaption>
+        </figure>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">
+        Common pickers, ready to copy. The HTML is the markup React renders for the month shown.
+      </p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work. DatePicker uses CaielumIcons for its month buttons.
+            </p>
+            <p class="step-note">
+              Next.js App Router: DatePicker keeps state, so the file that renders it needs{' '}
+              <code>'use client';</code>. The package build adds it for you.
+            </p>
+          </li>
+          <li>
+            <p>
+              Import and render. Dates go in and come out as <code>'YYYY-MM-DD'</code> strings,
+              which have no time zone to go wrong.
+            </p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              The styles are already in <code>caielum.css</code>.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+          </li>
+          <li>
+            <p>
+              Picking dates and moving with the keyboard need a script. The React component has it;
+              a script for plain HTML and PHP pages is not built yet. Until then, use the React
+              component, or render the markup from the recipes and handle picking yourself.
+            </p>
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>DatePicker props</h2>
+      <p class="sub">
+        Also accepts the attributes of a <code>&lt;div&gt;</code>. The ref points to the card.{' '}
+        <code>DateRange</code> is <code>{'{ start: string | null; end: string | null }'}</code>.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Date helpers</h2>
+      <p class="sub">Exported with the picker, for booking windows and summaries.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            {helpers.map(([name, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">What the React component renders, for styling and testing.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        The month buttons and the grid are separate tab stops. Inside the grid, one day at a time
+        can be focused.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">
+                Into the grid, on the start date, or the first day that can be picked.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">↑</span>{' '}
+                <span class="kbd">↓</span>
+              </td>
+              <td class="desc">
+                One day, or one week. The month changes when the focus leaves it.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Home</span> / <span class="kbd">End</span>
+              </td>
+              <td class="desc">The start or end of the week.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Page Up</span> / <span class="kbd">Page Down</span>
+              </td>
+              <td class="desc">The same day a month earlier or later. With Shift, a year.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Enter</span> / <span class="kbd">Space</span>
+              </td>
+              <td class="desc">Picks the day: the start first, then the end.</td>
+            </tr>
+            <tr>
+              <td>Booking window</td>
+              <td class="desc">The focus stops at the first and last days that can be picked.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Calendar</td>
+              <td class="desc">
+                A group named by <code>label</code>, with one grid per month named by the month.
+              </td>
+            </tr>
+            <tr>
+              <td>Day</td>
+              <td class="desc">
+                The full date, such as "Friday 25 September 2026, start date". Today starts with
+                "today". Days between say "in your dates".
+              </td>
+            </tr>
+            <tr>
+              <td>Weekdays</td>
+              <td class="desc">Read in full, from the column headers.</td>
+            </tr>
+            <tr>
+              <td>Picking</td>
+              <td class="desc">The summary is announced after each pick.</td>
+            </tr>
+            <tr>
+              <td>Unavailable days</td>
+              <td class="desc">
+                Announced as unavailable, and the note explains the booking window.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                Start and end use the system highlight; days between are underlined.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>Picking, the booking window, keyboard, months, both layouts and disabled.</span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on empty, picked, dual and disabled pickers.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>
+            The summary and note colour (calendar.range-label, calendar.note.fg) is 3.07:1 on white,
+            under the 4.5:1 minimum. Manual screen reader review is also still to do.
+          </span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Override these on a container to restyle the pickers inside it. The range tint is the same
+        colour as an active listbox option.
+      </p>
+      <TokenTable prefix="calendar" groups={['day', 'nav', 'card']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
