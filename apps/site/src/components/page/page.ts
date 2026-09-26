@@ -1,4 +1,4 @@
-// Behaviour for component pages: tabs, format switches, copy buttons and token filters.
+// Behaviour for component pages: tabs, format switches, copy buttons, source files and token filters.
 // Everything works from data attributes, so any component page can use it.
 import { copyText } from './clipboard';
 
@@ -89,7 +89,22 @@ function setupTokenFilters() {
   });
 }
 
+function setupFileExpand() {
+  document.querySelectorAll<HTMLButtonElement>('[data-file-expand]').forEach((button) => {
+    const file = button.closest<HTMLElement>('.file');
+    if (!file) return;
+    const collapsed = button.textContent!.trim();
+    button.addEventListener('click', () => {
+      const open = file.classList.toggle('is-open');
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Show less' : collapsed;
+      if (!open) file.scrollIntoView({ block: 'nearest' });
+    });
+  });
+}
+
 setupTabs();
 setupFormats();
+setupFileExpand();
 setupCopy();
 setupTokenFilters();

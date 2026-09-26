@@ -812,3 +812,231 @@
     margin-left: auto;
   }
 }
+
+/* Code tab: setup steps and the component's source files */
+.source-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.steps {
+  margin: 20px 0 0;
+  padding: 0;
+  border: 1px solid var(--site-line);
+  border-radius: 20px;
+  background: #fff;
+  list-style: none;
+  counter-reset: step;
+}
+.steps > li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 20px 24px;
+  counter-increment: step;
+}
+.steps > li + li {
+  border-top: 1px solid var(--site-line);
+}
+.steps > li::before {
+  content: counter(step);
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--cai-color-neutral-100);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--site-muted);
+}
+.steps p {
+  margin: 3px 0 0;
+  color: var(--site-text);
+}
+.steps .step-note {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+.steps .code-block {
+  margin-top: 12px;
+}
+.steps a,
+.source-later a {
+  color: var(--site-brand);
+  font-weight: 600;
+}
+.source-later {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+
+.file-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 32px 0 12px;
+}
+.file-index a {
+  padding: 5px 12px;
+  border: 1px solid var(--site-line);
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--site-mono);
+  font-size: 12.5px;
+  color: var(--site-muted);
+  text-decoration: none;
+}
+.file-index a:hover {
+  border-color: var(--site-line-strong);
+  color: var(--site-text);
+}
+
+.file {
+  --file-bg: #17181b;
+  --file-line: rgb(255 255 255 / 0.08);
+  margin: 16px 0 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--file-bg);
+  color: #e6e4e1;
+  scroll-margin-top: calc(var(--site-topbar) + 72px);
+}
+.file-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--file-line);
+}
+.file-path {
+  font-family: var(--site-mono);
+  font-size: 13px;
+  color: #f4f2ef;
+}
+.file-note,
+.file-lines {
+  font-size: 12px;
+  color: #9a968f;
+}
+.file-lines {
+  margin-left: auto;
+}
+.file .copy-btn {
+  border-color: var(--file-line);
+  background: rgb(255 255 255 / 0.06);
+  color: #f4f2ef;
+}
+.file .copy-btn:hover {
+  border-color: rgb(255 255 255 / 0.2);
+}
+.file .copy-btn.is-done {
+  border-color: rgb(255 255 255 / 0.2);
+  color: #8fdcaa;
+}
+.file-code {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  max-height: 440px;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--site-mono);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.file.is-open .file-code {
+  max-height: none;
+}
+.file-gutter {
+  position: sticky;
+  left: 0;
+  padding: 16px 14px 16px 20px;
+  border-right: 1px solid var(--file-line);
+  background: var(--file-bg);
+  color: #5f5c57;
+  text-align: right;
+  user-select: none;
+}
+.file-code code {
+  padding: 16px 20px;
+  white-space: pre;
+}
+.file-expand {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-top: 1px solid var(--file-line);
+  background: rgb(255 255 255 / 0.03);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #cfcbc5;
+  cursor: pointer;
+}
+.file-expand:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+.file-expand:focus-visible,
+.file-index a:focus-visible {
+  outline: 2px solid var(--cai-color-primary-300);
+  outline-offset: -2px;
+}
+/* Syntax colours on the dark file panel */
+.file .token.tag,
+.file .token.keyword {
+  color: #7cc4ff;
+}
+.file .token.attr-name,
+.file .token.property,
+.file .token.function {
+  color: #f2c97d;
+}
+.file .token.class-name,
+.file .token.builtin {
+  color: #d7a8ff;
+}
+.file .token.attr-value,
+.file .token.string {
+  color: #9fdc8a;
+}
+.file .token.comment {
+  color: #77736d;
+}
+.file .token.punctuation,
+.file .token.operator {
+  color: #a7a39c;
+}
+.file .token.boolean,
+.file .token.number {
+  color: #ff9f7a;
+}
+.file .token.selector {
+  color: #7cc4ff;
+}
+@media (max-width: 520px) {
+  .file-lines {
+    display: none;
+  }
+  .file .copy-btn {
+    margin-left: auto;
+  }
+  .steps > li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+  .steps > li::before {
+    grid-row: auto;
+    margin-bottom: 10px;
+  }
+}
+.step-scroll pre {
+  max-height: 232px;
+  overflow: auto;
+}
