@@ -1,0 +1,876 @@
+---
+import '../../styles/component-page.css';
+import { inPhone } from '../../components/bottom-sheet/sheetExamples';
+import { toPreview } from '../../components/bottom-sheet/bottomSheetCode';
+import { DESTINATIONS, TIERS, toHtml as listHtml } from '../../components/listbox/listboxCode';
+import SelectListboxPlayground from '../../components/select/SelectListboxPlayground';
+import {
+  fieldHtml,
+  POSITION_NAMES,
+  POSITIONS,
+  STATE_NAMES,
+  STATES,
+  toHtml,
+  toReact,
+  type SelectConfig,
+} from '../../components/select/selectCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+// Every picture needs its own ids, so labels and messages point at the right field.
+let pictures = 0;
+const field = (cfg: Omit<SelectConfig, 'id'>) =>
+  fieldHtml({ ...cfg, id: `sel-${++pictures}` }, { pseudo: true });
+
+const destination: Omit<SelectConfig, 'id'> = {
+  label: 'Destination',
+  options: DESTINATIONS,
+  required: true,
+  helperText: 'We plan the whole trip around it.',
+};
+const tier: Omit<SelectConfig, 'id'> = { label: 'Tier', options: TIERS };
+
+/** The field with its list open under it, as on a tablet or desktop. */
+const openPicture = (() => {
+  const id = `sel-${++pictures}`;
+  const list = listHtml({
+    id: `${id}-list`,
+    label: 'Destination',
+    options: DESTINATIONS,
+    value: 'kerala',
+    active: 'kasol',
+  });
+  return `<div class="sel-open">${fieldHtml({ ...destination, id, value: 'kerala', state: 'open' }, { pseudo: true })}<div class="sel-open__list">${list}</div></div>`;
+})();
+
+/** The same list in a bottom sheet, as on a phone. */
+const phonePicture = inPhone(
+  toPreview(
+    { id: 'sel-sheet', size: 'compact', title: 'Destination' },
+    listHtml({
+      id: 'sel-sheet-list',
+      label: 'Destination',
+      options: DESTINATIONS,
+      value: 'kerala',
+    }),
+  ).replace('class="cai-bottom-sheet"', 'class="cai-bottom-sheet cai-select__sheet"'),
+  { className: 'bs-phone--sm' },
+);
+
+const choose = [
+  {
+    name: 'Select',
+    text: 'One choice from a list too long to show on the page. The field keeps its place in the form.',
+    stage: field({ ...destination, helperText: undefined, value: 'kerala' }),
+  },
+  {
+    name: 'Radio',
+    text: 'One choice from up to about five, all shown at once, so people can compare them.',
+    stage: '<a class="soon-stage" href="/components/radio/">Radio</a>',
+  },
+  {
+    name: 'Combobox',
+    text: 'When people should type to find the option, as in the destination search. Coming soon.',
+    stage: '<div class="soon-stage">Combobox</div>',
+  },
+];
+
+const longLabel = [
+  { value: 'hb', label: 'Houseboat on Dal Lake with a shikara ride at sunrise' },
+  { value: 'hotel', label: 'Hotel' },
+];
+const doDont = [
+  {
+    kind: 'do',
+    stage: field({ ...destination, helperText: undefined, value: 'kerala' }),
+    text: 'Use a select when there are more options than fit comfortably on the page.',
+  },
+  {
+    kind: 'dont',
+    stage: field({
+      label: 'Travelling with children?',
+      options: [
+        { value: 'yes', label: 'Yes' },
+        { value: 'no', label: 'No' },
+      ],
+    }),
+    text: 'Two options hidden behind a click. Show them as radios instead.',
+  },
+  {
+    kind: 'do',
+    stage: field({ ...tier, value: 'deluxe' }),
+    text: 'Keep option labels short, so the chosen one fits the field.',
+  },
+  {
+    kind: 'dont',
+    stage: field({ label: 'Stay', options: longLabel, value: 'hb' }),
+    text: 'A long label is cut off once chosen, so people cannot check what they picked.',
+  },
+] as const;
+
+const recipes = (() => {
+  const make = (title: string, text: string, cfg: SelectConfig) => ({
+    title,
+    text,
+    stage: fieldHtml(cfg, { pseudo: true }),
+    react: toReact(cfg),
+    html: toHtml(cfg),
+  });
+  return [
+    make(
+      'A required choice',
+      'Required marks the label and tells screen readers. When the form is sent without a choice, show the error in place of the helper text.',
+      {
+        id: 'recipe-required',
+        label: 'Destination',
+        options: DESTINATIONS,
+        required: true,
+        error: 'Choose a destination to continue',
+        name: 'destination',
+      },
+    ),
+    make(
+      'Inset, in a compact form',
+      'The label sits inside the field, which is 52 tall. Use it where rows of fields need to stay tight.',
+      {
+        id: 'recipe-inset',
+        label: 'Tier',
+        labelPosition: 'inset',
+        options: TIERS,
+        value: 'deluxe',
+        name: 'tier',
+      },
+    ),
+    make(
+      'With a starting value',
+      'A sensible default saves a step. The hidden input sends it with the form, as a native select would.',
+      {
+        id: 'recipe-default',
+        label: 'Tier',
+        options: TIERS,
+        value: 'standard',
+        helperText: 'You can change it later.',
+        name: 'tier',
+      },
+    ),
+  ];
+})();
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Label',
+    note: 'Above; Inset puts it in the field',
+    specs: [
+      { property: 'Size', token: 'typography.body.sm.size' },
+      { property: 'Colour', token: 'input.label' },
+      { property: 'Required mark', token: 'input.required' },
+      { property: 'Inset size', token: 'typography.body.xs.size' },
+      { property: 'Inset colour', token: 'input.helper' },
+      { property: 'Gap to the field', token: 'spacing.6' },
+    ],
+  },
+  {
+    name: 'Field',
+    specs: [
+      { property: 'Height', token: 'scale.48' },
+      { property: 'Height, Inset', token: 'scale.52' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Padding, left', token: 'spacing.16' },
+      { property: 'Padding, right', token: 'spacing.12' },
+      { property: 'Border', token: 'stroke-width.sm' },
+      { property: 'Border, focus, open and error', token: 'stroke-width.md' },
+      { property: 'Border colour', token: 'input.border.default' },
+      { property: 'Border colour, hover', token: 'input.border.hover' },
+      { property: 'Border colour, focus and open', token: 'input.border.focus' },
+      { property: 'Border colour, error', token: 'input.border.error' },
+      { property: 'Fill', token: 'input.bg.default' },
+      { property: 'Fill, disabled', token: 'input.bg.disabled' },
+    ],
+  },
+  {
+    name: 'Value',
+    specs: [
+      { property: 'Size', token: 'typography.body.md.size' },
+      { property: 'Size, Inset', token: 'typography.label.md.size' },
+      { property: 'Colour', token: 'input.fg.value' },
+      { property: 'Placeholder colour', token: 'input.fg.placeholder' },
+      { property: 'Disabled colour', token: 'input.fg.disabled' },
+    ],
+  },
+  {
+    name: 'Caret',
+    note: 'CaielumIcons sm, caret-up when open',
+    specs: [
+      { property: 'Colour', token: 'surface.icon.color.subtle' },
+      { property: 'Disabled colour', token: 'surface.icon.color.disabled' },
+      { property: 'Gap to the value', token: 'spacing.10' },
+    ],
+  },
+  {
+    name: 'Message',
+    optional: true,
+    specs: [
+      { property: 'Size', token: 'typography.body.xs.size' },
+      { property: 'Colour', token: 'input.helper' },
+      { property: 'Error colour', token: 'input.error-text' },
+    ],
+  },
+];
+
+const props = [
+  ['label', 'ReactNode', '—', 'Names the field and titles the sheet on phones.', true],
+  [
+    'options',
+    'ListboxOption[]',
+    '—',
+    'The choices, as for Listbox: value, label, meta, icon, disabled.',
+    true,
+  ],
+  [
+    'labelPosition',
+    "'above' | 'inset'",
+    "'above'",
+    'Inset puts the label in the field, which is then 52 tall.',
+  ],
+  ['value', 'string | null', '—', 'The chosen value, when you control it. Pair with onChange.'],
+  [
+    'defaultValue',
+    'string | null',
+    'null',
+    'The value to start with, when the select keeps its own.',
+  ],
+  [
+    'onChange',
+    '(value) => void',
+    '—',
+    'Called with the new value when a different option is picked.',
+  ],
+  ['placeholder', 'string', "'Select'", 'Shown until something is picked.'],
+  ['helperText', 'ReactNode', '—', 'Help that stays under the field.'],
+  ['error', 'ReactNode', '—', 'The error state, with its message in place of the helper text.'],
+  [
+    'showMessage',
+    'boolean',
+    'true',
+    'Keeps the message line, so the form does not jump on an error.',
+  ],
+  ['required', 'boolean', 'false', 'Marks the label and tells screen readers a choice is needed.'],
+  ['disabled', 'boolean', 'false', 'Cannot open, and is skipped by Tab.'],
+  ['hideLabel', 'boolean', 'false', 'Hides an Above label on screen. It is still read out.'],
+  ['name', 'string', '—', 'Sends the value with a form, through a hidden input.'],
+  ['emptyMessage', 'ReactNode', "'No options'", 'Shown in the list when there are no options.'],
+] as const;
+
+const classes = [
+  [
+    'cai-input-field cai-select',
+    '<div>',
+    "The whole field: Input Field's wrapper with Select's parts.",
+    true,
+  ],
+  ['--inset', 'cai-select', 'The label goes inside the field.'],
+  ['cai-input-field__label', '<label>', 'The label above, from Input Field.', true],
+  ['cai-select__control', '<div>', 'Holds the field and its caret.', true],
+  ['cai-select__inset-label', '<label>', 'The label inside the field, with --inset.'],
+  [
+    'cai-select__field',
+    '<select>',
+    'The field. In React it is a button with role="combobox".',
+    true,
+  ],
+  ['cai-select__caret', 'CaielumIcons sm', 'The caret, drawn over the field.', true],
+  ['cai-input-field__message', '<p>', 'Helper or error text, from Input Field.'],
+  [
+    'aria-invalid / disabled',
+    'the field',
+    'The error and disabled states. Hover and focus come from the browser.',
+  ],
+] as const;
+
+const keysClosed = [
+  ['↓ ↑ Enter Space', 'Open the list on the chosen option, or the first.'],
+  ['Home End', 'Open the list on the first or last option.'],
+  ['A letter', 'Open the list on the next option starting with it.'],
+];
+const keysOpen = [
+  ['↓ ↑', 'Move the highlight, skipping options that cannot be picked. It stops at the ends.'],
+  ['Home End, Page Up Page Down', 'Jump to the first or last option, or ten at a time.'],
+  ['Enter Space', 'Pick the highlighted option and close.'],
+  ['Tab', 'Pick the highlighted option, close, and move on.'],
+  ['Esc', 'Close without changing anything.'],
+  ['Letters', 'Jump to the option that starts with what is typed.'],
+];
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/CaielumIcons/glyphs.tsx', 'caielum/CaielumIcons/glyphs.tsx'),
+  source('packages/react/src/Checkbox/Checkbox.tsx', 'caielum/Checkbox/Checkbox.tsx'),
+  source('packages/react/src/Checkbox/index.ts', 'caielum/Checkbox/index.ts'),
+  source('packages/react/src/Radio/Radio.tsx', 'caielum/Radio/Radio.tsx'),
+  source('packages/react/src/Radio/index.ts', 'caielum/Radio/index.ts'),
+  source('packages/react/src/Listbox/navigation.ts', 'caielum/Listbox/navigation.ts'),
+  source('packages/react/src/Listbox/Option.tsx', 'caielum/Listbox/Option.tsx'),
+  source('packages/react/src/Listbox/Listbox.tsx', 'caielum/Listbox/Listbox.tsx'),
+  source('packages/react/src/Listbox/index.ts', 'caielum/Listbox/index.ts'),
+  source('packages/react/src/BottomSheet/BottomSheet.tsx', 'caielum/BottomSheet/BottomSheet.tsx'),
+  source('packages/react/src/BottomSheet/index.ts', 'caielum/BottomSheet/index.ts'),
+  source('packages/react/src/Select/Select.tsx', 'caielum/Select/Select.tsx'),
+  source('packages/react/src/Select/index.ts', 'caielum/Select/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/select.css', 'select.css'),
+  source('packages/web/src/components/input-field.css', 'input-field.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { useState } from 'react';
+import { Select } from './caielum/Select';
+
+const options = [
+  { value: 'kashmir', label: 'Kashmir' },
+  { value: 'kerala', label: 'Kerala' },
+  { value: 'kutch', label: 'Kutch' },
+];
+
+export function DestinationField() {
+  const [destination, setDestination] = useState<string | null>(null);
+  return (
+    <Select
+      label="Destination"
+      options={options}
+      value={destination}
+      onChange={setDestination}
+      name="destination"
+      required
+    />
+  );
+}`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml({
+  id: 'destination',
+  label: 'Destination',
+  options: DESTINATIONS,
+  required: true,
+  helperText: 'We plan the whole trip around it.',
+  name: 'destination',
+});
+---
+
+<DocsLayout
+  title="Select"
+  crumbs="Components"
+  lede="A field for one choice from a list. It opens a Listbox under the field, or a bottom sheet on phones. If people should type to find the option, use a Combobox."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Field', value: 'scale.48 · Inset scale.52' },
+        { label: 'Corner radius', value: 'radius.md' },
+        { label: 'List', value: 'Listbox, Single' },
+        { label: 'HTML pages', value: 'A native select, no script' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <SelectListboxPlayground start="select" client:load />
+
+  <Tabs label="Select documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right control</h2>
+      <p class="sub">Match the control to how many options there are and how people find one.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--field" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Label position</h2>
+      <p class="sub">
+        Above is the default, like Input Field. Inset puts the label inside a 52 tall field, for
+        compact forms.
+      </p>
+      <div class="sel-positions">
+        {POSITIONS.map((labelPosition) => (
+          <figure class="bs-figure sel-figure">
+            <Fragment set:html={field({ ...tier, labelPosition, value: 'deluxe' })} />
+            <figcaption>{POSITION_NAMES[labelPosition]}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Built from Input Field, as in Figma: the label, border states and message are Input Field's,
+        and Select adds the caret. The list is a <a href="/components/listbox/">Listbox</a>.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 520 190"
+          role="img"
+          aria-label="A select with its five parts numbered. The table below lists each part's tokens."
+        >
+          <text
+            x="96"
+            y="44"
+            font-family="Aspekta, sans-serif"
+            font-size="15"
+            font-weight="600"
+            fill="#5e5a56"
+          >
+            Destination <tspan fill="#d4241d">*</tspan>
+          </text>
+          <rect x="96" y="58" width="328" height="48" rx="8" fill="#fff" stroke="#98928d"></rect>
+          <text x="112" y="88" font-family="Aspekta, sans-serif" font-size="16" fill="#110f0e">
+            Kerala
+          </text>
+          <path
+            d="M398 78l6 6 6-6"
+            fill="none"
+            stroke="#7e7974"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <text x="96" y="130" font-family="Aspekta, sans-serif" font-size="13" fill="#5e5a56">
+            We plan the whole trip around it.
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M44 40H90M60 82H94M136 150V94M444 82H474M44 126H90"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [32, 40],
+              [48, 82],
+              [136, 162],
+              [486, 82],
+              [32, 126],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a select: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        The 24 Figma variants: both label positions, empty or filled, in each state. Hover, focus
+        and open come from using it.
+      </p>
+      <div class="table-wrap">
+        <table class="table matrix sel-matrix">
+          <thead>
+            <tr>
+              <th></th>
+              {STATES.map((s) => (
+                <th>{STATE_NAMES[s]}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {POSITIONS.flatMap((labelPosition) =>
+              [false, true].map((filled) => (
+                <tr>
+                  <td>
+                    {POSITION_NAMES[labelPosition]}, {filled ? 'filled' : 'empty'}
+                  </td>
+                  {STATES.map((state) => (
+                    <td
+                      set:html={field({
+                        label: 'Label',
+                        labelPosition,
+                        options: TIERS,
+                        value: filled ? 'deluxe' : null,
+                        required: labelPosition === 'above',
+                        helperText: 'Helper text',
+                        error: state === 'error' ? 'Helper text' : undefined,
+                        state,
+                      })}
+                    />
+                  ))}
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h2>The list it opens</h2>
+      <p class="sub">
+        Always Listbox's Single mode, with a check on the chosen option: a dropdown already means
+        one of many.
+      </p>
+      <div class="bs-row">
+        <figure class="bs-figure sel-figure">
+          <Fragment set:html={openPicture} />
+          <figcaption>
+            From 744px wide: under the field, or above it when there is more room there.
+          </figcaption>
+        </figure>
+        <figure class="bs-figure">
+          <Fragment set:html={phonePicture} />
+          <figcaption>
+            On phones: in a <a href="/components/bottom-sheet/">bottom sheet</a> titled by the
+            label. Picking closes it.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real fields, drawn with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">
+        Common uses, ready to copy. The HTML is a native select: its list is the browser's own, and
+        shows labels only.
+      </p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work. Select opens a Listbox, and a Bottom sheet on phones; the Listbox's
+              options use CaielumIcons, Radio and Checkbox.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Select keeps state, so the file that renders it needs{' '}
+              <code>'use client';</code>. The package build adds it for you.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup. It is a native select, so forms submit it, required works, and the
+              keyboard and the phone's own picker come from the browser. No script is needed.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Select props</h2>
+      <p class="sub">The ref points to the field. For the options, see Listbox.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">For HTML and PHP pages. States come from the select's own attributes.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        The select-only combobox pattern. Focus stays on the field while the list is open, and the
+        field points at the highlighted option.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>With the list closed</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {keysClosed.map(([keys, result]) => (
+              <tr>
+                <td>
+                  {keys.split(' ').map((k) => (
+                    <span class="kbd">{k}</span>
+                  ))}
+                </td>
+                <td class="desc">{result}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>With the list open</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {keysOpen.map(([keys, result]) => (
+              <tr>
+                <td>
+                  {keys
+                    .split(', ')
+                    .flatMap((group) => group.split(' '))
+                    .map((k) => (
+                      <span class="kbd">{k}</span>
+                    ))}
+                </td>
+                <td class="desc">{result}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Name and value</td>
+              <td class="desc">
+                A combobox named by its label, then the chosen option or the placeholder, then the
+                helper or error text.
+              </td>
+            </tr>
+            <tr>
+              <td>Open list</td>
+              <td class="desc">
+                Expanded, with the highlighted option read as it moves: its label, meta, and whether
+                it is selected or unavailable.
+              </td>
+            </tr>
+            <tr>
+              <td>Phones</td>
+              <td class="desc">
+                A dialog titled by the label, with focus on the list inside it. Closing it returns
+                focus to the field.
+              </td>
+            </tr>
+            <tr>
+              <td>HTML pages</td>
+              <td class="desc">
+                A native select, so the browser and the phone provide the picker and what is read
+                out.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Naming, both label positions, click and keyboard picking, Escape, Tab, a press outside,
+            the phone sheet, error, disabled, forms, controlled use and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on the field above and inset, and in error.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>
+            Manual screen reader review, on desktop and in the phone sheet, is still to do.
+          </span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Input Field's tokens, shared with Input Field and Textarea. The list uses Listbox's and
+        Option's; the caret uses surface.icon.color.subtle.
+      </p>
+      <TokenTable prefix="input" groups={['bg', 'border', 'fg']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>

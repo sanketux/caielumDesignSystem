@@ -1,11 +1,13 @@
 // Shows hover, pressed and focus without a pointer or keyboard, for documentation only.
-// It copies the stylesheet's own :hover, :active, :focus-visible and :focus-within rules for .cai-*
-// elements onto .pseudo-* classes, so what the docs show can never drift from the shipped CSS.
+// It copies the stylesheet's own :hover, :active and :focus rules for .cai-* elements onto
+// .pseudo-* classes, so what the docs show can never drift from the shipped CSS.
+// :focus comes last, after the longer :focus-visible and :focus-within have been replaced.
 const MAP: Array<[string, string]> = [
   [':hover', '.pseudo-hover'],
   [':active', '.pseudo-pressed'],
   [':focus-visible', '.pseudo-focus'],
   [':focus-within', '.pseudo-focus'],
+  [':focus', '.pseudo-focus'],
 ];
 
 let installed = false;
