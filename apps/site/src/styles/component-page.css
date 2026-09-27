@@ -1541,6 +1541,32 @@
   place-items: start center;
 }
 
+/* Alert page */
+.al-frame {
+  display: grid;
+  justify-items: center;
+  width: min(560px, 100%);
+}
+.al-frame > .cai-alert:not(.cai-alert--toast) {
+  width: 100%;
+}
+.al-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  align-items: start;
+  gap: 24px;
+}
+.al-pair figure {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.al-pair figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--site-quiet);
+}
+
 /* Select page */
 .sel-positions {
   display: flex;

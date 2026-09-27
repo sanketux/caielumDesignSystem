@@ -6,6 +6,7 @@
 @import '@caielum/tokens/css';
 @import '@caielum/tokens/css/typography';
 @import './components/icon.css';
+@import './components/alert.css';
 @import './components/button.css';
 @import './components/input-field.css';
 @import './components/textarea.css';

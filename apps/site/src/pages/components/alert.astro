@@ -1,0 +1,654 @@
+---
+import '../../styles/component-page.css';
+import AlertPlayground from '../../components/alert/AlertPlayground';
+import {
+  ICON_LABELS,
+  INTENT_NAMES,
+  INTENTS,
+  toHtml,
+  toReact,
+  toScript,
+  type AlertConfig,
+} from '../../components/alert/alertCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const TITLE = 'Hotels may be substituted.';
+const MESSAGE =
+  'If a listed hotel is unavailable for your dates we will move you to the same category or better, and tell you before you pay anything.';
+const hotels: AlertConfig = { intent: 'info', title: TITLE, message: MESSAGE };
+const sent: AlertConfig = {
+  intent: 'positive',
+  title: 'Enquiry sent.',
+  message: 'A destination expert will call you today.',
+  toast: true,
+  role: 'status',
+};
+const payment: AlertConfig = {
+  intent: 'negative',
+  title: 'The payment did not go through.',
+  message: 'Your card was declined. Nothing has been charged. Try another card or pay by UPI.',
+  role: 'alert',
+};
+const monsoon: AlertConfig = {
+  intent: 'notice',
+  title: 'Monsoon season.',
+  message: 'Some Kerala backwater cruises pause from June to August. We plan around it.',
+};
+
+const choose = [
+  {
+    name: 'Alert',
+    text: 'A message about the page or a step that people should read before going on. It stays until the page changes.',
+    stage: toHtml({ ...monsoon, message: 'Some cruises pause in the monsoon.' }),
+  },
+  {
+    name: 'Toast',
+    text: 'A short confirmation that something just happened, such as an enquiry sent. People can dismiss it.',
+    stage: toHtml({ ...sent, message: 'We will call you today.' }),
+  },
+  {
+    name: 'Dialog',
+    text: 'A decision that must be made before going on, such as leaving with unsaved answers.',
+    stage: '<a class="soon-stage" href="/components/dialog/">Dialog</a>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: toHtml(payment),
+    text: 'Say what happened and what to do next, in the title and the message.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({ intent: 'negative', title: 'Error', message: 'Something went wrong.' }),
+    text: 'A bare "Error" leaves people with nothing to do. Say what failed and how to fix it.',
+  },
+  {
+    kind: 'do',
+    stage: toHtml(sent),
+    text: 'Use a toast for something that has just happened and needs no action.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({ ...payment, toast: true, role: undefined }),
+    text: 'An error people must act on belongs inline, beside what failed, not in a toast they can dismiss.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'A note in the page',
+    text: 'Inline, from the start of the page, so it needs no role. The message stays neutral; the tint, icon and title carry the intent.',
+    stage: toHtml(hotels),
+    react: toReact(hotels),
+    html: toHtml(hotels),
+  },
+  {
+    title: 'An error that needs attention',
+    text: 'Shown after a failed step, inline beside it. role="alert" makes screen readers read it straight away.',
+    stage: toHtml(payment),
+    react: toReact(payment),
+    html: toHtml(payment),
+  },
+  {
+    title: 'A toast',
+    text: 'After an enquiry is sent. role="status" announces it without interrupting, and the close button dismisses it. Where it floats is up to the page.',
+    stage: toHtml(sent),
+    react: toReact(sent),
+    html: `${toHtml(sent)}\n\n${toScript()}`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Card',
+    specs: [
+      { property: 'Padding', token: 'spacing.16' },
+      { property: 'Gap between parts', token: 'spacing.12' },
+      { property: 'Corner radius', token: 'radius.lg' },
+      { property: 'Fill, info', token: 'alert.info.bg' },
+      { property: 'Border, inside', token: 'border.thin' },
+      { property: 'Border colour, info', token: 'alert.info.border' },
+    ],
+  },
+  {
+    name: 'Icon',
+    optional: true,
+    note: 'Centred against the copy',
+    specs: [
+      { property: 'Size', value: 'CaielumIcons lg, 32' },
+      { property: 'Colour, info', token: 'alert.info.fg' },
+    ],
+  },
+  {
+    name: 'Title',
+    optional: true,
+    specs: [
+      { property: 'Size', token: 'typography.body.sm.size' },
+      { property: 'Weight', token: 'font.weight.semibold' },
+      { property: 'Colour, info', token: 'alert.info.fg' },
+      { property: 'Gap to the message', token: 'spacing.2' },
+    ],
+  },
+  {
+    name: 'Message',
+    specs: [
+      { property: 'Size', token: 'typography.body.sm.size' },
+      { property: 'Colour, every intent', token: 'alert.body' },
+    ],
+  },
+  {
+    name: 'Close',
+    optional: true,
+    note: 'Toast only',
+    specs: [
+      { property: 'Size', value: 'CaielumIcons lg, 32' },
+      { property: 'Tap area', token: 'scale.44' },
+      { property: 'Colour', token: 'alert.info.fg' },
+      { property: 'Focus ring', token: 'border-color.focus' },
+    ],
+  },
+  {
+    name: 'Toast',
+    optional: true,
+    specs: [
+      { property: 'Shadow', token: 'elevation.2' },
+      { property: 'Widest', value: '420' },
+    ],
+  },
+];
+
+const props = [
+  [
+    'intent',
+    "'info' | 'positive' | 'notice' | 'negative'",
+    "'info'",
+    'The tint, colour and glyph.',
+  ],
+  ['title', 'ReactNode', '—', "A short first line in the intent's colour."],
+  ['children', 'ReactNode', '—', 'The message, in neutral text.'],
+  ['showIcon', 'boolean', 'true', 'Shows the leading icon.'],
+  ['iconLabel', 'string', 'by intent', 'Names the icon: Information, Success, Warning or Error.'],
+  ['onDismiss', '() => void', '—', 'Shows the close button, and is called when it is pressed.'],
+  ['dismissLabel', 'string', "'Dismiss'", "The close button's accessible name."],
+  ['toast', 'boolean', 'false', 'Floats it: elevation 2 and at most 420 wide.'],
+  [
+    'role',
+    "'status' | 'alert'",
+    '—',
+    'For an alert that appears after the page loads, so it is announced.',
+  ],
+] as const;
+
+const classes = [
+  ['cai-alert', '<div>', 'The card. Info unless an intent is added.', true],
+  ['--positive / --notice / --negative', 'cai-alert', 'The other intents.'],
+  ['--toast', 'cai-alert', 'Floats it: elevation 2 and a 420 cap.'],
+  ['cai-alert__icon', 'cai-icon cai-icon--lg, role="img"', 'The glyph, named by its intent.'],
+  ['cai-alert__copy', '<div>', 'Holds the title and message.', true],
+  ['cai-alert__title', '<p>', "The first line, in the intent's colour."],
+  ['cai-alert__message', '<p>', 'The message.', true],
+  ['cai-alert__close', '<button aria-label="Dismiss">', 'The close button, last. Toasts only.'],
+  [
+    'role="status" / role="alert"',
+    'cai-alert',
+    'Announces an alert that appears after the page loads.',
+  ],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/CaielumIcons/glyphs.tsx', 'caielum/CaielumIcons/glyphs.tsx'),
+  source('packages/react/src/Alert/Alert.tsx', 'caielum/Alert/Alert.tsx'),
+  source('packages/react/src/Alert/index.ts', 'caielum/Alert/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/alert.css', 'alert.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { Alert } from './caielum/Alert';
+
+<Alert intent="notice" title="Monsoon season.">
+  Some Kerala backwater cruises pause from June to August.
+</Alert>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml(hotels);
+---
+
+<DocsLayout
+  title="Alert"
+  crumbs="Components"
+  lede="A message on a tinted card, inline in the page or floating as a toast, in four intents."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Intents', value: 'Info · Positive · Notice · Negative' },
+        { label: 'Corner radius', value: 'radius.lg' },
+        { label: 'Toast', value: 'elevation.2 · 420 wide' },
+        { label: 'Script', value: 'None, or one line for a toast' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <AlertPlayground client:load />
+
+  <Tabs label="Alert documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">Match the surface to how long the message matters and what people must do.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token, except the toast's 420 cap. Each intent swaps the fill,
+        border, colour and glyph; the table shows info's.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 580 130"
+          role="img"
+          aria-label="A toast alert with its parts numbered. The table below lists each part's tokens."
+        >
+          <rect
+            x="40.5"
+            y="20.5"
+            width="500"
+            height="92"
+            rx="12"
+            fill="#eef7fe"
+            stroke="#bce1f9"
+          ></rect>
+          <circle cx="76" cy="66" r="11" fill="none" stroke="#365e76" stroke-width="1.6"></circle>
+          <path d="M76 64v7" stroke="#365e76" stroke-width="1.6" stroke-linecap="round"></path>
+          <circle cx="76" cy="60.5" r="1.3" fill="#365e76"></circle>
+          <text
+            x="104"
+            y="56"
+            font-family="Aspekta, sans-serif"
+            font-size="15"
+            font-weight="600"
+            fill="#365e76"
+          >
+            Hotels may be substituted.
+          </text>
+          <text x="104" y="80" font-family="Aspekta, sans-serif" font-size="14" fill="#2a2725">
+            We move you to the same category or better.
+          </text>
+          <path
+            d="M504 60l12 12M516 60l-12 12"
+            stroke="#365e76"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          ></path>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M18 100H38M76 10V52M200 10V44M300 124H280V84M510 10V56"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [10, 100],
+              [76, 10],
+              [200, 10],
+              [312, 124],
+              [510, 10],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of an alert: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every intent</h2>
+      <p class="sub">
+        The four Figma variants. Each has its own glyph, so the intent never rests on colour alone,
+        and its own name for screen readers.
+      </p>
+      <div class="sg-figures">
+        {INTENTS.map((intent) => (
+          <figure>
+            <Fragment set:html={toHtml({ ...hotels, intent })} />
+            <figcaption>
+              {INTENT_NAMES[intent]}: the icon is read as "{ICON_LABELS[intent]}".
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Inline or toast</h2>
+      <p class="sub">
+        The same component. A toast adds the close button and floats on elevation 2, at most 420
+        wide. An inline alert has neither: it must not float or be capped.
+      </p>
+      <div class="al-pair">
+        <figure>
+          <Fragment set:html={toHtml(monsoon)} />
+          <figcaption>Inline: in the flow of the page, as wide as its column.</figcaption>
+        </figure>
+        <figure>
+          <Fragment set:html={toHtml(sent)} />
+          <figcaption>Toast: raised, capped, and dismissable.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real alerts, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Alert has no state of its own, so it works as a server component.
+              Add <code>'use client';</code> only for a toast, which passes onDismiss. The icons use
+              CaielumIcons.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup. An inline alert needs no script. A toast's close button needs a line
+              to remove it; the Toast recipe has it.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Alert props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;div&gt;</code> attribute, such as <code>role</code>. The ref
+        points to the card.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' || def === 'by intent' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Modifiers go on the element named in the second column.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Intent</td>
+              <td class="desc">
+                The icon is named Information, Success, Warning or Error, and read before the title.
+                Each intent has its own glyph, so it is not colour alone.
+              </td>
+            </tr>
+            <tr>
+              <td>Announcing</td>
+              <td class="desc">
+                An alert on the page from the start is read in order, with no role. One that appears
+                later needs <code>role="status"</code>, read when the reader is free, or{' '}
+                <code>role="alert"</code> for an error, read at once.
+              </td>
+            </tr>
+            <tr>
+              <td>Close button</td>
+              <td class="desc">
+                Named Dismiss, 32px with a 44px tap area. When a toast goes, move focus somewhere
+                sensible if it was on the button.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">Titles are 6.2 to 7.2:1 on their tint, and the message 13.7:1.</td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">The card is outlined and the icons use the text colour.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Every intent's glyph and name, a distinct glyph for each, title and icon off, the toast
+            and its close button, role and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks inline and as a toast.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Override these on a container to restyle the alerts inside it. The toast also uses
+        elevation.2.
+      </p>
+      <TokenTable prefix="alert" groups={['info', 'positive', 'notice', 'negative']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+    // The toasts pictured on this page can be dismissed; the page keeps them, only hides them.
+    document
+      .querySelectorAll<HTMLButtonElement>(
+        '#overview .cai-alert__close, #examples .cai-alert__close',
+      )
+      .forEach((button) => {
+        button.addEventListener('click', () => {
+          const alert = button.closest<HTMLElement>('.cai-alert');
+          if (alert) alert.style.visibility = 'hidden';
+        });
+      });
+  </script>
+</DocsLayout>

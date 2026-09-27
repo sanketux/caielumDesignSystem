@@ -62,6 +62,7 @@ export const nav: NavGroup[] = [
       { label: 'Bottom sheet', href: '/components/bottom-sheet/', sections: componentSections },
       { label: 'Dialog', href: '/components/dialog/', sections: componentSections },
       { label: 'Accordion', href: '/components/accordion/', sections: componentSections },
+      { label: 'Alert', href: '/components/alert/', sections: componentSections },
     ],
   },
   {

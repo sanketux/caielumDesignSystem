@@ -1,0 +1,141 @@
+/*
+ * Alert
+ *
+ * A message on a tinted card, inline in the page or floating as a toast. Four intents, each with
+ * its own tint, border, colour and glyph, so the intent never rests on colour alone.
+ *
+ * <div class="cai-alert cai-alert--info">
+ *   <span class="cai-icon cai-icon--lg cai-alert__icon" role="img" aria-label="Information">…</span>
+ *   <div class="cai-alert__copy">
+ *     <p class="cai-alert__title">Hotels may be substituted.</p>
+ *     <p class="cai-alert__message">If a listed hotel is unavailable…</p>
+ *   </div>
+ * </div>
+ *
+ * Intents: --info, --positive, --notice, --negative. The title is optional, and so is the icon.
+ * The icon is named, Information, Success, Warning or Error, so screen readers hear the intent.
+ * The message stays neutral; the tint, icon and title carry the intent.
+ *
+ * A toast adds a close button, <button class="cai-alert__close" type="button" aria-label="Dismiss">,
+ * as the last child, and --toast, which floats it on elevation 2 and caps it at 420 wide. An
+ * inline alert has neither: it must not float or be capped.
+ *
+ * An alert that appears after the page has loaded should be announced: add role="status", or
+ * role="alert" for an error that needs attention now. One that is there from the start needs no
+ * role.
+ */
+.cai-alert {
+  --_bg: var(--cai-alert-info-bg);
+  --_border: var(--cai-alert-info-border);
+  --_fg: var(--cai-alert-info-fg);
+  --_shadow: 0 0 transparent;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--cai-spacing-12);
+  padding: var(--cai-spacing-16);
+  border-radius: var(--cai-radius-lg);
+  background: var(--_bg);
+  /* The border is drawn inside, as Figma's inside stroke is, so it moves nothing. */
+  box-shadow:
+    inset 0 0 0 var(--cai-border-thin) var(--_border),
+    var(--_shadow);
+  color: var(--cai-alert-body);
+  font-family: var(--cai-typography-body-family);
+}
+
+.cai-alert--positive {
+  --_bg: var(--cai-alert-positive-bg);
+  --_border: var(--cai-alert-positive-border);
+  --_fg: var(--cai-alert-positive-fg);
+}
+
+.cai-alert--notice {
+  --_bg: var(--cai-alert-notice-bg);
+  --_border: var(--cai-alert-notice-border);
+  --_fg: var(--cai-alert-notice-fg);
+}
+
+.cai-alert--negative {
+  --_bg: var(--cai-alert-negative-bg);
+  --_border: var(--cai-alert-negative-border);
+  --_fg: var(--cai-alert-negative-fg);
+}
+
+/* Floating: raised, and capped so a toast never spans a wide screen. */
+.cai-alert--toast {
+  --_shadow: var(--cai-elevation-2);
+
+  max-inline-size: 420px;
+}
+
+.cai-alert__icon {
+  color: var(--_fg);
+}
+
+.cai-alert__copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--cai-spacing-2);
+  min-inline-size: 0;
+  font-size: var(--cai-typography-body-sm-size);
+  line-height: var(--cai-typography-body-sm-line-height);
+  overflow-wrap: break-word;
+}
+
+.cai-alert__title {
+  margin: 0;
+  font-weight: var(--cai-font-weight-semibold);
+  color: var(--_fg);
+}
+
+.cai-alert__message {
+  margin: 0;
+  font-weight: var(--cai-font-weight-regular);
+  color: var(--cai-alert-body);
+}
+
+.cai-alert__close {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cai-radius-full);
+  background: none;
+  color: var(--_fg);
+  cursor: pointer;
+}
+
+/* 32 drawn, 44 to tap. */
+.cai-alert__close::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--cai-scale-32) - var(--cai-scale-44)) / 2);
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-alert__close:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: 0;
+}
+
+@media (forced-colors: active) {
+  .cai-alert {
+    outline: var(--cai-stroke-width-sm) solid CanvasText;
+    outline-offset: calc(-1 * var(--cai-stroke-width-sm));
+  }
+
+  .cai-alert__icon,
+  .cai-alert__close {
+    color: CanvasText;
+  }
+
+  .cai-alert__close:focus-visible {
+    outline-color: Highlight;
+  }
+}
