@@ -72,6 +72,7 @@ export const nav: NavGroup[] = [
       { label: 'OTP input', href: '/components/otp-input/', sections: componentSections },
       { label: 'Tooltip', href: '/components/tooltip/', sections: componentSections },
       { label: 'Progress', href: '/components/progress/', sections: componentSections },
+      { label: 'Breadcrumb', href: '/components/breadcrumb/', sections: componentSections },
     ],
   },
   {

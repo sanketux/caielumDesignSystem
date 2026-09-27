@@ -3,6 +3,7 @@ export * from './Alert';
 export * from './AppHeader';
 export * from './Avatar';
 export * from './Badge';
+export * from './Breadcrumb';
 export * from './BottomSheet';
 export * from './Button';
 export * from './CaielumIcons';
