@@ -1,0 +1,607 @@
+---
+import '../../styles/component-page.css';
+import ProgressPlayground from '../../components/progress/ProgressPlayground';
+import {
+  toHtml,
+  toReact,
+  toScript,
+  valueTextOf,
+  type ProgressConfig,
+} from '../../components/progress/progressCode';
+import { toHtml as buttonHtml } from '../../components/button/buttonCode';
+import { display, token } from '../../components/foundations/tokens';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const trip = (value: number): ProgressConfig => ({ label: 'Trip builder', value });
+
+/** The bar with its step written above it, as the trip builder shows it. */
+const counted = (cfg: ProgressConfig, words = valueTextOf(cfg)) =>
+  `<div class="pr-flow"><p class="pr-count" aria-hidden="true">${words}</p>${toHtml(cfg)}</div>`;
+
+const question = (cfg: ProgressConfig, words: string, heading: string) =>
+  `<div class="pr-card">${toHtml({ ...cfg, valueText: words })}<p class="pr-count" aria-hidden="true">${words}</p><h3>${heading}</h3></div>`;
+
+const choose = [
+  {
+    name: 'Progress',
+    text: 'A flow of a few known steps, such as the trip builder’s questions. It shows how many remain.',
+    stage: counted(trip(3), 'Question 3 of 8'),
+  },
+  {
+    name: 'Words alone',
+    text: 'More than about ten steps, or a count that changes as people answer. Say “Question 3 of 14”.',
+    stage: '<p class="pr-count pr-count--large">Question 3 of 14</p>',
+  },
+  {
+    name: 'Button, loading',
+    text: 'Work of unknown length after a tap, such as checking fares. Not a step in a flow.',
+    stage: buttonHtml({
+      intent: 'primary',
+      size: 'md',
+      content: 'label',
+      label: 'Check fares',
+      state: 'loading',
+    }),
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: counted(trip(3), 'Question 3 of 8'),
+    text: 'Write the step in words beside the bar. The remaining segments are pale, so the words carry the count.',
+  },
+  {
+    kind: 'dont',
+    stage: counted(trip(3), '37% complete'),
+    text: 'A percentage. Someone deciding whether to finish wants the questions left, not a share.',
+  },
+  {
+    kind: 'do',
+    stage: counted({ label: 'Visa application', value: 2, steps: 5 }),
+    text: 'Set the count to the flow’s steps. The segments are cut to fit.',
+  },
+  {
+    kind: 'dont',
+    stage: counted({ label: 'Visa application', value: 5, steps: 16 }),
+    text: 'Many steps. Segments this thin cannot be counted: use words alone.',
+  },
+] as const;
+
+const tripHtml = (words: string) => toHtml({ ...trip(3), valueText: words });
+
+const recipes = [
+  {
+    title: 'A trip builder question',
+    text: 'The bar at the top of each question, with the step written under it. The question is the page’s heading.',
+    stage: question(trip(3), 'Question 3 of 8', 'Who’s travelling?'),
+    react: `import { Progress } from '@caielum/react';
+
+<Progress label="Trip builder" value={3} valueText="Question 3 of 8" />
+<p aria-hidden="true">Question 3 of 8</p>
+<h1>Who’s travelling?</h1>`,
+    html: `${tripHtml('Question 3 of 8')}
+<p aria-hidden="true">Question 3 of 8</p>
+<h1>Who’s travelling?</h1>`,
+  },
+  {
+    title: 'A shorter flow',
+    text: 'Three steps to pay. The count goes on the bar, which works out the segments.',
+    stage: counted({ label: 'Checkout', value: 2, steps: 3 }, 'Step 2 of 3: Payment'),
+    react: toReact({ label: 'Checkout', value: 2, steps: 3, valueText: 'Step 2 of 3: Payment' }),
+    html: toHtml({ label: 'Checkout', value: 2, steps: 3, valueText: 'Step 2 of 3: Payment' }),
+  },
+  {
+    title: 'Steps on one page',
+    text: 'When the questions change without a page load, move the bar with a few lines of script. Its fill grows to the new step.',
+    stage: counted(trip(4), 'Question 4 of 8'),
+    react: `import { Progress } from '@caielum/react';
+import { useState } from 'react';
+
+const [step, setStep] = useState(4);
+
+<Progress label="Trip builder" value={step} valueText={\`Question \${step} of 8\`} />`,
+    html: `${toHtml({ ...trip(4), valueText: 'Question 4 of 8' })}
+
+${toScript()}
+
+<script>
+  const bar = document.querySelector('.cai-progress');
+  // After the fourth answer:
+  setProgress(bar, 5, 'Question 5 of 8');
+</script>`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Bar',
+    specs: [
+      { property: 'Height', token: 'scale.4' },
+      { property: 'Width', value: 'Its container’s' },
+      { property: 'Gap between segments', token: 'spacing.6' },
+      { property: 'Segments', value: '8, as in Figma; a prop in code' },
+    ],
+  },
+  {
+    name: 'Segment done',
+    specs: [
+      { property: 'Colour', token: 'progress.fill' },
+      { property: 'Corner radius', token: 'radius.full' },
+    ],
+  },
+  {
+    name: 'Segment to go',
+    specs: [
+      { property: 'Colour', token: 'progress.track' },
+      { property: 'Corner radius', token: 'radius.full' },
+    ],
+  },
+];
+
+const props = [
+  ['label', 'string', '—', 'Names the bar, such as “Trip builder”.'],
+  [
+    'value',
+    'number',
+    '—',
+    'Steps done, from 0 to steps. A step’s segment fills as someone starts it.',
+  ],
+  ['steps', 'number', '8', 'How many segments. Figma draws eight, for the trip builder.'],
+  [
+    'valueText',
+    'string',
+    '“Step 3 of 8”',
+    'What a screen reader says for the value. Match the words written beside the bar.',
+  ],
+] as const;
+
+const classes = [
+  ['cai-progress', '<div role="progressbar">', 'The bar, with the aria-value attributes.', true],
+  [
+    'cai-progress__fill',
+    '<span>',
+    'The fill. Its inline-size is steps done over steps: 3 of 8 is 37.5%.',
+    true,
+  ],
+  [
+    '--cai-progress-steps',
+    'cai-progress, in its style',
+    'Another number of segments. Eight unless set.',
+  ],
+] as const;
+
+const usedTokens = ['progress.fill', 'progress.track'].map((name) => ({ name, t: token(name) }));
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/Progress/Progress.tsx', 'caielum/Progress/Progress.tsx'),
+  source('packages/react/src/Progress/index.ts', 'caielum/Progress/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/progress.css', 'progress.css')];
+const usage = `import { Progress } from './caielum/Progress';
+
+<Progress label="Trip builder" value={3} />`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml(trip(3));
+---
+
+<DocsLayout
+  title="Progress"
+  crumbs="Components"
+  lede="How far someone is through a flow of steps, as a row of segments that fill one by one."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Segments', value: '8 · a prop in code' },
+        { label: 'Height', value: '4' },
+        { label: 'Label', value: 'The flow’s name' },
+        { label: 'Script', value: 'Only to change step in place' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <ProgressPlayground client:load />
+
+  <Tabs label="Progress documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">
+        Segments tell someone how many steps remain, which matters in a flow they can leave.
+      </p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        One bar, cut into segments by a mask. The fill is a width, steps done over steps, and its
+        edge always lands in a gap.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 400 150"
+          role="img"
+          aria-label="A progress bar at three of eight steps, drawn twice its size, with its parts numbered. The table below lists each part's tokens."
+        >
+          {Array.from({ length: 8 }, (_, i) => (
+            <rect
+              x={20 + i * 46.5}
+              y="76"
+              width="34.5"
+              height="8"
+              rx="4"
+              fill={i < 3 ? '#133d63' : '#e8e3de'}
+            />
+          ))}
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M20 96V112H380V96M200 112V118M37.25 72V44M316.25 72V44"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [200, 130],
+              [37.25, 34],
+              [316.25, 34],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a progress bar: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every step</h2>
+      <p class="sub">
+        The eight Figma variants, one per question of the trip builder. The first question already
+        shows a segment.
+      </p>
+      <div class="pr-steps">
+        {Array.from({ length: 8 }, (_, i) => (
+          <figure>
+            <Fragment set:html={toHtml(trip(i + 1))} />
+            <figcaption>Step {i + 1}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>In the trip builder</h2>
+      <p class="sub">
+        The bar tops each question, with the step written under it and the question as the heading.
+      </p>
+      <Fragment set:html={question(trip(3), 'Question 3 of 8', 'Who’s travelling?')} />
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real progress bars, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">Progress keeps no state, so it works in server components.</p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup, with the step in the aria-value attributes and the fill's width. A
+              page per step needs no script.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+          <li>
+            <p>When the step changes without a page load, add this and call it.</p>
+            <CodeBlock code={toScript()} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Progress props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;div&gt;</code> attribute, such as <code>aria-labelledby</code>{' '}
+        to name it after a visible heading. The ref points to the bar.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {(name === 'label' || name === 'value') && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        For HTML and PHP pages. The bar also needs <code>aria-label</code>,{' '}
+        <code>aria-valuemin="0"</code>, <code>aria-valuemax</code> set to the number of steps,{' '}
+        <code>aria-valuenow</code> and <code>aria-valuetext</code>.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">
+                A named progress bar with its step: "Trip builder, progress bar, Question 3 of 8".
+                Without valueText it says "Step 3 of 8".
+              </td>
+            </tr>
+            <tr>
+              <td>The written step</td>
+              <td class="desc">
+                The words beside the bar say the same as its valueText, so they are hidden from
+                screen readers and not read twice.
+              </td>
+            </tr>
+            <tr>
+              <td>Changing step</td>
+              <td class="desc">
+                A new step is not announced by the bar. The new question's heading is what people
+                hear: move focus to it, or load it as a new page.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">
+                Steps done are 11.2:1 on white and 8.8:1 against the steps to go. The steps to go
+                are 1.3:1 on white, below the 3:1 for graphics, so always write the step in words
+                too.
+              </td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">
+                The fill grows to its new width in 400ms. With reduced motion it jumps.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">Steps done in the text colour, steps to go in grey.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            The role, name and values, the fill at every step, clamping, another count, valueText,
+            other props and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on the default bar.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">Override these on a container to recolour the bars inside it.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usedTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>

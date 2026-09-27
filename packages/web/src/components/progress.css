@@ -1,0 +1,79 @@
+/*
+ * Progress
+ *
+ * How far someone is through a flow of steps, as a row of segments: the trip builder's eight
+ * questions. Segments rather than one continuous bar, so it shows how many steps remain.
+ *
+ * <div class="cai-progress" role="progressbar" aria-label="Trip builder"
+ *      aria-valuemin="0" aria-valuemax="8" aria-valuenow="3" aria-valuetext="Step 3 of 8">
+ *   <span class="cai-progress__fill" style="inline-size: 37.5%"></span>
+ * </div>
+ *
+ * The fill is a width percentage, steps done over steps: 3 of 8 is 37.5%. The segments are cut
+ * out of the whole bar by a mask, so the fill's edge always falls in a gap between two of them.
+ *
+ * Eight segments, as in Figma. For another count, set --cai-progress-steps on the bar, in the
+ * same style attribute, and work the percentage out of that count.
+ *
+ * Motion: the fill grows to its new width, or shrinks when someone goes back a step. With
+ * reduced motion it jumps.
+ */
+.cai-progress {
+  --cai-progress-steps: 8;
+  --_height: var(--cai-scale-4);
+  --_gap: var(--cai-spacing-6);
+  /* radius.full on a segment 4 tall: its ends are half circles. */
+  --_r: calc(var(--_height) / 2);
+  /* One segment and the gap after it. Eight of them span the bar and one gap more. */
+  --_period: calc((100% + var(--_gap)) / var(--cai-progress-steps));
+
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  block-size: var(--_height);
+  overflow: hidden;
+  background: var(--cai-progress-track);
+  /* In each period: a round end, a straight middle, a round end, then the gap. */
+  mask-image:
+    radial-gradient(circle at var(--_r) 50%, #000 calc(var(--_r) - 0.5px), transparent var(--_r)),
+    radial-gradient(
+      circle at calc(100% - var(--_gap) - var(--_r)) 50%,
+      #000 calc(var(--_r) - 0.5px),
+      transparent var(--_r)
+    ),
+    linear-gradient(
+      to right,
+      transparent var(--_r),
+      #000 var(--_r) calc(100% - var(--_gap) - var(--_r)),
+      transparent 0
+    );
+  mask-size: var(--_period) 100%;
+  mask-repeat: repeat-x;
+}
+
+.cai-progress__fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  max-inline-size: 100%;
+  background: var(--cai-progress-fill);
+  transition: inline-size 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-progress__fill {
+    transition: none;
+  }
+}
+
+/* System colours: the track in grey, the fill in the text colour. */
+@media (forced-colors: active) {
+  .cai-progress {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+
+  .cai-progress__fill {
+    background: CanvasText;
+  }
+}
