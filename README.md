@@ -87,7 +87,7 @@ Change the source, never `dist/`. Tests enforce the layering rules, so a Mapped 
 
 ## Contributing and governance
 
-Aniket owns and maintains the project. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [GOVERNANCE.md](GOVERNANCE.md) for scope, lifecycle and support.
+Sanket owns and maintains the project. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [GOVERNANCE.md](GOVERNANCE.md) for scope, lifecycle and support.
 
 ## Licence
 

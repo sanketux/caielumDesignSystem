@@ -67,7 +67,7 @@ All other branches are short-lived. Each holds one coherent change, starts from 
 | `chore/`      | Tooling, CI, dependencies and repository upkeep. | `chore/ci-cache`               | Yes                |
 | `experiment/` | Trying an idea that may be thrown away.          | `experiment/date-picker-swipe` | No                 |
 
-Name the branch after the task, not the person: `feature/input-field`, not `feature/aniket-work`.
+Name the branch after the task, not the person: `feature/input-field`, not `feature/sanket-work`.
 
 ### Component work
 
