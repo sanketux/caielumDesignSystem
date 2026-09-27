@@ -1,0 +1,67 @@
+/*
+ * Scrim
+ *
+ * The dimmed layer behind a modal surface. It covers the whole viewport in warm near-black, so
+ * the page behind stays legible as context while clearly out of reach.
+ *
+ * Dialog and Bottom sheet already draw it, as their <dialog>'s ::backdrop, in the same colour.
+ * Use this class only for a modal surface that cannot be a <dialog>, such as a side panel:
+ *
+ * <div class="cai-scrim" aria-hidden="true"></div>
+ * <aside class="my-panel" role="dialog" aria-modal="true" aria-label="Filters">…</aside>
+ *
+ * The scrim is a picture, not a control, so it is hidden from screen readers. A click on it may
+ * close the surface, but Escape and a close button must too. While the surface is open, make the
+ * rest of the page inert and keep focus inside the surface; <dialog> does both for free.
+ *
+ * It sits at z-index 100. Give the surface in front of it a higher one. The page behind does not
+ * scroll while a scrim is showing.
+ *
+ * Showing and hiding: remove or add the hidden attribute. It fades in over 200ms and out over
+ * 150ms. With reduced motion it appears and goes at once.
+ *
+ * Colour: surface.bg.scrim, warm near-black at 60%, the same as Dialog's and Bottom sheet's. Figma's
+ * Scrim component binds color.scrim, at 55%; code keeps 60%.
+ */
+.cai-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--cai-surface-bg-scrim);
+  opacity: 1;
+  /* A tap on a phone does not flash. */
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 200ms cubic-bezier(0.2, 0, 0, 1),
+    display 200ms allow-discrete;
+}
+
+.cai-scrim[hidden] {
+  display: none;
+  opacity: 0;
+  transition-duration: 150ms;
+}
+
+@starting-style {
+  .cai-scrim:not([hidden]) {
+    opacity: 0;
+  }
+}
+
+/* The page behind stays put while a scrim is showing. */
+:root:has(.cai-scrim:not([hidden])) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-scrim {
+    transition: none;
+  }
+}
+
+/* System colours would drop the fill. Keep the dimming, so the page still reads as behind. */
+@media (forced-colors: active) {
+  .cai-scrim {
+    forced-color-adjust: none;
+  }
+}

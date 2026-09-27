@@ -12,6 +12,7 @@ export * from './Chip';
 export * from './InputField';
 export * from './Link';
 export * from './Radio';
+export * from './Scrim';
 export * from './SegmentedControl';
 export * from './Select';
 export * from './Stepper';
