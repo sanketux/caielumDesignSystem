@@ -9,6 +9,13 @@ const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+/**
+ * A panel's section headings. Pictures of components are inert and can hold headings of their
+ * own, such as a bottom sheet's title; those are part of the picture, not sections of the page.
+ */
+const sectionHeadings = (panel: ParentNode) =>
+  Array.from(panel.querySelectorAll<HTMLHeadingElement>('h2')).filter((h) => !h.closest('[inert]'));
+
 /** Fills the "On this page" rail with the open tab's headings, and marks the one being read. */
 function sectionRail() {
   const rail = document.querySelector<HTMLElement>('[data-section-toc]');
@@ -17,7 +24,7 @@ function sectionRail() {
   return (panel: HTMLElement) => {
     if (!rail || !list) return;
     observer?.disconnect();
-    const headings = Array.from(panel.querySelectorAll<HTMLHeadingElement>('h2'));
+    const headings = sectionHeadings(panel);
     list.replaceChildren(
       ...headings.map((h) => {
         const li = document.createElement('li');
@@ -59,14 +66,13 @@ function setupTabs() {
   ).filter((a) => a.pathname === location.pathname);
   const updateRail = sectionRail();
   // Give every section heading an id up front, so a link such as #anatomy works from the start.
-  ids.forEach((panelId) =>
-    document
-      .getElementById(panelId)
-      ?.querySelectorAll('h2')
-      .forEach((h) => {
-        if (!h.id) h.id = slugify(h.textContent ?? '');
-      }),
-  );
+  ids.forEach((panelId) => {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    sectionHeadings(panel).forEach((h) => {
+      if (!h.id) h.id = slugify(h.textContent ?? '');
+    });
+  });
 
   const show = (id: string, focus = false) => {
     const target = ids.includes(id) ? id : ids[0]!;
