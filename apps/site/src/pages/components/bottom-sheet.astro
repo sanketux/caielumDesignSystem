@@ -255,8 +255,10 @@ const anatomy: AnatomyPart[] = [
     specs: [
       { property: 'Size', token: 'scale.36' },
       { property: 'Tap area', token: 'scale.44' },
+      { property: 'Fill', token: 'surface.bg.sunken' },
+      { property: 'Border, dashed', token: 'border.thin' },
+      { property: 'Border colour', token: 'border-color.strongest' },
       { property: 'Icon', token: 'dialog.close.icon' },
-      { property: 'Fill, hover', token: 'dialog.close.bg-hover' },
       { property: 'Focus ring', token: 'border-color.focus' },
     ],
   },
@@ -499,7 +501,14 @@ const markup = htmlFor(tier, tierContent, 'Choose tier');
           <text x="88" y="92" font-family="Aspekta, sans-serif" font-size="13" fill="#7e7974">
             Every tier is a full trip.
           </text>
-          <circle cx="414" cy="62" r="16" fill="#f4f0ed"></circle>
+          <circle
+            cx="414"
+            cy="62"
+            r="16"
+            fill="#f4f0ed"
+            stroke="#5e5a56"
+            stroke-dasharray="2 2"
+          ></circle>
           <path
             d="M408 56l12 12M420 56l-12 12"
             stroke="#110f0e"
@@ -921,10 +930,14 @@ const markup = htmlFor(tier, tierContent, 'Choose tier');
     <div>
       <h2>Colour tokens</h2>
       <p class="sub">
-        Shared with Dialog. The sheet also uses elevation.3, radius.2xl, surface.bg.scrim and the
-        border colours in the anatomy.
+        Shared with Dialog. The sheet also uses elevation.3, radius.2xl, surface.bg.scrim, and for
+        the close button surface.bg.sunken and border-color.strongest, as in the anatomy.
       </p>
-      <TokenTable prefix="dialog" groups={['close']} exclude={['border', 'divider']} />
+      <TokenTable
+        prefix="dialog"
+        groups={['close']}
+        exclude={['border', 'divider', 'close.bg-hover']}
+      />
     </div>
   </Panel>
 
