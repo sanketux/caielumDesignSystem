@@ -2,7 +2,7 @@
 
 ## Ownership
 
-Aniket owns and maintains the Caielum Design System. He:
+Sanket owns and maintains the Caielum Design System, and:
 
 - decides what belongs in the core system,
 - confirms consequential interaction and API decisions,
@@ -71,7 +71,7 @@ Status is recorded separately for React and for HTML and CSS. Product adoption i
 
 ## Decisions that need confirmation
 
-Start from established conventions. Bring consequential choices to Aniket with a recommendation and a working example, for example whether unfinished input survives closing an overlay, or how a date range is committed. A default convention must not silently invent a business rule. Once decided, record the decision on the component's documentation page so product teams do not have to settle it again.
+Start from established conventions. Bring consequential choices to Sanket with a recommendation and a working example, for example whether unfinished input survives closing an overlay, or how a date range is committed. A default convention must not silently invent a business rule. Once decided, record the decision on the component's documentation page so product teams do not have to settle it again.
 
 Open project-level decisions are tracked in [docs/open-decisions.md](docs/open-decisions.md). Architecture decisions are recorded in [docs/decisions](docs/decisions).
 
