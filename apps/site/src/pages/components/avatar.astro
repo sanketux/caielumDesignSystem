@@ -1,0 +1,652 @@
+---
+import '../../styles/component-page.css';
+import AvatarPlayground from '../../components/avatar/AvatarPlayground';
+import {
+  PEOPLE,
+  SIZE_NAMES,
+  SIZES,
+  toHtml,
+  toReact,
+  toScript,
+  type AvatarConfig,
+} from '../../components/avatar/avatarCode';
+import { toHtml as badgeHtml } from '../../components/badge/badgeCode';
+import { iconSvg } from '../../components/button/icons';
+import { display, token } from '../../components/foundations/tokens';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const sanket: AvatarConfig = { name: 'Sanket Patil', size: 'md' };
+const asha: AvatarConfig = { ...PEOPLE.asha, size: 'md' };
+const ravi: AvatarConfig = { ...PEOPLE.ravi, size: 'md' };
+const meera: AvatarConfig = { name: 'Meera Rao', size: 'md' };
+const row = (...avatars: AvatarConfig[]) =>
+  `<div class="av-row">${avatars.map(toHtml).join('')}</div>`;
+const person = (cfg: AvatarConfig, line: string) =>
+  `<div class="av-person">${toHtml({ ...cfg, decorative: true })}<span><b>${cfg.name}</b><small>${line}</small></span></div>`;
+
+const manager: AvatarConfig = { ...PEOPLE.asha, size: 'lg' };
+
+const choose = [
+  {
+    name: 'Avatar',
+    text: 'A person: who wrote a review, who manages your trip, who is travelling.',
+    stage: row(asha, sanket),
+  },
+  {
+    name: 'Icon',
+    text: 'A thing or an action, such as a place or a date. Never a person.',
+    stage: `<span class="cai-icon cai-icon--lg" aria-hidden="true">${iconSvg('pin')}</span>`,
+  },
+  {
+    name: 'Badge',
+    text: 'A fact about the person, such as Verified. It goes beside the name, not on the avatar.',
+    stage: badgeHtml({ intent: 'positive', label: 'Verified', icon: 'verified' }),
+  },
+];
+
+// Three letters, which the component will not draw, written out to show why.
+const threeLetters = toHtml({ name: 'Sanket Patil Kumar', size: 'sm' }).replace('>SK<', '>SPK<');
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: row({ ...sanket, size: 'sm' }, { ...meera, size: 'sm' }),
+    text: 'Two letters: the first and last names’ first letters.',
+  },
+  {
+    kind: 'dont',
+    stage: `<div class="av-row">${threeLetters}</div>`,
+    text: 'Three letters overflow the 32 circle. The component takes the first two.',
+  },
+  {
+    kind: 'do',
+    stage: person(manager, 'Your trip manager'),
+    text: 'A real photo of the person who owns the trip.',
+  },
+  {
+    kind: 'dont',
+    stage: person({ name: 'Asha Menon', size: 'lg' }, 'Your trip manager'),
+    text: 'Initials for the person accountable for the trip undercut the promise that someone real owns it.',
+  },
+] as const;
+
+const testimonial = `<figure class="av-quote"><blockquote>Asha had a driver waiting when our flight landed at 2am. We never had to ask.</blockquote><figcaption>${person(meera, 'Kerala, March 2026')}</figcaption></figure>`;
+
+const recipes = [
+  {
+    title: 'A review’s author',
+    text: 'The name is written beside the avatar, so the avatar is decorative. Most reviewers have no photo, so initials are the default.',
+    stage: testimonial,
+    react: `import { Avatar } from '@caielum/react';
+
+<figure>
+  <blockquote>Asha had a driver waiting when our flight landed at 2am.</blockquote>
+  <figcaption>
+    <Avatar name="Meera Rao" size="md" decorative />
+    <b>Meera Rao</b> Kerala, March 2026
+  </figcaption>
+</figure>`,
+    html: `<figure>
+  <blockquote>Asha had a driver waiting when our flight landed at 2am.</blockquote>
+  <figcaption>
+    ${toHtml({ ...meera, decorative: true })}
+    <b>Meera Rao</b> Kerala, March 2026
+  </figcaption>
+</figure>`,
+  },
+  {
+    title: 'Your trip manager',
+    text: 'The large size, with a real photo. The name and role are written beside it.',
+    stage: person(manager, 'Your trip manager'),
+    react: `import { Avatar } from '@caielum/react';
+
+<Avatar name="Asha Menon" src="/people/asha.jpg" size="lg" decorative />
+<b>Asha Menon</b> Your trip manager`,
+    html: `${toHtml({ ...manager, src: '/people/asha.jpg', decorative: true })}
+<b>Asha Menon</b> Your trip manager
+
+${toScript()}`,
+  },
+  {
+    title: 'Travellers on a booking',
+    text: 'No names are written, so each avatar is labelled with its person’s name.',
+    stage: row(asha, ravi, meera),
+    react: toReact(asha, ravi, meera),
+    html: `${[asha, ravi, meera].map(toHtml).join('\n')}\n\n${toScript()}`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Container',
+    specs: [
+      { property: 'Size, sm', token: 'scale.32' },
+      { property: 'Size, md', token: 'scale.40' },
+      { property: 'Size, lg', token: 'scale.56' },
+      { property: 'Corner radius', token: 'radius.full' },
+      { property: 'Fill, gradient start (bottom left)', token: 'color.sky.300' },
+      { property: 'Fill, gradient end (top right)', token: 'color.sky.50' },
+      { property: 'Fill underneath', token: 'avatar.bg' },
+      { property: 'Shadow', token: 'elevation.e2' },
+    ],
+  },
+  {
+    name: 'Initials',
+    specs: [
+      { property: 'Size, sm and md', token: 'typography.label.sm.size' },
+      { property: 'Line height, sm and md', token: 'typography.label.sm.line-height' },
+      { property: 'Size, lg', token: 'typography.body.md.size' },
+      { property: 'Line height, lg', token: 'typography.body.md.line-height' },
+      { property: 'Weight', token: 'font.weight.semibold' },
+      { property: 'Colour', token: 'avatar.fg' },
+    ],
+  },
+  {
+    name: 'Photo',
+    optional: true,
+    note: 'Over the initials',
+    specs: [
+      { property: 'Fit', value: 'Cover, cropped to the circle' },
+      { property: 'Alt', value: 'Empty: the avatar carries the name' },
+    ],
+  },
+];
+
+const props = [
+  [
+    'name',
+    'string',
+    '—',
+    'The person’s full name. It is the avatar’s label, and the initials come from it.',
+  ],
+  ['initials', 'string', '—', 'Two letters to use instead. Only the first two are shown.'],
+  [
+    'src',
+    'string',
+    '—',
+    'A photo of the person. It covers the initials, which show while it loads or if it fails.',
+  ],
+  ['size', "'sm' | 'md' | 'lg'", "'sm'", '32, 40 or 56.'],
+  [
+    'decorative',
+    'boolean',
+    'false',
+    'The name is written beside it, so screen readers skip the avatar.',
+  ],
+] as const;
+
+const classes = [
+  ['cai-avatar', '<span>, role="img" and aria-label', 'The avatar, at sm.', true],
+  ['--md / --lg', 'cai-avatar', 'The other sizes.'],
+  ['cai-avatar__initials', '<span>, aria-hidden="true"', 'Two letters.', true],
+  ['cai-avatar__image', '<img alt="">', 'The optional photo, after the initials.'],
+] as const;
+
+const usedTokens = [
+  'avatar.bg',
+  'avatar.fg',
+  'color.sky.300',
+  'color.sky.50',
+  'elevation.e2',
+  'radius.full',
+].map((name) => ({ name, t: token(name) }));
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/Avatar/Avatar.tsx', 'caielum/Avatar/Avatar.tsx'),
+  source('packages/react/src/Avatar/index.ts', 'caielum/Avatar/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/avatar.css', 'avatar.css')];
+const usage = `import { Avatar } from './caielum/Avatar';
+
+<Avatar name="Sanket Patil" size="md" />`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml(sanket);
+---
+
+<DocsLayout
+  title="Avatar"
+  crumbs="Components"
+  lede="A person, shown as a photo or, without one, their initials. It is a picture, not a control."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Sizes', value: 'sm 32 · md 40 · lg 56' },
+        { label: 'Content', value: 'Initials · Photo' },
+        { label: 'Label', value: 'The person’s name' },
+        { label: 'Script', value: 'Only for photos that fail' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <AvatarPlayground client:load />
+
+  <Tabs label="Avatar documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">An avatar stands for a person, and only a person.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token. The fill is a gradient between two sky primitives, as in
+        Figma, over the flat avatar colour.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 400 150"
+          role="img"
+          aria-label="Two large avatars, one with initials and one with a photo, with their parts numbered. The table below lists each part's tokens."
+        >
+          <defs>
+            <linearGradient id="av-fill" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0.02" stop-color="#a8d8f7"></stop>
+              <stop offset="0.75" stop-color="#eef7fe"></stop>
+            </linearGradient>
+            <clipPath id="av-clip">
+              <circle cx="270" cy="80" r="44"></circle>
+            </clipPath>
+          </defs>
+          <circle cx="140" cy="80" r="44" fill="url(#av-fill)"></circle>
+          <text
+            x="140"
+            y="89"
+            font-family="Aspekta, sans-serif"
+            font-size="26"
+            font-weight="600"
+            fill="#133d63"
+            text-anchor="middle"
+          >
+            SP
+          </text>
+          <image
+            href="/people/asha.svg"
+            x="226"
+            y="36"
+            width="88"
+            height="88"
+            clip-path="url(#av-clip)"
+          />
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M58 80H96M140 18V64M350 80H314"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [48, 80],
+              [140, 12],
+              [360, 80],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of an avatar: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every size</h2>
+      <p class="sub">
+        The six Figma variants: three sizes, each with initials or a photo. Initials are 12px at sm
+        and md, and 16px at lg.
+      </p>
+      <div class="av-sizes">
+        {SIZES.map((size) => (
+          <Fragment set:html={toHtml({ name: 'Sanket Patil', size })} />
+        ))}
+        {SIZES.map((size) => (
+          <Fragment set:html={toHtml({ ...PEOPLE.asha, size })} />
+        ))}
+        {SIZES.map((size) => (
+          <span class="av-size-label">{SIZE_NAMES[size]}</span>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>In a review</h2>
+      <p class="sub">
+        Most reviewers have no photo, so initials are the default. A generic silhouette would say
+        less than two letters do.
+      </p>
+      <Fragment set:html={testimonial} />
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real avatars, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Avatar remembers a photo that failed, so put{' '}
+              <code>'use client';</code> at the top of the file that renders it.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>Paste the markup. Initials need no script.</p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+          <li>
+            <p>
+              With photos, add this once, after them. A photo that fails otherwise leaves the
+              browser's broken-image icon over the initials.
+            </p>
+            <CodeBlock code={toScript()} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Avatar props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;span&gt;</code> attribute, such as an <code>aria-label</code>{' '}
+        that says more than the name. The ref points to the avatar.
+        <code>initialsOf(name)</code> is exported too, for the same two letters elsewhere.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {name === 'name' && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Modifiers go on the element named in the second column. Beside a
+        written name, swap the role and label for <code>aria-hidden="true"</code>.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">
+                An image named after the person: "Sanket Patil, image". The initials and the photo
+                are hidden, so the name is read once, whether or not the photo has loaded.
+              </td>
+            </tr>
+            <tr>
+              <td>Beside a name</td>
+              <td class="desc">
+                When the name is written next to it, the avatar is decorative and skipped, so the
+                name is not read twice.
+              </td>
+            </tr>
+            <tr>
+              <td>Not a control</td>
+              <td class="desc">
+                It has no tab stop, hover or focus state. To open a profile, put the avatar and the
+                name inside one link; the link draws the focus ring.
+              </td>
+            </tr>
+            <tr>
+              <td>Photos that fail</td>
+              <td class="desc">
+                The photo is removed and the initials under it show. React does this itself; HTML
+                pages add the few lines of script.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">
+                The initials are 7.4:1 on the darkest part of the fill, sky 300, and more on the
+                rest.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">The fill goes, so the circle is outlined in the text colour.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Initials from a name, every size, the photo and its failure, decorative, other props and
+            the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks with initials, a photo, and decorative.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">
+        Figma paints the fill with two sky primitives rather than avatar.bg, which is set only as
+        the flat colour underneath. Override avatar.fg on a container to recolour the initials.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usedTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
