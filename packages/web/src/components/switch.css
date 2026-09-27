@@ -1,0 +1,213 @@
+/*
+ * Switch
+ *
+ * An on/off setting that takes effect at once, with no submit. Anything that waits for a submit
+ * is a Checkbox. It is a native checkbox with role="switch", so it works with no script and
+ * screen readers say "on" and "off":
+ *
+ * <label class="cai-switch">
+ *   <span class="cai-switch__box">
+ *     <input class="cai-switch__input" type="checkbox" role="switch" checked>
+ *     <span class="cai-switch__track" aria-hidden="true">
+ *       <span class="cai-switch__knob"></span>
+ *     </span>
+ *   </span>
+ *   <span class="cai-switch__label">This is my WhatsApp number</span>
+ * </label>
+ *
+ * The 60 by 40 box holds the 52 by 32 track and carries the focus ring, 2px outside the track.
+ * The track is a recessed channel, with an inner shadow; the 28px knob sits proud of it, with a
+ * two-layer drop shadow. States come from the input: checked, disabled, hover and keyboard focus.
+ * cai-switch__label--hidden hides the label on screen but keeps it for screen readers.
+ *
+ * Motion: the knob slides and the track colour follows, over 200ms on a gentle ease-out. While
+ * pressed, the knob stretches 4px toward where it will go. With reduced motion only the colour
+ * changes. There are no motion tokens yet.
+ */
+.cai-switch {
+  --_motion: 200ms;
+  --_ease: cubic-bezier(0.2, 0, 0, 1);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cai-spacing-10);
+  font-family: var(--cai-typography-body-family);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cai-switch__box {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: calc(var(--cai-scale-52) + 2 * var(--cai-spacing-4));
+  block-size: calc(var(--cai-scale-32) + 2 * var(--cai-spacing-4));
+  border-radius: var(--cai-radius-full);
+}
+
+/* The real input covers the box, so it is the click and tap target, but it draws nothing. */
+.cai-switch__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.cai-switch__track {
+  --_track: var(--cai-switch-track-off);
+  --_knob-size: var(--cai-scale-28);
+  --_knob-width: var(--_knob-size);
+  /* How far the knob travels: the track, less its padding on both sides, less the knob. */
+  --_travel: calc(var(--cai-scale-52) - 2 * var(--cai-spacing-2) - var(--_knob-size));
+  --_shift: 0px;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  inline-size: var(--cai-scale-52);
+  block-size: var(--cai-scale-32);
+  padding: var(--cai-spacing-2);
+  overflow: hidden;
+  border-radius: var(--cai-radius-full);
+  background: var(--_track);
+  /* The track reads as a channel pressed into the page. */
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 12%);
+  transition: background-color var(--_motion) var(--_ease);
+}
+
+.cai-switch__knob {
+  flex-shrink: 0;
+  inline-size: var(--_knob-width);
+  block-size: var(--_knob-size);
+  border-radius: var(--cai-radius-full);
+  background: var(--cai-switch-knob);
+  /* The knob sits proud of the track. */
+  box-shadow:
+    0 0 1px rgb(10 15 23 / 10%),
+    0 2px 4px rgb(10 15 23 / 24%);
+  translate: var(--_shift) 0;
+  transition:
+    translate var(--_motion) var(--_ease),
+    inline-size var(--_motion) var(--_ease),
+    background-color var(--_motion) var(--_ease);
+}
+
+/* The knob slides to the end of the track. Right-to-left pages slide it the other way. */
+.cai-switch__input:checked + .cai-switch__track {
+  --_track: var(--cai-switch-track-on);
+  --_shift: calc(var(--_travel) - (var(--_knob-width) - var(--_knob-size)));
+}
+
+.cai-switch:dir(rtl) .cai-switch__input:checked + .cai-switch__track {
+  --_shift: calc(-1 * (var(--_travel) - (var(--_knob-width) - var(--_knob-size))));
+}
+
+@media (hover: hover) {
+  .cai-switch:hover .cai-switch__input:not(:disabled) + .cai-switch__track {
+    --_track: var(--cai-switch-track-off-hover);
+  }
+
+  .cai-switch:hover .cai-switch__input:checked:not(:disabled) + .cai-switch__track {
+    --_track: var(--cai-switch-track-on-hover);
+  }
+}
+
+/* While pressed, the knob stretches toward where it is going, so the press is felt at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .cai-switch:active .cai-switch__input:not(:disabled) + .cai-switch__track {
+    --_knob-width: calc(var(--_knob-size) + var(--cai-spacing-4));
+  }
+}
+
+/* The ring sits on the box, 2px outside the track, rather than on the track itself. */
+.cai-switch__box:has(.cai-switch__input:focus-visible) {
+  box-shadow: inset 0 0 0 var(--cai-stroke-width-lg) var(--cai-border-color-focus);
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-switch__input:focus-visible {
+  outline: none;
+}
+
+.cai-switch__label {
+  font-size: var(--cai-typography-body-sm-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-sm-line-height);
+  color: var(--cai-surface-text-primary);
+}
+
+.cai-switch__label--hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Disabled keeps the knob where it is, so a disabled form still shows the setting. */
+.cai-switch__input:disabled + .cai-switch__track {
+  --_track: var(--cai-switch-track-disabled);
+}
+
+.cai-switch__input:disabled + .cai-switch__track .cai-switch__knob {
+  background: var(--cai-switch-knob-disabled);
+}
+
+.cai-switch:has(.cai-switch__input:disabled) {
+  cursor: not-allowed;
+}
+
+.cai-switch:has(.cai-switch__input:disabled) .cai-switch__label {
+  color: var(--cai-surface-text-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-switch__knob {
+    transition: background-color var(--_motion) var(--_ease);
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-switch__track {
+    forced-color-adjust: none;
+    background: Canvas;
+    box-shadow: none;
+    outline: var(--cai-stroke-width-sm) solid CanvasText;
+    outline-offset: calc(-1 * var(--cai-stroke-width-sm));
+  }
+
+  .cai-switch__knob {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: none;
+  }
+
+  .cai-switch__input:checked + .cai-switch__track {
+    background: Highlight;
+    outline-color: Highlight;
+  }
+
+  .cai-switch__input:checked + .cai-switch__track .cai-switch__knob {
+    background: HighlightText;
+  }
+
+  .cai-switch__input:disabled + .cai-switch__track {
+    background: Canvas;
+    outline-color: GrayText;
+  }
+
+  .cai-switch__input:disabled + .cai-switch__track .cai-switch__knob {
+    background: GrayText;
+  }
+
+  .cai-switch__box:has(.cai-switch__input:focus-visible) {
+    outline: var(--cai-stroke-width-lg) solid Highlight;
+  }
+}

@@ -1289,7 +1289,7 @@
   text-align: center;
 }
 
-/* Checkbox and Radio pages */
+/* Checkbox, Radio and Switch pages */
 .pg-frame--check {
   min-height: 0;
 }
@@ -1324,6 +1324,17 @@
   .pg-stage > .pg-check-states {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Switch page: the knob held down, from the stylesheet's own :active rule */
+.sw-press {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin-top: 20px;
+}
+.sw-press figure {
+  margin: 0;
 }
 
 /* Bottom sheet page: still sheets on a 390 by 745 phone screen */

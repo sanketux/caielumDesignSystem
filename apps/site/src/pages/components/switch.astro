@@ -1,0 +1,728 @@
+---
+import '../../styles/component-page.css';
+import SwitchPlayground from '../../components/switch/SwitchPlayground';
+import {
+  STATE_NAMES,
+  STATES,
+  toHtml,
+  toJsx,
+  type SwitchConfig,
+} from '../../components/switch/switchCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const c = (cfg: SwitchConfig) => toHtml(cfg, { pseudo: true });
+/** A still picture of the knob mid-press, from the stylesheet's own :active rule. */
+const pressed = (cfg: SwitchConfig) =>
+  c(cfg).replace('class="cai-switch"', 'class="cai-switch pseudo-pressed"');
+
+const whatsapp: SwitchConfig = {
+  label: 'This is my WhatsApp number',
+  name: 'whatsapp',
+  value: 'yes',
+  checked: true,
+};
+const updatesHtml = [
+  toHtml({ id: 'trip-updates', label: 'Trip updates on WhatsApp', checked: true }),
+  '',
+  '<script>',
+  "  document.getElementById('trip-updates').addEventListener('change', (e) => {",
+  "    saveSetting('tripUpdates', e.target.checked);",
+  '  });',
+  '</script>',
+].join('\n');
+const updatesReact = `import { Switch } from '@caielum/react';
+import { useState } from 'react';
+
+const [updates, setUpdates] = useState(true);
+
+<Switch
+  label="Trip updates on WhatsApp"
+  checked={updates}
+  onChange={(e) => {
+    setUpdates(e.target.checked);
+    saveSetting('tripUpdates', e.target.checked);
+  }}
+/>`;
+
+const choose = [
+  {
+    name: 'Switch',
+    text: 'An on/off setting that takes effect the moment it changes, with no submit.',
+    stage: c({ label: 'Trip updates', checked: true }),
+  },
+  {
+    name: 'Checkbox',
+    text: 'A yes or no that waits for a submit, such as agreeing to terms, or several choices at once.',
+    stage: '<a class="soon-stage" href="/components/checkbox/">Checkbox</a>',
+  },
+  {
+    name: 'Radio',
+    text: 'Exactly one choice from a short list, when there are more than two answers.',
+    stage: '<a class="soon-stage" href="/components/radio/">Radio</a>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: c({ label: 'Trip updates on WhatsApp', checked: true }),
+    text: 'Use a switch for a setting that takes effect the moment it changes.',
+  },
+  {
+    kind: 'dont',
+    stage: c({ label: 'I agree to the booking terms' }),
+    text: 'Anything that waits for a submit, such as agreeing to terms, is a checkbox.',
+  },
+  {
+    kind: 'do',
+    stage: c({ label: 'This is my WhatsApp number', checked: true }),
+    text: 'Name the setting in the label, so it reads as true when the switch is on.',
+  },
+  {
+    kind: 'dont',
+    stage: c({ label: 'On', checked: true }),
+    text: 'A label of On or Off repeats the knob and does not say what is being set.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'The WhatsApp confirmation',
+    text: 'The main product use: on the enquiry form, on to start. With it off the form sends nothing for it, so read a missing value as off.',
+    stage: toHtml({ ...whatsapp, name: 'whatsapp-example' }),
+    react: `import { Switch } from '@caielum/react';\n\n${toJsx(whatsapp)}`,
+    html: toHtml(whatsapp),
+  },
+  {
+    title: 'A setting that saves at once',
+    text: 'Save on change, with no button to press. If the save fails, turn the switch back and say why.',
+    stage: toHtml({ label: 'Trip updates on WhatsApp', checked: true }),
+    react: updatesReact,
+    html: updatesHtml,
+  },
+  {
+    title: 'A label from the row',
+    text: 'With Show label off, the label is hidden on screen but still read out, for a settings row whose own text names the setting.',
+    stage: c({ label: 'Email me trip updates', hideLabel: true, checked: true }),
+    react: `import { Switch } from '@caielum/react';\n\n${toJsx({ label: 'Email me trip updates', hideLabel: true, checked: true })}`,
+    html: toHtml({ label: 'Email me trip updates', hideLabel: true, checked: true }),
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Box',
+    note: 'The focus wrap and tap target',
+    specs: [
+      { property: 'Size', value: '60 × 40' },
+      { property: 'Padding', token: 'spacing.4' },
+      { property: 'Corner radius', token: 'radius.full' },
+      { property: 'Focus ring', token: 'stroke-width.lg' },
+      { property: 'Focus ring colour', token: 'border-color.focus' },
+    ],
+  },
+  {
+    name: 'Track',
+    specs: [
+      { property: 'Width', token: 'scale.52' },
+      { property: 'Height', token: 'scale.32' },
+      { property: 'Padding', token: 'spacing.2' },
+      { property: 'Corner radius', token: 'radius.full' },
+      { property: 'Fill, off', token: 'switch.track.off' },
+      { property: 'Fill, off hover', token: 'switch.track.off-hover' },
+      { property: 'Fill, on', token: 'switch.track.on' },
+      { property: 'Fill, on hover', token: 'switch.track.on-hover' },
+      { property: 'Fill, disabled', token: 'switch.track.disabled' },
+      { property: 'Inner shadow', value: '0 1px 2px, 12% black' },
+    ],
+  },
+  {
+    name: 'Knob',
+    specs: [
+      { property: 'Size', token: 'scale.28' },
+      { property: 'Corner radius', token: 'radius.full' },
+      { property: 'Fill', token: 'switch.knob' },
+      { property: 'Fill, disabled', token: 'switch.knob-disabled' },
+      { property: 'Shadow', value: '0 0 1px 10% · 0 2px 4px 24%, #0a0f17' },
+    ],
+  },
+  {
+    name: 'Label',
+    optional: true,
+    specs: [
+      { property: 'Gap from the box', token: 'spacing.10' },
+      { property: 'Size', token: 'typography.body.sm.size' },
+      { property: 'Colour', token: 'surface.text.primary' },
+      { property: 'Disabled colour', token: 'surface.text.disabled' },
+    ],
+  },
+];
+
+const motion = [
+  ['Knob', 'Slides 20px to the other end of the track.', '200ms', 'cubic-bezier(0.2, 0, 0, 1)'],
+  ['Track', 'Its colour fades to the new state as the knob moves.', '200ms', 'The same'],
+  [
+    'Press',
+    'While held, the knob stretches 4px toward where it will go, and settles on release.',
+    '200ms',
+    'The same',
+  ],
+  ['Reduced motion', 'The knob moves at once. Only the colours fade.', '200ms', 'The same'],
+] as const;
+
+const props = [
+  ['label', 'ReactNode', '—', 'Names the switch. Always set it, even when it is hidden.', true],
+  ['hideLabel', 'boolean', 'false', 'Hides the label on screen, as Show label off does in Figma.'],
+  ['checked', 'boolean', '—', 'On, when you control it. Pair with onChange.'],
+  ['defaultChecked', 'boolean', 'false', 'On to start with, when the switch keeps its own state.'],
+  [
+    'onChange',
+    '(event) => void',
+    '—',
+    'Called on every change. Read event.target.checked for the new setting.',
+  ],
+  ['name', 'string', '—', 'The form field name. Nothing is submitted while it is off.'],
+  ['value', 'string', "'on'", 'What the form submits while it is on.'],
+  ['disabled', 'boolean', 'false', 'Cannot be changed, skipped by the keyboard, not submitted.'],
+  [
+    'className',
+    'string',
+    '—',
+    'Classes for the wrapping label. Every other prop goes to the input.',
+  ],
+] as const;
+
+const classes = [
+  ['cai-switch', '<label>', 'The whole row. Clicking anywhere on it flips the switch.', true],
+  ['cai-switch__box', '<span>', 'The 60 by 40 box: tap target and focus ring.', true],
+  [
+    'cai-switch__input',
+    '<input type="checkbox" role="switch">',
+    'The real input, invisible over the box.',
+    true,
+  ],
+  ['cai-switch__track', '<span aria-hidden="true">', 'The drawn channel.', true],
+  ['cai-switch__knob', '<span>', 'The drawn knob, inside the track.', true],
+  ['cai-switch__label', '<span>', 'The text. Add --hidden to hide it on screen only.', true],
+  ['checked / disabled', '<input>', 'The states. Hover, press and focus come from the browser.'],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/Switch/Switch.tsx', 'caielum/Switch/Switch.tsx'),
+  source('packages/react/src/Switch/index.ts', 'caielum/Switch/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/switch.css', 'switch.css')];
+const usage = `import { Switch } from './caielum/Switch';
+
+<Switch label="This is my WhatsApp number" name="whatsapp" defaultChecked />`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml(whatsapp);
+---
+
+<DocsLayout
+  title="Switch"
+  crumbs="Components"
+  lede="Turns a setting on or off, taking effect at once with no confirm step. Anything that needs a submit is a Checkbox."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Track', value: 'scale.52 × scale.32' },
+        { label: 'Knob', value: 'scale.28' },
+        { label: 'Motion', value: '200ms slide' },
+        { label: 'Script', value: 'None: a native input' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <SwitchPlayground client:load />
+
+  <Tabs label="Switch documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right control</h2>
+      <p class="sub">Match the control to when the answer takes effect.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--field" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real switches, rendered with the shipped stylesheet. They work.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Built for touch: the track is a recessed channel with an inner shadow, and the knob sits
+        proud of it with a two-layer shadow. The ring sits on the box, 2px outside the track.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="40 0 440 124"
+          role="img"
+          aria-label="A switch that is on, with its four parts numbered. The table below lists each part's tokens."
+        >
+          <defs>
+            <filter id="knob-shadow" x="-30%" y="-30%" width="160%" height="170%">
+              <feDropShadow
+                dx="0"
+                dy="0"
+                stdDeviation="1"
+                flood-color="#0a0f17"
+                flood-opacity="0.1"
+              ></feDropShadow>
+              <feDropShadow
+                dx="0"
+                dy="4"
+                stdDeviation="4"
+                flood-color="#0a0f17"
+                flood-opacity="0.24"
+              ></feDropShadow>
+            </filter>
+          </defs>
+          <rect
+            x="102"
+            y="32"
+            width="116"
+            height="76"
+            rx="38"
+            fill="none"
+            stroke="#133d63"
+            stroke-width="4"
+          ></rect>
+          <rect x="108" y="38" width="104" height="64" rx="32" fill="#133d63"></rect>
+          <circle cx="180" cy="70" r="28" fill="#fff" filter="url(#knob-shadow)"></circle>
+          <text x="244" y="80" font-family="Aspekta, sans-serif" font-size="28" fill="#110f0e">
+            WhatsApp
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M81 70H100M132 22V38M180 22V42M300 22V52"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [70, 70],
+              [132, 12],
+              [180, 12],
+              [300, 12],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a switch: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Motion</h2>
+      <p class="sub">
+        Figma draws only the end states. The knob is placed by alignment there, start when off and
+        end when on, so here it slides between them. Try it in the playground above.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>What moves</th>
+              <th>Duration</th>
+              <th>Easing</th>
+            </tr>
+          </thead>
+          <tbody>
+            {motion.map(([part, what, duration, easing]) => (
+              <tr>
+                <td>{part}</td>
+                <td class="desc">{what}</td>
+                <td>
+                  <code>{duration}</code>
+                </td>
+                <td>{easing === 'The same' ? easing : <code>{easing}</code>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="sw-press">
+        <figure>
+          <div set:html={pressed({ label: 'Off, held', name: 'press-off' })} />
+        </figure>
+        <figure>
+          <div set:html={pressed({ label: 'On, held', name: 'press-on', checked: true })} />
+        </figure>
+      </div>
+      <p class="sub">
+        The easing starts quickly and settles gently, so the switch answers the tap at once without
+        snapping. There are no motion tokens yet; the values live in switch.css.
+      </p>
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        On or off, at rest, hovered, focused and disabled: the eight Figma variants. Hover and focus
+        come from the browser. Disabled keeps the knob where it is, so the setting still shows.
+      </p>
+      <div class="table-wrap">
+        <table class="table matrix check-matrix">
+          <thead>
+            <tr>
+              <th></th>
+              {STATES.map((s) => (
+                <th>{STATE_NAMES[s]}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {[false, true].map((checked) => (
+              <tr>
+                <td>{checked ? 'On' : 'Off'}</td>
+                {STATES.map((state) => (
+                  <td set:html={c({ label: 'Label', state, checked })} />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Switch has no state of its own, so it works as a server component.
+              Add <code>'use client';</code> only if you pass it event handlers.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup. It is a real checkbox with the switch role, so forms submit it and
+              the keyboard works. No script is needed.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Switch props</h2>
+      <p class="sub">
+        Also accepts every native <code>&lt;input&gt;</code> attribute, such as{' '}
+        <code>aria-describedby</code>. The ref points to the input.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">For HTML and PHP pages. States come from the input's own attributes.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        A native <code>&lt;input type="checkbox" role="switch"&gt;</code>, so the browser provides
+        all of this.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key or action</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">Moves to the switch. The ring appears on the box.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Space</span>
+              </td>
+              <td class="desc">Turns it on or off.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Enter</span>
+              </td>
+              <td class="desc">
+                Does not flip it. In a form, Enter submits, as it does from a checkbox.
+              </td>
+            </tr>
+            <tr>
+              <td>Clicking the label</td>
+              <td class="desc">Flips it, so the whole row is the target.</td>
+            </tr>
+            <tr>
+              <td>Disabled</td>
+              <td class="desc">Skipped by Tab, and cannot be changed.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Name and state</td>
+              <td class="desc">
+                The label, then switch, then on or off. A hidden label is still read. The label
+                stays the same in both states; only the state changes.
+              </td>
+            </tr>
+            <tr>
+              <td>Colour</td>
+              <td class="desc">
+                On and off are also the knob's position, not colour alone, so they read in greyscale
+                too.
+              </td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">
+                With reduced motion set, the knob moves at once and does not stretch when pressed.
+                Only the colours fade.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                The track is outlined and the knob drawn in system colours, with the track filled
+                when on, and a system focus outline.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Role and name, clicking the track and the label, Space, controlled use, hidden label,
+            disabled and form data.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on a switch, one in use and a hidden label.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>
+            The off track (switch.track.off) is 1.82:1 on white, under the 3:1 minimum for controls;
+            the knob's position and shadow still show the state. Manual screen reader review is
+            still to do.
+          </span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Override these on a container to restyle the switches inside it. The label uses the surface
+        text colours.
+      </p>
+      <TokenTable prefix="switch" groups={['track']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>

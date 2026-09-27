@@ -5,6 +5,7 @@ export * from './Checkbox';
 export * from './InputField';
 export * from './Radio';
 export * from './Select';
+export * from './Switch';
 export * from './Textarea';
 export * from './DatePicker';
 export * from './Listbox';
