@@ -21,3 +21,4 @@ export * from './DatePicker';
 export * from './Dialog';
 export * from './Listbox';
 export * from './OtpInput';
+export * from './Progress';

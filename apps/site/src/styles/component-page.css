@@ -1981,3 +1981,63 @@
 .pg-frame--field > .cai-select {
   width: 100%;
 }
+
+/* Progress page */
+.pg-stage > .pr-flow,
+.pr-flow {
+  display: grid;
+  gap: 10px;
+  width: min(420px, 100%);
+  justify-items: stretch;
+}
+.pr-count {
+  margin: 0;
+  font: 600 13px/18px var(--cai-typography-body-family);
+  color: var(--cai-surface-text-secondary);
+}
+.pr-count--large {
+  font-size: 16px;
+  line-height: 24px;
+}
+.pr-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.pr-range {
+  width: 100%;
+  accent-color: var(--cai-progress-fill);
+}
+.pr-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+}
+.pr-steps figure {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 20px 16px 14px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+}
+.pr-steps figcaption {
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+.pr-card {
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  width: min(420px, 100%);
+  padding: 20px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+  background: #fff;
+}
+.pr-card h3 {
+  margin: 6px 0 0;
+  font: 600 22px/28px var(--cai-typography-heading-family);
+  color: var(--cai-surface-text-primary);
+}
