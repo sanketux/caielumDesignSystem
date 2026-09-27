@@ -1,0 +1,775 @@
+---
+import '../../styles/component-page.css';
+import AppHeaderPlayground from '../../components/app-header/AppHeaderPlayground';
+import {
+  LOGO_HTML,
+  MENU,
+  SCROLL_REACT,
+  scrollScript,
+  SEARCH,
+  toHtml,
+  toReact,
+  type HeaderConfig,
+} from '../../components/app-header/appHeaderCode';
+import { iconSvg } from '../../components/button/icons';
+import { display, token } from '../../components/foundations/tokens';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const trip: HeaderConfig = {
+  type: 'actions',
+  title: 'Kerala backwaters',
+  back: true,
+  action: 'Share',
+  icons: [SEARCH],
+};
+const titleIcon: HeaderConfig = { type: 'icon', title: 'My trips', back: true, icons: [SEARCH] };
+const root: HeaderConfig = { type: 'logo', title: '', icons: [SEARCH, MENU] };
+const frame = (html: string, lifted = false) =>
+  `<div class="ah-frame${lifted ? ' ah-frame--lifted' : ''}">${html}</div>`;
+
+const types = [
+  {
+    name: 'Title + Actions',
+    cfg: trip,
+    text: 'A screen with a text action, such as Share, and a trailing icon. Each can be turned off.',
+  },
+  {
+    name: 'Title + Icon',
+    cfg: titleIcon,
+    text: 'The same with one trailing icon and no text action.',
+  },
+  {
+    name: 'Logo + Icon',
+    cfg: root,
+    text: "A root screen, such as Home. The logo takes the title's place and there is no back button: this is where back leads.",
+  },
+];
+
+// Pictures of what not to do are drawn by hand; the component will not make them.
+const icon = (key: 'search' | 'menu' | 'share' | 'heart', label: string) =>
+  `<button type="button" class="cai-app-header__icon-button" aria-label="${label}"><span class="cai-icon cai-icon--lg" aria-hidden="true">${iconSvg(key)}</span></button>`;
+const threeIcons = `<header class="cai-app-header"><div class="cai-app-header__title">My trips</div><div class="cai-app-header__actions">${icon('search', 'Search')}${icon('heart', 'Saved')}${icon('menu', 'Menu')}</div></header>`;
+const backOnRoot = toHtml(titleIcon).replace(
+  /<div class="cai-app-header__title">My trips<\/div>|<h1 class="cai-app-header__title">My trips<\/h1>/,
+  `<div class="cai-app-header__logo">${LOGO_HTML}</div>`,
+);
+
+const choose = [
+  {
+    name: 'App header',
+    text: "The top of every screen in the mobile app: where you are, the way back, and the screen's one or two actions.",
+    stage: frame(toHtml({ ...titleIcon, titleAs: 'div' })),
+  },
+  {
+    name: 'Bottom sheet',
+    text: 'A task over the screen, with its own title and close. It does not replace the header.',
+    stage: '<a class="soon-stage" href="/components/bottom-sheet/">Bottom sheet</a>',
+  },
+  {
+    name: 'Dialog',
+    text: 'A decision in the middle of the screen, on desktop and tablet. Its title is its own.',
+    stage: '<a class="soon-stage" href="/components/dialog/">Dialog</a>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: frame(
+      toHtml({ type: 'icon', title: 'My trips', icons: [SEARCH, MENU], titleAs: 'div' }),
+    ),
+    text: 'Two trailing icons at most, such as Search and Menu.',
+  },
+  {
+    kind: 'dont',
+    stage: frame(threeIcons),
+    text: 'A third icon crowds the title and the tap areas. It belongs in the menu.',
+  },
+  {
+    kind: 'do',
+    stage: frame(toHtml({ ...trip, titleAs: 'div' })),
+    text: 'A text action is a Tertiary sm Button, so it looks and behaves like one everywhere.',
+  },
+  {
+    kind: 'dont',
+    stage: frame(backOnRoot),
+    text: 'A logo screen is a root. A back arrow there leads nowhere people expect.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'A trip screen',
+    text: "Back, the trip as the title, Share and Search. The title is the screen's main heading.",
+    stage: frame(toHtml({ ...trip, titleAs: 'div' })),
+    react: toReact(trip),
+    html: toHtml(trip),
+  },
+  {
+    title: 'A root screen',
+    text: 'The logo links home. Search and Menu are the two icons; anything more goes in the menu.',
+    stage: frame(toHtml(root)),
+    react: toReact(root),
+    html: toHtml(root),
+  },
+  {
+    title: 'Lift it on scroll',
+    text: 'Sticky at the top, and lifted on elevation e1 once the page is under it. The shadow fades in.',
+    stage: frame(
+      toHtml({
+        ...titleIcon,
+        title: 'Kerala backwaters',
+        icons: [],
+        elevated: true,
+        titleAs: 'div',
+      }),
+      true,
+    ),
+    react: SCROLL_REACT,
+    html: `${toHtml({ ...titleIcon, title: 'Kerala backwaters', icons: [], sticky: true })}\n\n${scrollScript()}`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Bar',
+    specs: [
+      { property: 'Height', token: 'scale.56' },
+      { property: 'Padding, sides', token: 'spacing.16' },
+      { property: 'Gap', token: 'spacing.12' },
+      { property: 'Fill', token: 'surface.bg.page' },
+      { property: 'Divider, inside', token: 'stroke-width.xs' },
+      { property: 'Divider colour', token: 'border-color.subtlest' },
+      { property: 'Lifted', token: 'elevation.e1' },
+    ],
+  },
+  {
+    name: 'Back',
+    optional: true,
+    note: 'Not on a logo screen',
+    specs: [
+      { property: 'Icon', value: 'CaielumIcons lg, arrow-left' },
+      { property: 'Colour', token: 'surface.icon.color.default' },
+      { property: 'Tap area', value: 'scale.44 × scale.56' },
+    ],
+  },
+  {
+    name: 'Title',
+    specs: [
+      { property: 'Size', token: 'typography.heading.md.size' },
+      { property: 'Weight', token: 'font.weight.semibold' },
+      { property: 'Colour', token: 'surface.text.primary' },
+      { property: 'Overflow', value: 'One line, then an ellipsis' },
+    ],
+  },
+  {
+    name: 'Action',
+    optional: true,
+    note: 'Title + Actions only',
+    specs: [{ property: 'Component', value: 'Button, Tertiary, sm' }],
+  },
+  {
+    name: 'Trailing icons',
+    optional: true,
+    note: 'One or two',
+    specs: [
+      { property: 'Icon', value: 'CaielumIcons lg' },
+      { property: 'Gap', token: 'spacing.12' },
+      { property: 'Hover', token: 'button.tertiary.bg.hover' },
+      { property: 'Pressed', token: 'button.tertiary.bg.pressed' },
+      { property: 'Focus ring', token: 'border-color.focus' },
+    ],
+  },
+  {
+    name: 'Logo',
+    optional: true,
+    note: 'Logo + Icon only',
+    specs: [{ property: 'Height', token: 'scale.44' }],
+  },
+];
+
+const rules = [
+  [
+    'One way back',
+    'Back sits first, on every screen but a root. It goes to the screen before, not to Home.',
+  ],
+  [
+    'The title',
+    'Says where you are in a word or three. It fills the space and ends in an ellipsis, so the actions never leave the screen.',
+  ],
+  [
+    'Actions',
+    'At most one text action and two icons. More belong in the menu. The text action is a Tertiary sm Button, never plain text.',
+  ],
+  [
+    'Tap areas',
+    "Icons are drawn 32 but tap as 44 wide by the header's 56 tall. The icon itself is never enlarged.",
+  ],
+  [
+    'Scrolling',
+    'Flat at the top of the page. When the page scrolls under it, lift it on elevation e1; keep it sticky so the way back stays in reach.',
+  ],
+  [
+    'Phones',
+    'It pads itself clear of the notch and rounded corners when the page uses viewport-fit=cover.',
+  ],
+];
+
+const props = [
+  ['title', 'ReactNode', '—', "The screen's title. One line, then an ellipsis."],
+  [
+    'titleAs',
+    "'h1' | 'h2' | 'div'",
+    "'h1'",
+    "The title's element. h1, unless the page already has one.",
+  ],
+  ['logo', 'ReactNode', '—', 'The brand mark, in place of the title. Hides the back button.'],
+  ['onBack', '() => void', '—', 'Shows the back button, and is called when it is pressed.'],
+  ['backLabel', 'string', "'Back'", "The back button's name for screen readers."],
+  ['action', '{ label, onClick }', '—', 'One text action, drawn as a Tertiary sm Button.'],
+  [
+    'icons',
+    '[AppHeaderIcon] | [AppHeaderIcon, AppHeaderIcon]',
+    '—',
+    'One or two trailing icon buttons: { icon, label, onClick }. The label is required.',
+  ],
+  ['elevated', 'boolean', 'false', 'Lifts it on elevation e1, once the page is under it.'],
+  ['sticky', 'boolean', 'false', 'Keeps it at the top of the scrolling page.'],
+] as const;
+
+const classes = [
+  ['cai-app-header', '<header>', 'The bar.', true],
+  ['--elevated', 'cai-app-header', 'Lifts it on elevation e1.'],
+  ['--sticky', 'cai-app-header', 'Keeps it at the top.'],
+  ['cai-app-header__title', '<h1>', 'The title, one line.'],
+  ['cai-app-header__logo', '<div>', 'Holds the logo, 44 tall, in place of the title.'],
+  ['cai-app-header__actions', '<div>', 'The action and icons, flush right.'],
+  [
+    'cai-app-header__icon-button',
+    '<button aria-label>',
+    'An icon button: 32 drawn, 44 by 56 to tap.',
+  ],
+  [
+    'cai-app-header__back',
+    'cai-app-header__icon-button',
+    'The back button. Mirrors right to left.',
+  ],
+] as const;
+
+const usedTokens = [
+  'surface.bg.page',
+  'border-color.subtlest',
+  'surface.text.primary',
+  'surface.icon.color.default',
+  'button.tertiary.bg.hover',
+  'button.tertiary.bg.pressed',
+  'border-color.focus',
+  'elevation.e1',
+].map((name) => ({ name, t: token(name) }));
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/CaielumIcons/glyphs.tsx', 'caielum/CaielumIcons/glyphs.tsx'),
+  source('packages/react/src/Button/shared.tsx', 'caielum/Button/shared.tsx'),
+  source('packages/react/src/Button/Button.tsx', 'caielum/Button/Button.tsx'),
+  source('packages/react/src/Button/IconButton.tsx', 'caielum/Button/IconButton.tsx'),
+  source('packages/react/src/Button/index.ts', 'caielum/Button/index.ts'),
+  source('packages/react/src/AppHeader/AppHeader.tsx', 'caielum/AppHeader/AppHeader.tsx'),
+  source('packages/react/src/AppHeader/index.ts', 'caielum/AppHeader/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/app-header.css', 'app-header.css'),
+  source('packages/web/src/components/button.css', 'button.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { AppHeader } from './caielum/AppHeader';
+import { MagnifyingGlass } from '@phosphor-icons/react';
+
+<AppHeader
+  title="Kerala backwaters"
+  onBack={() => history.back()}
+  icons={[{ icon: <MagnifyingGlass />, label: 'Search', onClick: openSearch }]}
+/>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml(trip);
+---
+
+<DocsLayout
+  title="App header"
+  crumbs="Components"
+  lede="The bar across the top of a screen in the mobile app: the way back, where you are, and one or two actions."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Types', value: 'Title + Actions · Title + Icon · Logo + Icon' },
+        { label: 'Height', value: '56' },
+        { label: 'Tap areas', value: '44 × 56' },
+        { label: 'Script', value: 'None, or a few lines to lift on scroll' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <AppHeaderPlayground client:load />
+
+  <Tabs label="App header documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">
+        The header belongs to the screen; sheets and dialogs bring their own titles.
+      </p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token. The bar is 56 tall at 16 from the sides, and everything in it
+        is 12 apart.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 440 130"
+          role="img"
+          aria-label="A Title and Actions header with its parts numbered. The table below lists each part's tokens."
+        >
+          <rect x="20" y="40" width="400" height="56" fill="#fff" stroke="#e8e3de"></rect>
+          <rect x="20" y="95.5" width="400" height="0.5" fill="#f4f0ed"></rect>
+          <g transform="translate(40 56) scale(0.09375)" fill="#110f0e">
+            <path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"></path>
+          </g>
+          <text
+            x="76"
+            y="74"
+            font-family="Aspekta, sans-serif"
+            font-size="17"
+            font-weight="600"
+            fill="#110f0e"
+          >
+            Kerala backwaters
+          </text>
+          <text
+            x="302"
+            y="74"
+            font-family="Aspekta, sans-serif"
+            font-size="15"
+            font-weight="600"
+            fill="#133d63"
+          >
+            Share
+          </text>
+          <g transform="translate(380 56) scale(0.09375)" fill="#110f0e">
+            <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+          </g>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M52 16V52M140 118V80M322 16V60M392 118V82M430 96V108"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [52, 12],
+              [140, 120],
+              [322, 12],
+              [392, 120],
+              [430, 112],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i === 4 ? 1 : i + 2}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of an app header: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Three types</h2>
+      <p class="sub">
+        The Figma variants, at 390 wide. Each part can be turned off, as its toggle can.
+      </p>
+      <div class="ah-figures">
+        {types.map((t) => (
+          <figure>
+            <Fragment set:html={frame(toHtml({ ...t.cfg, titleAs: 'div' }))} />
+            <figcaption>
+              <b>{t.name}.</b> {t.text}
+            </figcaption>
+          </figure>
+        ))}
+        <figure>
+          <Fragment
+            set:html={frame(
+              toHtml({
+                ...trip,
+                titleAs: 'div',
+                title: 'Kerala backwaters and the Western Ghats, 9 nights',
+              }),
+            )}
+          />
+          <figcaption>
+            <b>A long title</b> ends in an ellipsis. The action and icon stay where they are.
+          </figcaption>
+        </figure>
+        <figure>
+          <Fragment
+            set:html={frame(toHtml({ ...titleIcon, titleAs: 'div', elevated: true }), true)}
+          />
+          <figcaption>
+            <b>Lifted</b> on elevation e1, once the page has scrolled under it.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>Rules</h2>
+      <p class="sub">How the header behaves, so every screen feels the same.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            {rules.map(([name, text]) => (
+              <tr>
+                <td>{name}</td>
+                <td class="desc">{text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real headers, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work. The header uses Button for its text action.
+            </p>
+            <p class="step-note">
+              Next.js App Router: AppHeader takes handlers, so render it from a client component.
+              Icons come from <code>@phosphor-icons/react</code>.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup. It needs no script; the Lift it on scroll recipe has the few lines
+              that add the shadow.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>AppHeader props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;header&gt;</code> attribute. The ref points to the header.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Modifiers go on the element named in the second column.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Landmark</td>
+              <td class="desc">
+                A <code>&lt;header&gt;</code> at the top of the page is the banner landmark, so
+                screen readers can jump to it.
+              </td>
+            </tr>
+            <tr>
+              <td>Heading</td>
+              <td class="desc">
+                The title is the screen's h1 by default, so it is the first heading read. Use h2 if
+                the page already has an h1.
+              </td>
+            </tr>
+            <tr>
+              <td>Icon buttons</td>
+              <td class="desc">
+                Each has a name, such as Back or Search; the icons are hidden. They are 44 wide by
+                56 tall to tap, and show a focus ring round the icon.
+              </td>
+            </tr>
+            <tr>
+              <td>Right to left</td>
+              <td class="desc">The back arrow turns to point the way the page reads.</td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">
+                The title and icons are 18.9:1 on white. The divider is decorative and 1.1:1; the
+                shadow separates the header once the page is under it.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                A solid line replaces the divider, and the icons use the button colour.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Every type, back, the Button action, one and two icons, the logo hiding back, the
+            heading level, elevated, sticky, other props and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks with a title and with a logo.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>A real phone with a notch, and a manual screen reader review.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">
+        As in Figma, the header has no token family of its own. It uses these directly, and its text
+        action is a Button with the button tokens.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usedTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+    // The pictured headers point nowhere; their buttons and links stay on the page.
+    document
+      .querySelectorAll<HTMLAnchorElement>(
+        '#overview .cai-app-header a, #examples .cai-app-header a',
+      )
+      .forEach((link) => link.addEventListener('click', (event) => event.preventDefault()));
+  </script>
+</DocsLayout>
