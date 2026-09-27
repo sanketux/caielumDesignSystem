@@ -1423,6 +1423,68 @@
   text-align: center;
 }
 
+/* Dialog page: still dialogs over a page, as a tablet or desktop screen shows them */
+.pg-stage--screen {
+  padding: 24px 16px;
+}
+.dg-stage {
+  width: 100%;
+}
+.dg-screen {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  overflow: hidden;
+  border: 1px solid var(--site-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--site-shadow);
+  isolation: isolate;
+  text-align: left;
+}
+.dg-screen .bs-page {
+  position: absolute;
+  inset: 0;
+  align-content: start;
+}
+.dg-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.dg-screen--short {
+  height: 300px;
+}
+.dg-screen--tall {
+  height: 460px;
+}
+.dg-figures {
+  display: grid;
+  gap: 24px;
+}
+.dg-figures--two {
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+.dg-figures .bs-figure figcaption {
+  max-width: none;
+}
+/* Smaller pictures of a wider screen: drawn at twice or one and a half times the space, then
+   scaled down, so the dialog keeps its desktop proportions. */
+.dg-screen--xs {
+  zoom: 0.5;
+  width: 200%;
+  height: 440px;
+}
+.dg-screen--sm {
+  zoom: 0.625;
+  width: 160%;
+  height: 520px;
+}
+.card-stage--dialog {
+  padding: 16px;
+}
+
 /* Select page */
 .sel-positions {
   display: flex;

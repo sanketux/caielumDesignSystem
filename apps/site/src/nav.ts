@@ -55,7 +55,7 @@ export const nav: NavGroup[] = [
       { label: 'Listbox', href: '/components/listbox/', sections: componentSections },
       { label: 'Select', href: '/components/select/', sections: componentSections },
       { label: 'Bottom sheet', href: '/components/bottom-sheet/', sections: componentSections },
-      { label: 'Dialog', href: '', tag: 'Soon' },
+      { label: 'Dialog', href: '/components/dialog/', sections: componentSections },
     ],
   },
   {

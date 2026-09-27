@@ -8,4 +8,5 @@ export * from './Select';
 export * from './Switch';
 export * from './Textarea';
 export * from './DatePicker';
+export * from './Dialog';
 export * from './Listbox';

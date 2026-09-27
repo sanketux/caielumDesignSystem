@@ -1,0 +1,888 @@
+---
+import '../../styles/component-page.css';
+import DialogPlayground from '../../components/dialog/DialogPlayground';
+import {
+  toHtml,
+  toPreview,
+  toReact,
+  toScript,
+  toTrigger,
+  type DialogConfig,
+  type DialogContent,
+} from '../../components/dialog/dialogCode';
+import {
+  inScreen,
+  LEAVE,
+  noteContent,
+  POLICY,
+  policyContent,
+  TIER,
+  tierContent,
+} from '../../components/dialog/dialogExamples';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+interface ScreenOptions {
+  className?: string;
+  scrollTo?: number;
+}
+const screen = (cfg: DialogConfig, content?: DialogContent, options?: ScreenOptions) =>
+  inScreen(toPreview(cfg, content?.html), options);
+const htmlFor = (cfg: DialogConfig, content: DialogContent | undefined, trigger: string) =>
+  [toTrigger(cfg.id, trigger), toHtml(cfg, content?.html), toScript(cfg, !!content)].join('\n\n');
+
+const tierBody = tierContent('tier-dialog');
+
+const choose = [
+  {
+    name: 'Dialog',
+    text: 'A decision or a short task on a tablet or desktop, 744px and wider, that must be dealt with before going on.',
+    stage: screen(LEAVE, undefined, { className: 'dg-screen--xs' }),
+  },
+  {
+    name: 'Bottom sheet',
+    text: 'The same content on a phone. Below 744px even the small dialog is too wide.',
+    stage: '<a class="soon-stage" href="/components/bottom-sheet/">Bottom sheet</a>',
+  },
+  {
+    name: 'A page of its own',
+    text: 'Anything longer: trip builder steps, a form with several parts, or content people will want to link to.',
+    stage: '<div class="soon-stage">A full page</div>',
+  },
+];
+
+const sm = { className: 'dg-screen--sm' };
+const doDont = [
+  {
+    kind: 'do',
+    stage: screen(LEAVE, undefined, sm),
+    text: 'Name each button for what it does, and put the choice that keeps people safe last, as the primary.',
+  },
+  {
+    kind: 'dont',
+    stage: screen({ ...LEAVE, footer: { secondary: 'No', primary: 'Yes' } }, undefined, sm),
+    text: 'Yes and No make people reread the question to know what they are agreeing to.',
+  },
+  {
+    kind: 'do',
+    stage: screen(TIER, tierBody, sm),
+    text: 'Show the close button on a task, where closing simply means not now.',
+  },
+  {
+    kind: 'dont',
+    stage: screen({ ...LEAVE, showClose: true }, undefined, sm),
+    text: 'Leave it off a confirmation: a third way out skips the choice the dialog asks for.',
+  },
+] as const;
+
+const behaviours = [
+  [
+    'Sizes',
+    'sm 460, md 640 and lg 820 wide, never closer than 16px to the edges of the screen. The height hugs the content.',
+  ],
+  [
+    'Phones',
+    'Below 744px, show the same content in a Bottom sheet. On a narrow screen the dialog still fits, 16px from each edge, but a sheet is easier to reach.',
+  ],
+  [
+    'Body',
+    'Optional. A confirmation has none. When the content is taller than the screen allows, 32px from its top and bottom, only the body scrolls, and the page behind stays put.',
+  ],
+  [
+    'Hairlines',
+    'A line under the header once the body has scrolled, and a line over the footer while there is more below. Neither shows at rest.',
+  ],
+  [
+    'Footer',
+    'Buttons at the end of the row, the primary one last. On a narrow dialog they wrap onto a second line.',
+  ],
+  [
+    'Closing',
+    'The footer buttons, Escape, or the close button if it is shown. A click on the backdrop does nothing: a dialog often holds a decision or unsaved input.',
+  ],
+  [
+    'Motion',
+    'Fades in and rises 8px into place over 200ms, and the backdrop fades with it. It leaves the same way. With reduced motion it only fades.',
+  ],
+  [
+    'Focus',
+    'Moves into the dialog, stays there while it is open, and goes back to the trigger. For a confirmation, focus the safe choice. Never stack dialogs.',
+  ],
+] as const;
+
+const motion = [
+  ['Opening', 'Fades in, rises 8px and grows from 98% to full size.', '200ms'],
+  ['Backdrop', 'Fades in and out with the dialog.', '200ms'],
+  ['Closing', 'The same, in reverse.', '200ms'],
+  ['Reduced motion', 'Fades only. Nothing moves.', '200ms'],
+] as const;
+
+const recipes = [
+  {
+    title: 'A confirmation',
+    text: 'From Figma: no body and no close button. An alert dialog, with focus on Keep going, so a stray Enter keeps people where they were.',
+    stage: screen(LEAVE),
+    react: toReact(LEAVE, undefined, 'Exit'),
+    html: htmlFor(LEAVE, undefined, 'Exit'),
+  },
+  {
+    title: 'A short task',
+    text: 'md, with a body and the close button. The radios stack in the body and the title names the group.',
+    stage: screen(TIER, tierBody, { className: 'dg-screen--tall' }),
+    react: toReact(TIER, tierBody, 'Change tier'),
+    html: htmlFor(TIER, tierBody, 'Change tier'),
+  },
+  {
+    title: 'Content that scrolls',
+    text: 'lg, for reading. When the text is taller than the screen, the body scrolls between the header and the footer, with hairlines while text is hidden.',
+    stage: screen({ ...POLICY, scrolled: true, more: true }, policyContent, {
+      className: 'dg-screen--short',
+      scrollTo: 40,
+    }),
+    react: toReact(POLICY, policyContent, 'Cancellation policy'),
+    html: htmlFor(POLICY, policyContent, 'Cancellation policy'),
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Card',
+    specs: [
+      { property: 'Width, sm · md · lg', value: '460 · 640 · 820' },
+      { property: 'Padding, top and sides', token: 'spacing.28' },
+      { property: 'Padding, bottom', token: 'spacing.24' },
+      { property: 'Gap between parts', token: 'spacing.20' },
+      { property: 'Corner radius', token: 'radius.xl' },
+      { property: 'Fill', token: 'dialog.bg' },
+      { property: 'Border', token: 'border.thin' },
+      { property: 'Border colour', token: 'dialog.border' },
+      { property: 'Shadow', token: 'elevation.3' },
+      { property: 'Backdrop', token: 'surface.bg.scrim' },
+    ],
+  },
+  {
+    name: 'Header',
+    specs: [
+      { property: 'Title size', token: 'typography.heading.md.size' },
+      { property: 'Title colour', token: 'dialog.title' },
+      { property: 'Subtitle size', token: 'typography.body.sm.size' },
+      { property: 'Subtitle colour', token: 'dialog.subtitle' },
+      { property: 'Gap, title to subtitle', token: 'spacing.8' },
+      { property: 'Gap, copy to close', token: 'spacing.16' },
+    ],
+  },
+  {
+    name: 'Close',
+    optional: true,
+    note: 'The same as Bottom sheet',
+    specs: [
+      { property: 'Size', token: 'scale.36' },
+      { property: 'Tap area', token: 'scale.44' },
+      { property: 'Fill', token: 'surface.bg.sunken' },
+      { property: 'Border, dashed', token: 'border.thin' },
+      { property: 'Border colour', token: 'border-color.strongest' },
+      { property: 'Icon', token: 'dialog.close.icon' },
+      { property: 'Focus ring', token: 'border-color.focus' },
+    ],
+  },
+  {
+    name: 'Body',
+    optional: true,
+    note: 'The scroll container',
+    specs: [
+      { property: 'Padding', value: 'None' },
+      { property: 'Text size', token: 'typography.body.md.size' },
+      { property: 'Hairlines, when scrolling', token: 'dialog.divider' },
+    ],
+  },
+  {
+    name: 'Footer',
+    optional: true,
+    specs: [
+      { property: 'Buttons', value: 'Button, md' },
+      { property: 'Gap', token: 'spacing.8' },
+      { property: 'Alignment', value: 'End' },
+    ],
+  },
+];
+
+const props = [
+  [
+    'open',
+    'boolean',
+    '—',
+    'Shown when true. The dialog closes only when you set it to false.',
+    true,
+  ],
+  [
+    'onClose',
+    '(reason) => void',
+    '—',
+    "Asks to close, with the reason: 'close-button' or 'escape'. Set open to false, or keep it open to confirm first.",
+    true,
+  ],
+  ['title', 'ReactNode', '—', 'Names the dialog.', true],
+  ['subtitle', 'ReactNode', '—', "A line under the title, read out as the dialog's description."],
+  ['size', "'sm' | 'md' | 'lg'", "'sm'", '460, 640 or 820 wide.'],
+  ['children', 'ReactNode', '—', 'The body. Leave it out for a confirmation.'],
+  ['footer', 'ReactNode', '—', 'The actions, usually two Buttons, the primary one last.'],
+  ['showClose', 'boolean', 'false', 'Shows the close button. Leave it off a confirmation.'],
+  ['closeLabel', 'string', "'Close'", "The close button's accessible name."],
+  [
+    'initialFocus',
+    'RefObject',
+    '—',
+    'Focused on open, such as the safe choice. Otherwise the first control is.',
+  ],
+  ['alert', 'boolean', 'false', 'An alert dialog, for a confirmation that interrupts a task.'],
+] as const;
+
+const classes = [
+  ['cai-dialog', '<dialog>', 'The dialog, sm. Open it with showModal().', true],
+  ['--md / --lg', 'cai-dialog', '640 or 820 wide.'],
+  ['--scrolled', 'cai-dialog', 'The hairline under the header. Add it once the body scrolls.'],
+  ['--more', 'cai-dialog', 'The hairline over the footer, while there is more below.'],
+  ['cai-dialog__header', '<div>', 'Title, subtitle and close.', true],
+  ['cai-dialog__copy', '<div>', 'Holds the title and subtitle.', true],
+  ['cai-dialog__title', '<h2>', 'Names the dialog, through aria-labelledby.', true],
+  ['cai-dialog__subtitle', '<p>', 'Describes it, through aria-describedby.'],
+  ['cai-dialog__close', '<button aria-label="Close">', 'Closes it. The last child of the header.'],
+  ['cai-dialog__body', '<div>', 'The content, and the scroll container. No padding.'],
+  ['cai-dialog__footer', '<div>', 'The buttons, at the end of the row.'],
+  ['role="alertdialog"', '<dialog>', 'For a confirmation that interrupts a task.'],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/CaielumIcons/glyphs.tsx', 'caielum/CaielumIcons/glyphs.tsx'),
+  source('packages/react/src/Dialog/Dialog.tsx', 'caielum/Dialog/Dialog.tsx'),
+  source('packages/react/src/Dialog/index.ts', 'caielum/Dialog/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/dialog.css', 'dialog.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { useRef, useState } from 'react';
+import { Dialog } from './caielum/Dialog';
+
+export function LeaveTrip({ leave }: { leave: () => void }) {
+  const [open, setOpen] = useState(false);
+  const keepGoing = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Exit
+      </button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Leave building your personalised trip?"
+        subtitle="Your answers won't be saved."
+        alert
+        initialFocus={keepGoing}
+        footer={
+          <>
+            <button type="button" onClick={leave}>Leave</button>
+            <button type="button" ref={keepGoing} onClick={() => setOpen(false)}>
+              Keep going
+            </button>
+          </>
+        }
+      />
+    </>
+  );
+}`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = htmlFor(LEAVE, undefined, 'Exit');
+---
+
+<DocsLayout
+  title="Dialog"
+  crumbs="Components"
+  lede="A modal card in the middle of the screen, for a decision or a short task on tablets and desktops. Phones use Bottom sheet for the same content."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Sizes', value: 'sm 460 · md 640 · lg 820' },
+        { label: 'Corner radius', value: 'radius.xl' },
+        { label: 'Elevation', value: 'elevation.3' },
+        { label: 'Script', value: 'React, or a few lines on HTML pages' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <DialogPlayground client:load />
+
+  <Tabs label="Dialog documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right surface</h2>
+      <p class="sub">A dialog interrupts. Use it when the answer is needed before going on.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--dialog" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token, except the three widths. The close button is the same as
+        Bottom sheet's.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 560 300"
+          role="img"
+          aria-label="A dialog with its five parts numbered. The table below lists each part's tokens."
+        >
+          <rect x="70" y="20" width="420" height="262" rx="16" fill="#fff" stroke="#e8e3de"></rect>
+          <text
+            x="98"
+            y="62"
+            font-family="Aspekta, sans-serif"
+            font-size="17"
+            font-weight="600"
+            fill="#133d63"
+          >
+            Change your hotel tier
+          </text>
+          <text x="98" y="88" font-family="Aspekta, sans-serif" font-size="13" fill="#7e7974">
+            Every tier is a full trip.
+          </text>
+          <circle
+            cx="444"
+            cy="60"
+            r="18"
+            fill="#f4f0ed"
+            stroke="#5e5a56"
+            stroke-dasharray="2 2"
+          ></circle>
+          <path
+            d="M438 54l12 12M450 54l-12 12"
+            stroke="#110f0e"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          ></path>
+          <rect
+            x="98"
+            y="108"
+            width="364"
+            height="82"
+            fill="#fbfaf9"
+            stroke="#d8d2cd"
+            stroke-dasharray="4 4"
+          ></rect>
+          <text
+            x="280"
+            y="154"
+            font-family="Aspekta, sans-serif"
+            font-size="13"
+            fill="#7e7974"
+            text-anchor="middle"
+          >
+            Content
+          </text>
+          <rect x="266" y="210" width="84" height="48" rx="12" fill="#fff" stroke="#133d63"></rect>
+          <text
+            x="308"
+            y="239"
+            font-family="Aspekta, sans-serif"
+            font-size="15"
+            font-weight="600"
+            fill="#133d63"
+            text-anchor="middle"
+          >
+            Cancel
+          </text>
+          <rect x="358" y="210" width="104" height="48" rx="12" fill="#133d63"></rect>
+          <text
+            x="410"
+            y="239"
+            font-family="Aspekta, sans-serif"
+            font-size="15"
+            font-weight="600"
+            fill="#fff"
+            text-anchor="middle"
+          >
+            Save tier
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M44 150H68M98 74H44M462 60H516M462 150H516M462 234H516"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [32, 150],
+              [32, 74],
+              [528, 60],
+              [528, 150],
+              [528, 234],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a dialog: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Sizes and parts</h2>
+      <p class="sub">
+        Three widths, with the same parts. Subtitle, close, body and footer are each optional.
+      </p>
+      <div class="dg-figures">
+        <figure class="bs-figure">
+          <Fragment set:html={screen(LEAVE, undefined, { className: 'dg-screen--short' })} />
+          <figcaption>sm, 460: a confirmation, with no body and no close button.</figcaption>
+        </figure>
+        <figure class="bs-figure">
+          <Fragment set:html={screen(TIER, tierBody, { className: 'dg-screen--tall' })} />
+          <figcaption>md, 640: a short task, with a body and the close button.</figcaption>
+        </figure>
+        <figure class="bs-figure">
+          <Fragment
+            set:html={screen({ ...LEAVE, size: 'lg', alert: false }, noteContent, {
+              className: 'dg-screen--short',
+            })}
+          />
+          <figcaption>
+            lg, 820, where the screen is wide enough; narrower, it keeps 16px from each edge.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>Scrolling</h2>
+      <p class="sub">
+        The hairlines are states, not decoration. They show only while content is hidden past them.
+      </p>
+      <div class="dg-figures dg-figures--two">
+        <figure class="bs-figure">
+          <Fragment
+            set:html={screen({ ...POLICY, more: true }, policyContent, {
+              className: 'dg-screen--short',
+            })}
+          />
+          <figcaption>At the top: a line over the footer only.</figcaption>
+        </figure>
+        <figure class="bs-figure">
+          <Fragment
+            set:html={screen({ ...POLICY, scrolled: true, more: true }, policyContent, {
+              className: 'dg-screen--short',
+              scrollTo: 40,
+            })}
+          />
+          <figcaption>Scrolled: a line under the header as well.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>Motion</h2>
+      <p class="sub">
+        Figma draws the dialog at rest. It arrives gently, so it reads as coming forward rather than
+        appearing. There are no motion tokens yet; the values live in dialog.css.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>What moves</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            {motion.map(([when, what, duration]) => (
+              <tr>
+                <td>{when}</td>
+                <td class="desc">{what}</td>
+                <td>
+                  <code>{duration}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">
+        The easing, <code>cubic-bezier(0.2, 0, 0, 1)</code>, starts quickly and settles gently. Try
+        it with Open the real dialog, above.
+      </p>
+    </div>
+
+    <div>
+      <h2>How it behaves</h2>
+      <p class="sub">From the Figma component spec, built in.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            {behaviours.map(([topic, rule]) => (
+              <tr>
+                <td>{topic}</td>
+                <td class="desc">{rule}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Pictures of real dialogs, drawn with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">
+        Common uses, ready to copy in either format. The content is yours; the task uses Radio.
+      </p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work. The close button uses CaielumIcons.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Dialog keeps state, so the file that renders it needs{' '}
+              <code>'use client';</code>. The package build adds it for you.
+            </p>
+          </li>
+          <li>
+            <p>
+              Import and render. The dialog follows <code>open</code>; set it back to false in{' '}
+              <code>onClose</code>.
+            </p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the trigger, the dialog and the script. It is a native dialog, so the browser
+              keeps focus inside, closes it on Escape and returns focus to the trigger. The script
+              opens it and closes it from its buttons; handle the choice there too.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Dialog props</h2>
+      <p class="sub">
+        Also accepts every native <code>&lt;dialog&gt;</code> attribute, such as{' '}
+        <code>className</code>. The ref points to the dialog.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Modifiers go on the element named in the second column.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        A native modal <code>&lt;dialog&gt;</code>, so the browser provides most of this.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key or action</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Opening</td>
+              <td class="desc">
+                Focus moves to the first control in the dialog, or to <code>initialFocus</code>. In
+                HTML, give the safe button <code>autofocus</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">
+                Moves through the dialog only. The page behind cannot be reached while it is open.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Esc</span>
+              </td>
+              <td class="desc">
+                Asks to close it. On a confirmation, treat it as the safe choice.
+              </td>
+            </tr>
+            <tr>
+              <td>Clicking the backdrop</td>
+              <td class="desc">Does nothing, so a stray click cannot lose a decision or input.</td>
+            </tr>
+            <tr>
+              <td>Closing</td>
+              <td class="desc">Focus goes back to the control that opened the dialog.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Name and description</td>
+              <td class="desc">
+                A dialog, or an alert dialog with <code>alert</code>, named by its title and
+                described by its subtitle.
+              </td>
+            </tr>
+            <tr>
+              <td>Buttons</td>
+              <td class="desc">
+                Each names its action, such as Leave and Keep going, so they make sense read on
+                their own.
+              </td>
+            </tr>
+            <tr>
+              <td>Touch</td>
+              <td class="desc">The close button is 36px, with a 44px tap area.</td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">
+                With reduced motion, the dialog fades in and out and does not move.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                The card's border and the hairlines use system colours, as does the focus ring.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Naming, sizes, the alert role, the close button, Escape, the backdrop doing nothing,
+            staying open on request, the body's hairlines, focus on open and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks with and without the close button.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>
+            The subtitle colour (dialog.subtitle) is 4.31:1 on white, under the 4.5:1 minimum for
+            its 15px text. Manual screen reader review is still to do.
+          </span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Shared with Bottom sheet. The dialog also uses elevation.3, radius.xl, surface.bg.scrim, and
+        for the close button surface.bg.sunken and border-color.strongest, as in the anatomy.
+      </p>
+      <TokenTable prefix="dialog" groups={['close']} exclude={['close.bg-hover']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>

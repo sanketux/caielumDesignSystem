@@ -1,0 +1,259 @@
+/*
+ * Dialog
+ *
+ * A modal card in the middle of the screen, for a decision or a short task on tablets and
+ * desktops. Phones use Bottom sheet for the same content.
+ *
+ * <dialog class="cai-dialog" id="leave-dialog" aria-labelledby="leave-dialog-title"
+ *         aria-describedby="leave-dialog-subtitle">
+ *   <div class="cai-dialog__header">
+ *     <div class="cai-dialog__copy">
+ *       <h2 class="cai-dialog__title" id="leave-dialog-title">Leave building your trip?</h2>
+ *       <p class="cai-dialog__subtitle" id="leave-dialog-subtitle">…</p>
+ *     </div>
+ *   </div>
+ *   <div class="cai-dialog__body">…</div>
+ *   <div class="cai-dialog__footer">…buttons…</div>
+ * </dialog>
+ *
+ * Open it with showModal(). The browser then keeps focus inside, closes it on Escape and returns
+ * focus to the trigger. Unlike Bottom sheet, a click on the backdrop does nothing: a dialog often
+ * holds a decision or unsaved input.
+ *
+ * Sizes: 460 wide, --md 640 and --lg 820, never closer than 16px to the screen's edges. The body
+ * and footer are optional; a confirmation has neither body nor close button. The close button,
+ * <button class="cai-dialog__close" type="button" aria-label="Close">…</button> as the last child
+ * of the header, is the same as Bottom sheet's. When the content is taller than the screen, the
+ * body scrolls: --scrolled draws a hairline under the header once it has scrolled, and --more a
+ * hairline over the footer while there is more below.
+ *
+ * Motion: it fades in and rises into place over 200ms, and the backdrop fades with it. With
+ * reduced motion it only fades. There are no motion tokens yet.
+ */
+.cai-dialog {
+  --_motion: 200ms;
+  --_ease: cubic-bezier(0.2, 0, 0, 1);
+  --_width: 460px;
+  --_edge: var(--cai-spacing-16);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-20);
+  inline-size: min(var(--_width), 100% - 2 * var(--_edge));
+  max-inline-size: none;
+  max-block-size: calc(100% - 2 * var(--cai-spacing-32));
+  padding: var(--cai-spacing-28) var(--cai-spacing-28) var(--cai-spacing-24);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--cai-radius-xl);
+  background: var(--cai-dialog-bg);
+  /* The border is drawn inside the padding, as Figma's inside stroke is, so it moves nothing. */
+  box-shadow:
+    inset 0 0 0 var(--cai-border-thin) var(--cai-dialog-border),
+    var(--cai-elevation-3);
+  color: var(--cai-surface-text-primary);
+  font-family: var(--cai-typography-body-family);
+}
+
+.cai-dialog--md {
+  --_width: 640px;
+}
+
+.cai-dialog--lg {
+  --_width: 820px;
+}
+
+/* In the middle of the screen, over everything, as the browser places a modal dialog. */
+.cai-dialog:is(dialog) {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  transition:
+    opacity var(--_motion) var(--_ease),
+    translate var(--_motion) var(--_ease),
+    scale var(--_motion) var(--_ease),
+    overlay var(--_motion) allow-discrete,
+    display var(--_motion) allow-discrete;
+}
+
+.cai-dialog:is(dialog):not([open]) {
+  display: none;
+  opacity: 0;
+  translate: 0 var(--cai-spacing-8);
+  scale: 0.98;
+}
+
+@starting-style {
+  .cai-dialog:is(dialog)[open] {
+    opacity: 0;
+    translate: 0 var(--cai-spacing-8);
+    scale: 0.98;
+  }
+}
+
+.cai-dialog::backdrop {
+  background: var(--cai-surface-bg-scrim);
+  opacity: 0;
+  transition:
+    opacity var(--_motion) var(--_ease),
+    overlay var(--_motion) allow-discrete,
+    display var(--_motion) allow-discrete;
+}
+
+.cai-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .cai-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The page behind stays put while a dialog is open. */
+:root:has(.cai-dialog:modal) {
+  overflow: hidden;
+}
+
+.cai-dialog__header {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: var(--cai-spacing-16);
+}
+
+.cai-dialog__copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--cai-spacing-8);
+  min-inline-size: 0;
+}
+
+.cai-dialog__title {
+  margin: 0;
+  font-family: var(--cai-typography-heading-family);
+  font-size: var(--cai-typography-heading-md-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-heading-md-line-height);
+  color: var(--cai-dialog-title);
+  overflow-wrap: break-word;
+}
+
+.cai-dialog__subtitle {
+  margin: 0;
+  font-size: var(--cai-typography-body-sm-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-sm-line-height);
+  color: var(--cai-dialog-subtitle);
+  overflow-wrap: break-word;
+}
+
+/* The same close button as Bottom sheet's. */
+.cai-dialog__close {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: var(--cai-scale-36);
+  block-size: var(--cai-scale-36);
+  margin: 0;
+  padding: 0;
+  border: var(--cai-border-thin) dashed var(--cai-border-color-strongest);
+  border-radius: var(--cai-radius-full);
+  background: var(--cai-surface-bg-sunken);
+  color: var(--cai-dialog-close-icon);
+  cursor: pointer;
+}
+
+/* 36 drawn, 44 to tap. */
+.cai-dialog__close::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--cai-scale-36) - var(--cai-scale-44)) / 2);
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-dialog__close:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-lg);
+}
+
+/* The scroll container, for content taller than the screen. The hairlines are states, not
+   decoration: they show only while there is content hidden past them. */
+.cai-dialog__body {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: var(--cai-border-thin) solid transparent;
+  margin-block: calc(-1 * var(--cai-border-thin));
+  font-size: var(--cai-typography-body-md-size);
+  line-height: var(--cai-typography-body-md-line-height);
+}
+
+/* The gaps around the body are the dialog's, so its content's own outer margins go. */
+.cai-dialog__body > :first-child {
+  margin-block-start: 0;
+}
+
+.cai-dialog__body > :last-child {
+  margin-block-end: 0;
+}
+
+.cai-dialog--scrolled .cai-dialog__body {
+  border-block-start-color: var(--cai-dialog-divider);
+}
+
+.cai-dialog--more .cai-dialog__body {
+  border-block-end-color: var(--cai-dialog-divider);
+}
+
+.cai-dialog__footer {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cai-spacing-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-dialog:is(dialog):not([open]) {
+    translate: none;
+    scale: none;
+  }
+
+  @starting-style {
+    .cai-dialog:is(dialog)[open] {
+      translate: none;
+      scale: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-dialog {
+    outline: var(--cai-border-thin) solid CanvasText;
+    outline-offset: calc(-1 * var(--cai-border-thin));
+  }
+
+  .cai-dialog__close {
+    border-color: ButtonText;
+  }
+
+  .cai-dialog__close:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .cai-dialog--scrolled .cai-dialog__body {
+    border-block-start-color: CanvasText;
+  }
+
+  .cai-dialog--more .cai-dialog__body {
+    border-block-end-color: CanvasText;
+  }
+}
