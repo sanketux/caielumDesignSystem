@@ -1,0 +1,749 @@
+---
+import '../../styles/component-page.css';
+import SegmentedPlayground from '../../components/segmented/SegmentedPlayground';
+import {
+  DATES,
+  optionsSource,
+  TIERS,
+  toHtml,
+  toJsx,
+  type SegmentedConfig,
+  type SegmentOption,
+} from '../../components/segmented/segmentedCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+// Radios group by name across the whole page, so every picture gets its own.
+let pictures = 0;
+const picture = (cfg: Omit<SegmentedConfig, 'name'>, frame?: 'desktop' | 'tablet' | 'phone') => {
+  const html = toHtml({ ...cfg, name: `picture-${++pictures}` }, { pseudo: true });
+  return frame ? `<div class="sg-frame sg-frame--${frame}">${html}</div>` : html;
+};
+const tier = (value: string | null = 'standard', options: SegmentOption[] = TIERS) => ({
+  label: 'Hotel tier',
+  options,
+  value,
+});
+const withState = (state: 'hover' | 'focus', at: string, options = TIERS) =>
+  options.map((o) => (o.value === at ? { ...o, state } : o));
+
+const choose = [
+  {
+    name: 'Segmented control',
+    text: 'One choice of two to four, compared side by side, such as a tier with its price.',
+    stage: picture({ ...tier('deluxe'), options: TIERS.slice(0, 2) }),
+  },
+  {
+    name: 'Radio',
+    text: 'One choice from a list whose options need more words, or more than four of them.',
+    stage: '<a class="soon-stage" href="/components/radio/">Radio</a>',
+  },
+  {
+    name: 'Select',
+    text: 'One choice from a long list that does not need comparing, such as a month.',
+    stage: '<a class="soon-stage" href="/components/select/">Select</a>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: picture(tier('deluxe')),
+    text: 'Show the price on each segment when the choice is a price decision.',
+  },
+  {
+    kind: 'dont',
+    stage: picture(
+      tier(
+        'deluxe',
+        TIERS.map(({ sublabel: _, ...o }) => o),
+      ),
+    ),
+    text: 'Hiding the number until after choosing is the pattern this brand stands against.',
+  },
+  {
+    kind: 'do',
+    stage: picture({ label: 'Dates', options: DATES, value: 'flexible' }),
+    text: 'Keep segments to a word or two. Two to four of them.',
+  },
+  {
+    kind: 'dont',
+    stage: picture({
+      label: 'Trip length',
+      options: [
+        { value: 'weekend', label: 'Weekend' },
+        { value: 'short', label: 'Short break' },
+        { value: 'week', label: 'A week' },
+        { value: 'fortnight', label: 'Two weeks' },
+        { value: 'month', label: 'A month' },
+        { value: 'longer', label: 'Longer' },
+      ],
+      value: 'week',
+    }),
+    text: 'Past four options, segments get too narrow to read. Use Radio or Select.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'A tier with its price',
+    text: 'The use Figma was drawn for. Every tier shows what it costs, so the choice is made with the number in view.',
+    stage: picture(tier('standard')),
+    react: `import { SegmentedControl } from '@caielum/react';\n\n${optionsSource(TIERS)}\n\n${toJsx({ label: 'Hotel tier', name: 'tier', options: TIERS, value: 'standard' })}`,
+    html: toHtml({ label: 'Hotel tier', name: 'tier', options: TIERS, value: 'standard' }),
+  },
+  {
+    title: 'A choice with no prices',
+    text: 'Leave the sublabel out. The segments keep their height, so a form lines up the same.',
+    stage: picture({ label: 'Dates', options: DATES, value: 'flexible' }),
+    react: `import { SegmentedControl } from '@caielum/react';\n\n${optionsSource(DATES)}\n\n${toJsx({ label: 'Dates', name: 'dates', options: DATES, value: 'flexible' }).replace('setTier', 'setDates')}`,
+    html: toHtml({ label: 'Dates', name: 'dates', options: DATES, value: 'flexible' }),
+  },
+  {
+    title: 'A choice that must be made',
+    text: 'With nothing chosen to start, required stops the form submitting until people pick one.',
+    stage: picture({ label: 'Hotel tier', options: TIERS, value: null }),
+    react: `import { SegmentedControl } from '@caielum/react';\n\n${optionsSource(TIERS)}\n\n${toJsx({ label: 'Hotel tier', name: 'tier', options: TIERS, required: true })}`,
+    html: toHtml({ label: 'Hotel tier', name: 'tier', options: TIERS, required: true }),
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Track',
+    specs: [
+      { property: 'Fill', token: 'segmented.track.bg' },
+      { property: 'Corner radius', token: 'radius.lg' },
+      { property: 'Padding', token: 'spacing.12' },
+      { property: 'Padding, 800px and wider', token: 'spacing.16' },
+      { property: 'Gap between segments', token: 'spacing.8' },
+    ],
+  },
+  {
+    name: 'Segment',
+    specs: [
+      { property: 'Height', token: 'scale.64' },
+      { property: 'Height, in two columns', token: 'scale.60' },
+      { property: 'Padding', token: 'spacing.12' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Fill, hover', token: 'segmented.segment.bg-hover' },
+      { property: 'Focus ring', token: 'border-color.focus' },
+    ],
+  },
+  {
+    name: 'Chosen segment',
+    note: 'A raised card on the track',
+    specs: [
+      { property: 'Fill', token: 'segmented.segment.bg-selected' },
+      { property: 'Shadow', token: 'elevation.1' },
+    ],
+  },
+  {
+    name: 'Label',
+    specs: [
+      { property: 'Size', token: 'typography.body.md.size' },
+      { property: 'Colour', token: 'segmented.label.default' },
+      { property: 'Colour, chosen', token: 'segmented.label.selected' },
+      { property: 'Colour, disabled', token: 'segmented.label.disabled' },
+    ],
+  },
+  {
+    name: 'Sublabel',
+    optional: true,
+    specs: [
+      { property: 'Size', token: 'typography.body.xs.size' },
+      { property: 'Gap from the label', token: 'spacing.2' },
+      { property: 'Colour', token: 'segmented.sublabel.default' },
+      { property: 'Colour, chosen', token: 'segmented.sublabel.selected' },
+    ],
+  },
+];
+
+const states = [
+  ['At rest', picture(tier('standard'))],
+  ['Hover, on Deluxe', picture({ ...tier('standard'), options: withState('hover', 'deluxe') })],
+  [
+    'Keyboard focus, on the chosen segment',
+    picture({ ...tier('standard'), options: withState('focus', 'standard') }),
+  ],
+  [
+    'One option disabled',
+    picture({
+      ...tier('standard'),
+      options: TIERS.map((o) => (o.value === 'luxury' ? { ...o, disabled: true } : o)),
+    }),
+  ],
+  ['All disabled: the chosen card stays', picture({ ...tier('deluxe'), disabled: true })],
+] as const;
+
+const props = [
+  ['label', 'string', '—', 'Names the group for screen readers, such as "Hotel tier".', true],
+  [
+    'options',
+    'SegmentedOption[]',
+    '—',
+    'Two to four: { value, label, sublabel?, disabled? }. The sublabel is the second line, such as the price.',
+    true,
+  ],
+  ['value', 'string | null', '—', 'The chosen value, when you control it. Pair with onChange.'],
+  ['defaultValue', 'string | null', 'null', 'The value chosen to start with.'],
+  ['onChange', '(value: string) => void', '—', 'Called with the value people choose.'],
+  ['name', 'string', 'made up', 'The form field name.'],
+  ['disabled', 'boolean', 'false', 'Disables every option. The chosen one still shows.'],
+  ['required', 'boolean', 'false', 'Stops a form submitting until one is chosen.'],
+] as const;
+
+const classes = [
+  [
+    'cai-segmented',
+    '<div role="radiogroup" aria-label>',
+    'The group. It reads its own width.',
+    true,
+  ],
+  ['cai-segmented__track', '<div>', 'The neutral track that holds the segments.', true],
+  ['cai-segmented__segment', '<label>', 'One option. Clicking anywhere on it chooses it.', true],
+  [
+    'cai-segmented__input',
+    '<input type="radio">',
+    'The real input, invisible over the segment.',
+    true,
+  ],
+  ['cai-segmented__label', '<span>', "The option's name.", true],
+  ['cai-segmented__sublabel', '<span>', 'The second line, such as the price.'],
+  ['checked / disabled', '<input>', 'The states. Hover and focus come from the browser.'],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/SegmentedControl/SegmentedControl.tsx',
+    'caielum/SegmentedControl/SegmentedControl.tsx',
+  ),
+  source('packages/react/src/SegmentedControl/index.ts', 'caielum/SegmentedControl/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/segmented-control.css', 'segmented-control.css'),
+];
+const usage = `import { SegmentedControl } from './caielum/SegmentedControl';
+
+const options = [
+  { value: 'standard', label: 'Standard', sublabel: '₹22,400' },
+  { value: 'deluxe', label: 'Deluxe', sublabel: '₹28,600' },
+];
+
+<SegmentedControl label="Hotel tier" name="tier" options={options} defaultValue="standard" />`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml({ label: 'Hotel tier', name: 'tier', options: TIERS, value: 'standard' });
+---
+
+<DocsLayout
+  title="Segmented control"
+  crumbs="Components"
+  lede="One choice of two to four, compared side by side on a track, such as a hotel tier with its price."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Options', value: 'Two to four' },
+        { label: 'Segment', value: 'scale.64 tall · radius.md' },
+        { label: 'Phones', value: 'Two columns under 480px' },
+        { label: 'Script', value: 'None: native radios' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <SegmentedPlayground client:load />
+
+  <Tabs label="Segmented control documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right control</h2>
+      <p class="sub">Match the control to how many options there are and how they compare.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">Every measurement is a token.</p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 560 150"
+          role="img"
+          aria-label="A segmented control with its five parts numbered. The table below lists each part's tokens."
+        >
+          <rect x="40" y="36" width="480" height="96" rx="12" fill="#e8e3de"></rect>
+          <rect x="56" y="52" width="144" height="64" rx="8" fill="#fff"></rect>
+          <text
+            x="128"
+            y="82"
+            font-family="Aspekta, sans-serif"
+            font-size="16"
+            font-weight="600"
+            fill="#133d63"
+            text-anchor="middle"
+          >
+            Standard
+          </text>
+          <text
+            x="128"
+            y="102"
+            font-family="Aspekta, sans-serif"
+            font-size="13"
+            fill="#5e5a56"
+            text-anchor="middle"
+          >
+            ₹22,400
+          </text>
+          <text
+            x="280"
+            y="82"
+            font-family="Aspekta, sans-serif"
+            font-size="16"
+            font-weight="600"
+            fill="#5e5a56"
+            text-anchor="middle"
+          >
+            Deluxe
+          </text>
+          <text
+            x="280"
+            y="102"
+            font-family="Aspekta, sans-serif"
+            font-size="13"
+            fill="#7e7974"
+            text-anchor="middle"
+          >
+            ₹28,600
+          </text>
+          <text
+            x="432"
+            y="82"
+            font-family="Aspekta, sans-serif"
+            font-size="16"
+            font-weight="600"
+            fill="#5e5a56"
+            text-anchor="middle"
+          >
+            Luxury
+          </text>
+          <text
+            x="432"
+            y="102"
+            font-family="Aspekta, sans-serif"
+            font-size="13"
+            fill="#7e7974"
+            text-anchor="middle"
+          >
+            ₹52,200
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M520 84H540M280 20V60M92 20V52M150 20V70M200 142H214V98"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [552, 84],
+              [280, 12],
+              [92, 12],
+              [150, 12],
+              [226, 142],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a segmented control: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>One control, every width</h2>
+      <p class="sub">
+        Figma draws a desktop, a tablet and a phone version, because the reading pattern changes,
+        not just the size. The control reads its own width and picks the layout, so it also fits a
+        narrow column on a wide screen.
+      </p>
+      <div class="sg-figures">
+        <figure>
+          <Fragment set:html={picture(tier('standard'), 'desktop')} />
+          <figcaption>
+            920 wide, as on a desktop, shown smaller: 16px of track around the segments.
+          </figcaption>
+        </figure>
+        <figure>
+          <Fragment set:html={picture(tier('standard'), 'tablet')} />
+          <figcaption>720 wide, as on a tablet: 12px of track.</figcaption>
+        </figure>
+        <figure>
+          <Fragment set:html={picture(tier('standard'), 'phone')} />
+          <figcaption>
+            344 wide, as on a phone: two columns, so all four stay in view at full size. Four
+            segments side by side would be 82px each, and Standard alone needs 62.
+          </figcaption>
+        </figure>
+        <figure>
+          <Fragment set:html={picture(tier('standard', TIERS.slice(0, 3)), 'phone')} />
+          <figcaption>Three on a phone: the third starts a new row.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        From the Figma Segment variants: chosen or not, at rest, hovered and disabled. Keyboard
+        focus is added here; Figma does not draw it. The chosen card fades in over 150ms.
+      </p>
+      <div class="sg-figures">
+        {states.map(([caption, html]) => (
+          <figure>
+            <Fragment set:html={html} />
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real segmented controls, rendered with the shipped stylesheet. They work.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: SegmentedControl keeps the choice when you leave it uncontrolled,
+              so the file that renders it needs <code>'use client';</code>. The package build adds
+              it for you.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup. The segments are real radios, so forms submit the choice and the
+              arrow keys work. No script is needed.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>SegmentedControl props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;div&gt;</code> attribute, such as <code>id</code> and{' '}
+        <code>aria-describedby</code>. The ref points to the group.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' || def === 'made up' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">For HTML and PHP pages. States come from the inputs' own attributes.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        Native radios in one group, so the browser provides all of this. The control is one stop in
+        the Tab order.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key or action</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">
+                Moves to the chosen segment, or the first if none is chosen. The ring appears around
+                it. Tab again leaves the control.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">→</span> <span class="kbd">↓</span>
+              </td>
+              <td class="desc">Chooses the next segment, wrapping at the end.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">←</span> <span class="kbd">↑</span>
+              </td>
+              <td class="desc">Chooses the previous segment.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Space</span>
+              </td>
+              <td class="desc">Chooses the focused segment, when none is chosen yet.</td>
+            </tr>
+            <tr>
+              <td>Disabled</td>
+              <td class="desc">Skipped by the arrow keys, and cannot be chosen.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Name and state</td>
+              <td class="desc">
+                The group's label, then each segment as a radio: its name and price, such as
+                "Standard ₹22,400, 1 of 4", and whether it is chosen.
+              </td>
+            </tr>
+            <tr>
+              <td>Colour</td>
+              <td class="desc">
+                The chosen segment is a raised white card, not a colour alone, so it reads in
+                greyscale too.
+              </td>
+            </tr>
+            <tr>
+              <td>Text size</td>
+              <td class="desc">
+                Segments grow taller rather than cut off long names or zoomed text.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                The track is outlined and the chosen segment filled with the system highlight
+                colour.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Naming, clicking, arrow keys, controlled use, no sublabel, disabled options and form
+            data with required.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on the tier control.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>
+            The price on segments not chosen (segmented.sublabel.default) is 3.38:1 on the track,
+            under the 4.5:1 minimum for its 13px text. Manual screen reader review is still to do.
+          </span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Override these on a container to restyle the segmented controls inside it. The chosen card
+        also uses elevation.1.
+      </p>
+      <TokenTable prefix="segmented" groups={['track', 'segment', 'label', 'sublabel']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>

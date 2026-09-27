@@ -1485,6 +1485,52 @@
   padding: 16px;
 }
 
+/* Segmented control page: the control at the widths Figma draws it */
+.pg-stage:has(> .sg-fit) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sg-fit {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+.sg-frame {
+  width: 100%;
+}
+/* Drawn at its real 920, so it lays out as on a desktop, then scaled to fit the column. */
+.sg-frame--desktop {
+  width: 920px;
+  zoom: 0.78;
+}
+@media (max-width: 800px) {
+  .sg-frame--desktop {
+    zoom: 0.38;
+  }
+}
+.sg-frame--tablet {
+  width: min(720px, 100%);
+}
+.sg-frame--phone {
+  width: min(344px, 100%);
+}
+.sg-figures {
+  display: grid;
+  gap: 28px;
+}
+.sg-figures figure {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.sg-figures figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--site-quiet);
+}
+.card-stage--segmented {
+  padding: 16px;
+}
+
 /* Select page */
 .sel-positions {
   display: flex;

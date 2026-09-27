@@ -1,0 +1,186 @@
+/*
+ * Segmented control
+ *
+ * One choice of two to four, shown side by side on a neutral track, such as a hotel tier with
+ * its price. It is a group of native radios, so it works with no script: the arrow keys move
+ * the choice and forms submit it.
+ *
+ * <div class="cai-segmented" role="radiogroup" aria-label="Hotel tier">
+ *   <div class="cai-segmented__track">
+ *     <label class="cai-segmented__segment">
+ *       <input class="cai-segmented__input" type="radio" name="tier" value="standard" checked>
+ *       <span class="cai-segmented__label">Standard</span>
+ *       <span class="cai-segmented__sublabel">₹22,400</span>
+ *     </label>
+ *     …
+ *   </div>
+ * </div>
+ *
+ * The chosen segment is a raised white card on the track. The sublabel is optional; show the
+ * price when the choice is a price decision.
+ *
+ * It reads its own width, not the screen's, so it fits wherever it is placed. From 800px wide it
+ * has the desktop padding; under 480px the segments go into two columns, the grid Figma
+ * recommends for phones, because four two-line segments do not fit side by side.
+ * States come from the inputs: checked, disabled, hover and keyboard focus.
+ */
+/* It fills the width it is given. Reading its own width means it has none of its own to offer,
+   so without this it would collapse in a row or a centred box. */
+.cai-segmented {
+  container-type: inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  font-family: var(--cai-typography-body-family);
+}
+
+.cai-segmented__track {
+  --_segment-height: var(--cai-scale-64);
+
+  display: flex;
+  gap: var(--cai-spacing-8);
+  padding: var(--cai-spacing-12);
+  border-radius: var(--cai-radius-lg);
+  background: var(--cai-segmented-track-bg);
+}
+
+@container (min-width: 800px) {
+  .cai-segmented__track {
+    padding: var(--cai-spacing-16);
+  }
+}
+
+/* Two columns on a narrow screen: all four stay in view at full size. */
+@container (max-width: 479.98px) {
+  .cai-segmented__track {
+    --_segment-height: var(--cai-scale-60);
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cai-segmented__segment {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cai-spacing-2);
+  min-inline-size: 0;
+  /* Figma fixes the height, so the two lines sit centred in it rather than inside a 12px
+     padding. Longer names or larger text make the segment taller, never cut off. */
+  min-block-size: var(--_segment-height);
+  padding: var(--cai-spacing-8) var(--cai-spacing-12);
+  border-radius: var(--cai-radius-md);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+/* The real input covers the segment, so it is the click and tap target, but it draws nothing. */
+.cai-segmented__input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.cai-segmented__label {
+  font-size: var(--cai-typography-body-md-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-body-md-line-height);
+  color: var(--cai-segmented-label-default);
+  overflow-wrap: anywhere;
+  transition: color 150ms ease-out;
+}
+
+.cai-segmented__sublabel {
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+  color: var(--cai-segmented-sublabel-default);
+  transition: color 150ms ease-out;
+}
+
+@media (hover: hover) {
+  .cai-segmented__segment:hover:not(
+      :has(.cai-segmented__input:checked, .cai-segmented__input:disabled)
+    ) {
+    background: var(--cai-segmented-segment-bg-hover);
+  }
+}
+
+.cai-segmented__segment:has(.cai-segmented__input:checked) {
+  background: var(--cai-segmented-segment-bg-selected);
+  box-shadow: var(--cai-elevation-1);
+}
+
+.cai-segmented__segment:has(.cai-segmented__input:checked) .cai-segmented__label {
+  color: var(--cai-segmented-label-selected);
+}
+
+.cai-segmented__segment:has(.cai-segmented__input:checked) .cai-segmented__sublabel {
+  color: var(--cai-segmented-sublabel-selected);
+}
+
+/* Disabled keeps its place and, when chosen, its card, so a disabled form still shows it. */
+.cai-segmented__segment:has(.cai-segmented__input:disabled) {
+  cursor: not-allowed;
+}
+
+.cai-segmented__segment:has(.cai-segmented__input:disabled)
+  :is(.cai-segmented__label, .cai-segmented__sublabel) {
+  color: var(--cai-segmented-label-disabled);
+}
+
+/* The ring sits just outside the segment, inside the track's padding. */
+.cai-segmented__segment:has(.cai-segmented__input:focus-visible) {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-lg);
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-segmented__input:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-segmented__segment,
+  .cai-segmented__label,
+  .cai-segmented__sublabel {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-segmented__track {
+    outline: var(--cai-stroke-width-sm) solid CanvasText;
+  }
+
+  .cai-segmented__segment:has(.cai-segmented__input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .cai-segmented__segment:has(.cai-segmented__input:checked)
+    :is(.cai-segmented__label, .cai-segmented__sublabel) {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+
+  .cai-segmented__segment:has(.cai-segmented__input:disabled)
+    :is(.cai-segmented__label, .cai-segmented__sublabel) {
+    color: GrayText;
+  }
+
+  .cai-segmented__segment:has(.cai-segmented__input:focus-visible) {
+    outline-color: CanvasText;
+  }
+}
