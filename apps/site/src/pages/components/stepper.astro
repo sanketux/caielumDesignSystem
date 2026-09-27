@@ -1,0 +1,691 @@
+---
+import '../../styles/component-page.css';
+import StepperPlayground from '../../components/stepper/StepperPlayground';
+import {
+  rowHtml,
+  rowsReact,
+  toHtml,
+  toReact,
+  toScript,
+  type StepperConfig,
+  type StepperRowConfig,
+} from '../../components/stepper/stepperCode';
+import { toHtml as segmentedHtml, DATES } from '../../components/segmented/segmentedCode';
+import { fieldHtml as selectHtml } from '../../components/select/selectCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const rooms: StepperConfig = { label: 'Rooms', value: 2, min: 1, max: 4 };
+const adults: StepperRowConfig = {
+  id: 'adults',
+  label: 'Adults',
+  sublabel: '12 years and above',
+  value: 2,
+  min: 1,
+  max: 9,
+  name: 'adults',
+};
+const children: StepperRowConfig = {
+  id: 'children',
+  label: 'Children',
+  sublabel: '2 to 11 years',
+  value: 0,
+  min: 0,
+  max: 4,
+  name: 'children',
+};
+const infants: StepperRowConfig = {
+  id: 'infants',
+  label: 'Infants',
+  sublabel: 'Under 2',
+  value: 0,
+  min: 0,
+  max: 2,
+  name: 'infants',
+};
+let n = 0;
+/** Each rendered copy needs its own ids. */
+const row = (cfg: StepperRowConfig) => rowHtml({ ...cfg, id: `${cfg.id}-${++n}` });
+const rowsBlock = (...rows: StepperRowConfig[]) =>
+  `<div class="sp-rows">${rows.map(row).join('')}</div>`;
+
+const choose = [
+  {
+    name: 'Stepper',
+    text: 'A small count people change by one or two, such as travellers or rooms. Few taps from the starting value.',
+    stage: toHtml(rooms),
+  },
+  {
+    name: 'Select',
+    text: 'A long range, or a count that jumps, such as nights from 1 to 30. Nobody taps plus 20 times.',
+    stage: selectHtml({
+      id: 'sp-nights',
+      label: 'Nights',
+      options: [{ value: '7', label: '7 nights' }],
+      value: '7',
+    }),
+  },
+  {
+    name: 'Segmented control',
+    text: 'Two to four named choices, not a count.',
+    stage: segmentedHtml({ label: 'Dates', name: 'sp-dates', options: DATES, value: 'flexible' }),
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: rowsBlock(adults),
+    text: 'Set min and max from the rules: at least one adult, at most four children.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({ label: 'Nights', value: 14, min: 1, max: 30 }),
+    text: 'A long range. Fourteen taps to reach two weeks; use a Select.',
+  },
+  {
+    kind: 'do',
+    stage: rowsBlock(children),
+    text: 'Say who counts in the sublabel, so people know which row a 12-year-old goes in.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({ label: 'Travellers', value: 2, min: 0 }),
+    text: 'A bare stepper with no visible label. Use the row wherever the count needs a name.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'Travellers',
+    text: 'One row per age band in a bordered stack. The hidden inputs send the counts with the form.',
+    stage: rowsBlock(adults, children, infants),
+    react: rowsReact(adults, children, infants),
+    html: `${[adults, children, infants].map(rowHtml).join('\n')}\n\n${toScript()}`,
+  },
+  {
+    title: 'Beside its own label',
+    text: 'A bare stepper where the label is already on the screen, such as a package sidebar. Name the group with aria-label.',
+    stage: `<div class="av-person" style="gap:16px"><b style="font:600 14px/20px var(--cai-typography-label-family);color:var(--cai-stepper-row-label)">Rooms</b>${toHtml(rooms)}</div>`,
+    react: toReact(rooms),
+    html: `${toHtml(rooms)}\n\n${toScript()}`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Button',
+    note: 'Minus and plus',
+    specs: [
+      { property: 'Size', token: 'scale.32' },
+      { property: 'Target, around it', token: 'spacing.4' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Fill', token: 'stepper.button.bg' },
+      { property: 'Border', token: 'stepper.button.border' },
+      { property: 'Border, hover', token: 'stepper.button.border-hover' },
+      { property: 'Border width', token: 'stroke-width.sm' },
+      { property: 'Glyph', value: 'CaielumIcons sm, 20' },
+      { property: 'Glyph colour', token: 'stepper.button.icon' },
+    ],
+  },
+  {
+    name: 'Value',
+    specs: [
+      { property: 'Size', token: 'typography.body.md.size' },
+      { property: 'Line height', token: 'typography.body.md.line-height' },
+      { property: 'Weight', token: 'font.weight.semibold' },
+      { property: 'Colour', token: 'stepper.value' },
+      { property: 'Width, at least', value: '26' },
+      { property: 'Gap to the buttons', token: 'spacing.8' },
+    ],
+  },
+  {
+    name: 'Row',
+    optional: true,
+    note: 'Stepper row',
+    specs: [
+      { property: 'Padding', value: '16, 16, 16, 20' },
+      { property: 'Corner radius', token: 'radius.lg' },
+      { property: 'Fill', token: 'stepper.row.bg' },
+      { property: 'Border', token: 'stepper.row.border' },
+      { property: 'Label', token: 'typography.label.lg.size' },
+      { property: 'Label colour', token: 'stepper.row.label' },
+      { property: 'Sublabel', token: 'typography.body.xs.size' },
+      { property: 'Sublabel colour', token: 'stepper.row.sublabel' },
+    ],
+  },
+];
+
+const stepperProps = [
+  ['value', 'number', '—', 'The count, when you control it.'],
+  ['defaultValue', 'number', 'min', 'The starting count, when the stepper keeps it.'],
+  ['onValueChange', '(value: number) => void', '—', 'Called with the new count.'],
+  ['min', 'number', '0', 'The lowest count. At it, minus looks unavailable.'],
+  ['max', 'number', 'none', 'The highest count. At it, plus looks unavailable.'],
+  ['disabled', 'boolean', 'false', 'Both buttons off, and the value greyed.'],
+  ['decrementLabel', 'string', "'Remove one'", 'Names the minus button.'],
+  ['incrementLabel', 'string', "'Add one'", 'Names the plus button.'],
+  ['name', 'string', '—', 'Sends the count with a form, in a hidden input.'],
+] as const;
+
+const rowProps = [
+  ['label', 'ReactNode', '—', 'What is counted. It names the stepper.'],
+  ['sublabel', 'ReactNode', '—', 'A second line, such as an age range. It describes the stepper.'],
+  ['…', 'StepperProps', '—', 'Every Stepper prop, passed to the stepper.'],
+] as const;
+
+const classes = [
+  [
+    'cai-stepper',
+    '<div role="group">, named',
+    'The control. data-min and data-max for the script.',
+    true,
+  ],
+  ['cai-stepper__button', '<button type="button">, named', 'Minus or plus.', true],
+  ['--decrement / --increment', 'cai-stepper__button', 'Which one it is.', true],
+  ['cai-stepper__value', '<output aria-live="polite">', 'The count.', true],
+  ['cai-stepper__digits', '<span>', 'The number, replaced on each change so it slides in.', true],
+  ['cai-stepper-row', '<div>', 'The bordered row.'],
+  ['cai-stepper-row__labels', '<div>', 'The label and sublabel.'],
+  ['cai-stepper-row__label', '<span>, with an id', 'Names the stepper through aria-labelledby.'],
+  ['cai-stepper-row__sublabel', '<span>, with an id', 'Describes it through aria-describedby.'],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/CaielumIcons/glyphs.tsx', 'caielum/CaielumIcons/glyphs.tsx'),
+  source('packages/react/src/Stepper/Stepper.tsx', 'caielum/Stepper/Stepper.tsx'),
+  source('packages/react/src/Stepper/StepperRow.tsx', 'caielum/Stepper/StepperRow.tsx'),
+  source('packages/react/src/Stepper/index.ts', 'caielum/Stepper/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/stepper.css', 'stepper.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { StepperRow } from './caielum/Stepper';
+
+<StepperRow label="Adults" sublabel="12 years and above" defaultValue={2} min={1} max={9} />`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+---
+
+<DocsLayout
+  title="Stepper"
+  crumbs="Components"
+  lede="A small count, such as travellers or rooms, changed one at a time with a minus and a plus button."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Components', value: 'Stepper · Stepper row' },
+        { label: 'States', value: 'Default · At min · At max · Disabled' },
+        { label: 'Target', value: '32 drawn, 40 to tap, 44 on touch' },
+        { label: 'Script', value: 'A few lines on HTML pages' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <StepperPlayground client:load />
+
+  <Tabs label="Stepper documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">A stepper is for counts a few taps from where they start.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Two components, as in Figma: the control, and the row that holds it with a label. Every
+        measurement is a token except the value's 26 width.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 400 130"
+          role="img"
+          aria-label="A stepper drawn large, with its parts numbered. The table below lists each part's tokens."
+        >
+          <rect
+            x="92"
+            y="41"
+            width="64"
+            height="64"
+            rx="16"
+            fill="#fff"
+            stroke="#d8d2cd"
+            stroke-width="2"
+          ></rect>
+          <path d="M112 73h24" stroke="#133d63" stroke-width="3" stroke-linecap="round"></path>
+          <text
+            x="200"
+            y="84"
+            font-family="Aspekta, sans-serif"
+            font-size="32"
+            font-weight="600"
+            fill="#133d63"
+            text-anchor="middle"
+          >
+            2
+          </text>
+          <rect
+            x="244"
+            y="41"
+            width="64"
+            height="64"
+            rx="16"
+            fill="#fff"
+            stroke="#d8d2cd"
+            stroke-width="2"
+          ></rect>
+          <path
+            d="M264 73h24M276 61v24"
+            stroke="#133d63"
+            stroke-width="3"
+            stroke-linecap="round"
+          ></path>
+          <rect
+            x="84"
+            y="33"
+            width="80"
+            height="80"
+            rx="4"
+            fill="none"
+            stroke="#b0a9a3"
+            stroke-dasharray="4 4"
+          ></rect>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M44 73H82M200 18V56"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [34, 73],
+              [200, 12],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a stepper: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        The four Figma states of the control, and the row's two. At min and At max grey only the
+        button that cannot go further, so a dead control never looks live.
+      </p>
+      <div class="sp-states">
+        <figure>
+          <Fragment set:html={toHtml(rooms)} />
+          <figcaption>Default</figcaption>
+        </figure>
+        <figure>
+          <Fragment set:html={toHtml({ ...rooms, value: 1 })} />
+          <figcaption>At min</figcaption>
+        </figure>
+        <figure>
+          <Fragment set:html={toHtml({ ...rooms, value: 4 })} />
+          <figcaption>At max</figcaption>
+        </figure>
+        <figure>
+          <Fragment set:html={toHtml({ ...rooms, disabled: true })} />
+          <figcaption>Disabled</figcaption>
+        </figure>
+      </div>
+      <div class="sp-rows" style="margin-top: 20px">
+        <Fragment set:html={row(adults)} />
+        <Fragment set:html={row({ ...adults, disabled: true })} />
+        <span class="sp-caption">A row, and a disabled row.</span>
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real steppers, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Stepper keeps state, so put <code>'use client';</code> at the top
+              of the file that renders it.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup. In a row, give each one its own ids. Set the value, and
+              aria-disabled on a button already at its limit.
+            </p>
+            <CodeBlock code={rowHtml(adults)} lang="html" />
+          </li>
+          <li>
+            <p>Add this once per page, after the steppers.</p>
+            <CodeBlock code={toScript()} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Stepper props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;div&gt;</code> attribute. Name it with <code>aria-label</code>{' '}
+        or <code>aria-labelledby</code>. The ref points to the group.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stepperProps.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>StepperRow props</h2>
+      <p class="sub">The ref points to the row.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rowProps.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {name === 'label' && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">For HTML and PHP pages.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">
+                A group named for what it counts: "Adults, 12 years and above, group". Inside it,
+                the "Remove one" and "Add one" buttons and the value.
+              </td>
+            </tr>
+            <tr>
+              <td>Changes</td>
+              <td class="desc">
+                The value is a polite live region, so the new count is read after each press.
+              </td>
+            </tr>
+            <tr>
+              <td>Limits</td>
+              <td class="desc">
+                The button at a limit is aria-disabled rather than disabled: it is announced as
+                unavailable but keeps focus, so pressing plus to the maximum does not drop the
+                keyboard back to the page.
+              </td>
+            </tr>
+            <tr>
+              <td>Target size</td>
+              <td class="desc">
+                Each button is 32 drawn inside a 40 target, and 44 on touch screens, as the spec
+                asks.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">
+                The glyphs and value are 11.2:1 on white. The unavailable colours are exempt, and
+                the glyph, not the 1.5:1 border, is what identifies each button.
+              </td>
+            </tr>
+            <tr>
+              <td>Reduced motion and high contrast</td>
+              <td class="desc">
+                With reduced motion nothing moves. In high contrast mode the buttons are outlined in
+                system colours and unavailable ones turn grey.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Counting both ways, min and max with focus kept, controlled, disabled, form value, the
+            row's name and description, props and refs.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on the control and the row.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">Override these on a container to restyle the steppers inside it.</p>
+      <TokenTable prefix="stepper" groups={['button', 'row']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+  <!-- The pictured steppers work, through the same script HTML pages use. The playground is React. -->
+  <Fragment
+    set:html={toScript().replace(
+      "document.querySelectorAll('.cai-stepper')",
+      "document.querySelectorAll('.panel .cai-stepper')",
+    )}
+  />
+</DocsLayout>

@@ -11,6 +11,7 @@ import info from '@phosphor-icons/core/regular/info.svg?raw';
 import list from '@phosphor-icons/core/regular/list.svg?raw';
 import magnifyingGlass from '@phosphor-icons/core/regular/magnifying-glass.svg?raw';
 import mapPin from '@phosphor-icons/core/regular/map-pin.svg?raw';
+import minus from '@phosphor-icons/core/regular/minus.svg?raw';
 import plus from '@phosphor-icons/core/regular/plus.svg?raw';
 import sealCheck from '@phosphor-icons/core/regular/seal-check.svg?raw';
 import shareNetwork from '@phosphor-icons/core/regular/share-network.svg?raw';
@@ -39,6 +40,7 @@ export const ICONS = {
   external: { component: 'ArrowSquareOut', glyph: glyph(arrowSquareOut) },
   menu: { component: 'List', glyph: glyph(list) },
   info: { component: 'Info', glyph: glyph(info) },
+  minus: { component: 'Minus', glyph: glyph(minus) },
 } as const;
 
 export type IconKey = keyof typeof ICONS;

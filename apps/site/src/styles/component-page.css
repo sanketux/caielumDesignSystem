@@ -1783,6 +1783,50 @@
   color: var(--site-quiet);
 }
 
+/* Stepper page */
+.pg-stage > .sp-row,
+.sp-row {
+  /* The stage makes its children grids; the row is a flex row. */
+  display: flex;
+  width: min(400px, 100%);
+}
+.pg-stage:has(> .sp-row) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.sp-limits {
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+}
+.sp-limits .pg-control-label {
+  margin: 0;
+}
+.sp-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  gap: 16px;
+}
+.sp-states figure {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 20px 12px 14px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+}
+.sp-states figcaption,
+.sp-caption {
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+.sp-rows {
+  display: grid;
+  gap: 12px;
+  width: min(420px, 100%);
+}
+
 /* OTP input page */
 .pg-stage:has(> .otp-frame) {
   grid-template-columns: minmax(0, 1fr);

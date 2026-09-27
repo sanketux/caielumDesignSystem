@@ -56,6 +56,7 @@ export const nav: NavGroup[] = [
       { label: 'Date picker', href: '/components/date-picker/', sections: componentSections },
       { label: 'Listbox', href: '/components/listbox/', sections: componentSections },
       { label: 'Select', href: '/components/select/', sections: componentSections },
+      { label: 'Stepper', href: '/components/stepper/', sections: componentSections },
       {
         label: 'Segmented control',
         href: '/components/segmented-control/',

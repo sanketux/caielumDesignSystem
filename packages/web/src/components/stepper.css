@@ -1,0 +1,234 @@
+/*
+ * Stepper
+ *
+ * A small count, such as travellers or rooms, changed one at a time with a minus and a plus
+ * button. The value between them is announced when it changes.
+ *
+ * <div class="cai-stepper" role="group" aria-label="Adults" data-min="1" data-max="9">
+ *   <button class="cai-stepper__button cai-stepper__button--decrement" type="button"
+ *           aria-label="Remove one">
+ *     <span class="cai-icon cai-icon--sm" aria-hidden="true">…minus…</span>
+ *   </button>
+ *   <output class="cai-stepper__value" aria-live="polite">2</output>
+ *   <button class="cai-stepper__button cai-stepper__button--increment" type="button"
+ *           aria-label="Add one">
+ *     <span class="cai-icon cai-icon--sm" aria-hidden="true">…plus…</span>
+ *   </button>
+ * </div>
+ *
+ * The group is named by its label: aria-label on a bare stepper, or aria-labelledby pointing at
+ * the label of a Stepper row. On HTML pages a few lines of script change the value, keep it within
+ * data-min and data-max, and fill a hidden input for forms.
+ *
+ * States: At min and At max are aria-disabled="true" on the button that cannot go further, so it
+ * looks unavailable but keeps focus: a disabled button would drop it. Disabled is the disabled
+ * attribute on both buttons. Hover darkens the border, which Figma leaves to code.
+ *
+ * Each button is 32 drawn inside a 40 target, as Figma draws it, and 44 on touch screens. The
+ * value is 26 wide at least, so the buttons do not move between 9 and 10; there is no token for 26.
+ *
+ * Motion: pressing a button shrinks it slightly, and a new value slides in from the side it came
+ * from (up for more, down for less). With reduced motion, neither moves.
+ *
+ * Stepper row: the stepper in a bordered card with a label and an optional sublabel.
+ *
+ * <div class="cai-stepper-row">
+ *   <div class="cai-stepper-row__labels">
+ *     <span class="cai-stepper-row__label" id="adults">Adults</span>
+ *     <span class="cai-stepper-row__sublabel" id="adults-hint">12 years and above</span>
+ *   </div>
+ *   <div class="cai-stepper" role="group" aria-labelledby="adults"
+ *        aria-describedby="adults-hint">…</div>
+ * </div>
+ */
+.cai-stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cai-spacing-8);
+  vertical-align: middle;
+}
+
+.cai-stepper__button {
+  --_bg: var(--cai-stepper-button-bg);
+  --_border: var(--cai-stepper-button-border);
+  --_icon: var(--cai-stepper-button-icon);
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--cai-scale-32);
+  block-size: var(--cai-scale-32);
+  /* 32 drawn in a 40 target: the margin is the rest of the target, and the ::after fills it. */
+  margin: var(--cai-spacing-4);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cai-radius-md);
+  background: var(--_bg);
+  /* Drawn inside, as Figma's inside stroke is. */
+  box-shadow: inset 0 0 0 var(--cai-stroke-width-sm) var(--_border);
+  color: var(--_icon);
+  cursor: pointer;
+  transition:
+    box-shadow 150ms ease-out,
+    background-color 150ms ease-out,
+    scale 100ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cai-stepper__button::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--cai-spacing-4));
+}
+
+.cai-stepper__button:hover:not(:disabled, [aria-disabled='true']) {
+  --_border: var(--cai-stepper-button-border-hover);
+}
+
+/* The same ring as a button: 2px white separator plus 2px navy outline, with no layout shift. */
+.cai-stepper__button:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-lg);
+  box-shadow:
+    inset 0 0 0 var(--cai-stroke-width-sm) var(--_border),
+    0 0 0 var(--cai-stroke-width-lg) var(--cai-color-neutral-50);
+}
+
+.cai-stepper__button:disabled,
+.cai-stepper__button[aria-disabled='true'] {
+  --_bg: var(--cai-stepper-button-bg-disabled);
+  --_border: var(--cai-stepper-button-border-disabled);
+  --_icon: var(--cai-stepper-button-icon-disabled);
+
+  cursor: not-allowed;
+}
+
+.cai-stepper__value {
+  min-inline-size: 26px;
+  color: var(--cai-stepper-value);
+  font-family: var(--cai-typography-body-family);
+  font-size: var(--cai-typography-body-md-size);
+  font-weight: var(--cai-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cai-typography-body-md-line-height);
+  text-align: center;
+}
+
+.cai-stepper:has(.cai-stepper__button:disabled) .cai-stepper__value {
+  color: var(--cai-stepper-value-disabled);
+}
+
+.cai-stepper__digits {
+  display: inline-block;
+}
+
+.cai-stepper__value[data-direction='up'] .cai-stepper__digits {
+  animation: cai-stepper-up 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.cai-stepper__value[data-direction='down'] .cai-stepper__digits {
+  animation: cai-stepper-down 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes cai-stepper-up {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@keyframes cai-stepper-down {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cai-stepper__button:active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.94;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-stepper__button {
+    transition: none;
+  }
+
+  .cai-stepper__value[data-direction] .cai-stepper__digits {
+    animation: none;
+  }
+}
+
+/* 44 to tap on touch screens. */
+@media (pointer: coarse) {
+  .cai-stepper__button::after {
+    inset: calc((var(--cai-scale-32) - var(--cai-scale-44)) / 2);
+  }
+}
+
+.cai-stepper-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cai-spacing-12);
+  padding: var(--cai-spacing-16) var(--cai-spacing-16) var(--cai-spacing-16) var(--cai-spacing-20);
+  border-radius: var(--cai-radius-lg);
+  background: var(--cai-stepper-row-bg);
+  box-shadow: inset 0 0 0 var(--cai-stroke-width-sm) var(--cai-stepper-row-border);
+}
+
+.cai-stepper-row__labels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-2);
+  min-inline-size: 0;
+}
+
+.cai-stepper-row__label {
+  color: var(--cai-stepper-row-label);
+  font-family: var(--cai-typography-label-family);
+  font-size: var(--cai-typography-label-lg-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-label-lg-line-height);
+}
+
+.cai-stepper-row__sublabel {
+  color: var(--cai-stepper-row-sublabel);
+  font-family: var(--cai-typography-body-family);
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+}
+
+.cai-stepper-row:has(.cai-stepper__button:disabled) .cai-stepper-row__label {
+  color: var(--cai-stepper-row-label-disabled);
+}
+
+@media (forced-colors: active) {
+  .cai-stepper__button {
+    outline: var(--cai-stroke-width-sm) solid ButtonText;
+    outline-offset: calc(-1 * var(--cai-stroke-width-sm));
+    color: ButtonText;
+  }
+
+  .cai-stepper__button:disabled,
+  .cai-stepper__button[aria-disabled='true'] {
+    outline-color: GrayText;
+    color: GrayText;
+  }
+
+  .cai-stepper__button:focus-visible {
+    outline: var(--cai-stroke-width-lg) solid Highlight;
+    outline-offset: var(--cai-stroke-width-lg);
+  }
+
+  .cai-stepper-row {
+    outline: var(--cai-stroke-width-sm) solid CanvasText;
+    outline-offset: calc(-1 * var(--cai-stroke-width-sm));
+  }
+}

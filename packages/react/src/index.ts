@@ -13,6 +13,7 @@ export * from './Link';
 export * from './Radio';
 export * from './SegmentedControl';
 export * from './Select';
+export * from './Stepper';
 export * from './Switch';
 export * from './Textarea';
 export * from './Tooltip';
