@@ -1628,6 +1628,28 @@
   color: var(--site-quiet);
 }
 
+/* Chip page */
+.ch-row,
+.pg-stage > .ch-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: min(460px, 100%);
+}
+.ch-states {
+  display: grid;
+  grid-template-columns: max-content repeat(4, max-content);
+  align-items: center;
+  gap: 16px 24px;
+  overflow-x: auto;
+  padding: 4px;
+}
+.ch-states span.ch-head {
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+
 /* Select page */
 .sel-positions {
   display: flex;

@@ -1,0 +1,659 @@
+---
+import '../../styles/component-page.css';
+import ChipPlayground from '../../components/chip/ChipPlayground';
+import {
+  chipHtml,
+  THEMES,
+  toHtml,
+  toReact,
+  toScript,
+  type ChipConfig,
+  type ChipItem,
+  type PseudoState,
+} from '../../components/chip/chipCode';
+import { toHtml as buttonHtml } from '../../components/button/buttonCode';
+import { toHtml as segmentedHtml } from '../../components/segmented/segmentedCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const themes: ChipConfig = { label: 'Themes', chips: THEMES, selected: ['hills', 'heritage'] };
+const duration: ChipConfig = {
+  label: 'Trip length',
+  chips: [
+    { value: 'weekend', label: 'Weekend' },
+    { value: 'week', label: 'A week' },
+    { value: 'fortnight', label: 'Two weeks' },
+  ],
+  selected: ['week'],
+  single: true,
+};
+const loading: ChipConfig = { ...themes, disabled: true };
+const filters: ChipItem[] = [
+  { value: 'near', label: 'Near me', icon: 'pin' },
+  { value: 'saved', label: 'Saved', icon: 'heart' },
+  { value: 'weekends', label: 'Weekends', icon: 'calendar' },
+];
+
+const choose = [
+  {
+    name: 'Chip',
+    text: 'Options people turn on and off, such as filters on a list. Each applies at once, and any number can be on.',
+    stage: `<div class="ch-row">${toHtml({ ...themes, chips: THEMES.slice(0, 3) })}</div>`,
+  },
+  {
+    name: 'Segmented control',
+    text: 'One choice of two to four that always has an answer, such as a hotel tier.',
+    stage: segmentedHtml({
+      name: 'choose-tier',
+      label: 'Hotel tier',
+      options: [
+        { value: 'standard', label: 'Standard' },
+        { value: 'deluxe', label: 'Deluxe' },
+      ],
+      value: 'standard',
+    }),
+  },
+  {
+    name: 'Badge',
+    text: 'A label nobody taps, such as a status. If it only states something, it is a Badge.',
+    stage: '<a class="soon-stage" href="/components/badge/">Badge</a>',
+  },
+];
+
+const pictureRow = (on: boolean) =>
+  [
+    ['Default', undefined, false],
+    ['Hover', 'hover', false],
+    ['Focus', 'focus', false],
+    ['Disabled', undefined, true],
+  ].map(([, pseudo, disabled]) =>
+    chipHtml({ value: 'x', label: 'Hills' }, on, {
+      pseudo: pseudo as PseudoState | undefined,
+      disabled: disabled as boolean,
+    }),
+  );
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: `<div class="ch-row">${toHtml({ ...themes, chips: THEMES.slice(0, 4) })}</div>`,
+    text: 'Short nouns that each apply at once, in a row that wraps.',
+  },
+  {
+    kind: 'dont',
+    stage: `<div class="ch-row">${toHtml({ label: 'Filters', chips: [{ value: 'apply', label: 'Apply filters' }], selected: [] })}</div>`,
+    text: 'An action is a Button. A chip stays on or off; it does not submit.',
+  },
+  {
+    kind: 'do',
+    stage: `<div class="ch-row">${toHtml(loading)}</div>`,
+    text: 'Disable the row while results load. The chosen chips keep a darker fill, so the choice is still clear.',
+  },
+  {
+    kind: 'dont',
+    stage: `<div class="ch-row">${toHtml({ label: 'Themes', chips: [{ value: 'b', label: 'Show me beach holidays in the south' }], selected: ['b'] })}</div>`,
+    text: 'A sentence makes a long, heavy chip. Say the option in a word or two.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'Filters',
+    text: 'Any number on. Each chip flips its own aria-pressed, and the list updates as they change.',
+    stage: `<div class="ch-row">${toHtml(themes)}</div>`,
+    react: toReact(themes),
+    html: `${toHtml(themes)}\n\n${toScript(themes)}`,
+  },
+  {
+    title: 'One at a time',
+    text: 'Exactly one on. Tapping the chosen chip again leaves it on; the page keeps the value.',
+    stage: `<div class="ch-row">${toHtml(duration)}</div>`,
+    react: toReact(duration),
+    html: `${toHtml(duration)}\n\n${toScript(duration)}`,
+  },
+  {
+    title: 'With icons',
+    text: 'CaielumIcons xs before the label. Decorative: the label names the chip.',
+    stage: `<div class="ch-row">${toHtml({ label: 'Filters', chips: filters, selected: ['saved'] })}</div>`,
+    react: toReact({ label: 'Filters', chips: filters, selected: ['saved'] }),
+    html: `${toHtml({ label: 'Filters', chips: filters, selected: ['saved'] })}\n\n${toScript({})}`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Container',
+    note: 'The shape of Button xs',
+    specs: [
+      { property: 'Height', token: 'scale.32' },
+      { property: 'Padding, sides', token: 'spacing.12' },
+      { property: 'Gap', token: 'spacing.6' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Border', token: 'stroke-width.sm' },
+      {
+        property: 'Fill, off · on',
+        value: 'chip.unselected.bg.default · chip.selected.bg.default',
+      },
+      {
+        property: 'Border, off · on',
+        value: 'chip.unselected.border.default · chip.selected.border.default',
+      },
+      { property: 'Tap area, touch', token: 'scale.44' },
+      { property: 'Focus ring', token: 'border-color.focus' },
+    ],
+  },
+  {
+    name: 'Icon',
+    optional: true,
+    note: 'Decorative',
+    specs: [
+      { property: 'Size', value: 'CaielumIcons xs, 16' },
+      { property: 'Colour', value: 'The label colour' },
+    ],
+  },
+  {
+    name: 'Label',
+    specs: [
+      { property: 'Size', token: 'typography.label.md.size' },
+      { property: 'Line height', token: 'typography.label.md.line-height' },
+      { property: 'Weight, off and on', token: 'typography.label.weight' },
+      {
+        property: 'Colour, off · on',
+        value: 'chip.unselected.fg.default · chip.selected.fg.default',
+      },
+    ],
+  },
+];
+
+const props = [
+  [
+    'selected',
+    'boolean',
+    '—',
+    'Whether it is on, when you control it. Pair with onSelectedChange.',
+  ],
+  ['defaultSelected', 'boolean', 'false', 'Whether it starts on, when the chip keeps its own.'],
+  [
+    'onSelectedChange',
+    '(selected: boolean) => void',
+    '—',
+    'Called with the new value when tapped.',
+  ],
+  ['icon', 'ReactNode', '—', 'A leading glyph, such as <MapPin />. Decorative.'],
+  ['children', 'ReactNode', '—', 'The label.'],
+  ['disabled', 'boolean', 'false', 'Stops taps. A selected chip keeps a darker fill.'],
+] as const;
+
+const classes = [
+  ['cai-chip', '<button type="button">', 'The chip.', true],
+  ['aria-pressed="true" / "false"', 'cai-chip', 'On or off. The script flips it.', true],
+  ['disabled', 'cai-chip', 'Disabled, on or off.'],
+  ['cai-chip__icon', 'cai-icon, aria-hidden="true"', 'The optional glyph, before the label.'],
+  ['cai-chip__label', '<span>', 'The label.', true],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/Chip/Chip.tsx', 'caielum/Chip/Chip.tsx'),
+  source('packages/react/src/Chip/index.ts', 'caielum/Chip/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/chip.css', 'chip.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { Chip } from './caielum/Chip';
+
+<div role="group" aria-label="Themes">
+  <Chip defaultSelected>Hills</Chip>
+  <Chip>Beaches</Chip>
+</div>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = `${toHtml(themes)}\n\n${toScript(themes)}`;
+---
+
+<DocsLayout
+  title="Chip"
+  crumbs="Components"
+  lede="A token people tap to turn on and off, such as a filter. Outlined when off, filled when on."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'States', value: 'Off · On, each Default · Hover · Disabled' },
+        { label: 'Height', value: '32, 44 to tap on touch' },
+        { label: 'Role', value: 'Toggle button, aria-pressed' },
+        { label: 'Script', value: 'One line on HTML pages' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <ChipPlayground client:load />
+
+  <Tabs label="Chip documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">
+        If it can be tapped and toggled it is a Chip; if it only states something, a Badge.
+      </p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token. It is the same shape as Button xs: 32 tall, 12 at the sides,
+        radius md.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 440 120"
+          role="img"
+          aria-label="Two chips drawn large, one off and one on, with their parts numbered. The table below lists each part's tokens."
+        >
+          <rect
+            x="40.75"
+            y="36.75"
+            width="150.5"
+            height="62.5"
+            rx="16"
+            fill="#fff"
+            stroke="#d8d2cd"
+            stroke-width="1.5"
+          ></rect>
+          <g transform="translate(64 56) scale(0.09375)" fill="#5e5a56">
+            <path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"></path>
+          </g>
+          <text
+            x="100"
+            y="78"
+            font-family="Aspekta, sans-serif"
+            font-size="26"
+            font-weight="600"
+            fill="#5e5a56"
+          >
+            Hills
+          </text>
+          <rect
+            x="240.75"
+            y="36.75"
+            width="150.5"
+            height="62.5"
+            rx="16"
+            fill="#133d63"
+            stroke="#365c81"
+            stroke-width="1.5"
+          ></rect>
+          <text
+            x="316"
+            y="78"
+            font-family="Aspekta, sans-serif"
+            font-size="26"
+            font-weight="600"
+            fill="#fff"
+            text-anchor="middle"
+          >
+            Beaches
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M20 68H38M76 16V50M140 112V86"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [14, 68],
+              [76, 12],
+              [140, 112],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a chip: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        The six Figma variants, plus keyboard focus. Selection is a value, not a state, so off and
+        on each have their own default, hover and disabled. The weight never changes, so a row never
+        reflows on a tap.
+      </p>
+      <div class="ch-states">
+        <span class="ch-head"></span>
+        <span class="ch-head">Default</span>
+        <span class="ch-head">Hover</span>
+        <span class="ch-head">Focus</span>
+        <span class="ch-head">Disabled</span>
+        <span class="ch-head">Off</span>
+        {pictureRow(false).map((html) => (
+          <Fragment set:html={html} />
+        ))}
+        <span class="ch-head">On</span>
+        {pictureRow(true).map((html) => (
+          <Fragment set:html={html} />
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real chips, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format. The pictures can be tapped.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Chip keeps state, so put <code>'use client';</code> at the top of
+              the file that renders it. Icons come from <code>@phosphor-icons/react</code>.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>Paste the markup and the script, which flips aria-pressed on a tap.</p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Chip props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;button&gt;</code> attribute. <code>type</code> is button unless
+        you set it. The ref points to the button.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Attributes go on the element named in the second column.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Role</td>
+              <td class="desc">
+                A toggle button: screen readers say "Hills, toggle button, pressed" or "not
+                pressed". Put a row in a group with a name, such as Themes.
+              </td>
+            </tr>
+            <tr>
+              <td>Keyboard</td>
+              <td class="desc">
+                Each chip is a Tab stop; Space or Enter turns it on or off. Focus shows the button's
+                ring.
+              </td>
+            </tr>
+            <tr>
+              <td>Not colour alone</td>
+              <td class="desc">
+                On is filled and off is outlined, and aria-pressed says it. The weight stays the
+                same, so the row does not move.
+              </td>
+            </tr>
+            <tr>
+              <td>Touch</td>
+              <td class="desc">32 tall on screen; on touch screens the tap area grows to 44.</td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">
+                Labels are 6.8:1 off and 11.2:1 on. The off border is 1.5:1, under the 3:1 for
+                controls; Figma leaves it so by decision, because the fill and label carry the
+                state.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                Off chips are outlined in the button colour, on chips fill with the highlight, and a
+                disabled chip that is on stays filled in the disabled colour.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Toggling by tap and keyboard, one at a time, the icon, disabled keeping its selection,
+            onClick cancelling, other props and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks with and without an icon.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">Override these on a container to restyle the chips inside it.</p>
+      <TokenTable prefix="chip" groups={['unselected', 'selected']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+    import { mirrorPseudoStates } from '../../components/page/pseudoStates';
+    // The pictures of hover and focus use the docs-only pseudo classes.
+    mirrorPseudoStates();
+    // The recipe pictures can be tapped, as the copied script makes them.
+    document.querySelectorAll<HTMLElement>('#examples [role="group"]').forEach((row) => {
+      const single = row.getAttribute('aria-label') === 'Trip length';
+      row.querySelectorAll<HTMLButtonElement>('.cai-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (single) {
+            row.querySelectorAll('.cai-chip').forEach((other) => {
+              other.setAttribute('aria-pressed', String(other === chip));
+            });
+          } else {
+            chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
+          }
+        });
+      });
+    });
+  </script>
+</DocsLayout>

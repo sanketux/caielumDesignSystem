@@ -1,0 +1,149 @@
+/*
+ * Chip
+ *
+ * A token people tap to turn on and off, such as a filter. It is a toggle button: aria-pressed is
+ * the selection. If it only states something and cannot be tapped, it is a Badge.
+ *
+ * <button type="button" class="cai-chip" aria-pressed="false">
+ *   <span class="cai-icon cai-chip__icon" aria-hidden="true">…</span>
+ *   <span class="cai-chip__label">Beaches</span>
+ * </button>
+ *
+ * Unselected chips are outlined; selected ones, aria-pressed="true", are filled. Selection is a
+ * value, not a state, so hover and disabled apply to both. Disabled uses the disabled attribute;
+ * a disabled chip that is selected keeps a darker fill, so the selection can still be read.
+ * The weight is the same in both, so a row of chips never reflows on a tap. The icon is optional.
+ *
+ * 32 tall at radius md, the same shape as Button xs. On touch screens the tap area grows to 44.
+ * On HTML pages a line of script flips aria-pressed on click.
+ *
+ * Motion: colours fade over 120ms, and a chip dips slightly while pressed. With reduced motion
+ * neither moves.
+ */
+.cai-chip {
+  --_bg: var(--cai-chip-unselected-bg-default);
+  --_border: var(--cai-chip-unselected-border-default);
+  --_fg: var(--cai-chip-unselected-fg-default);
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cai-spacing-6);
+  max-inline-size: 100%;
+  block-size: var(--cai-scale-32);
+  margin: 0;
+  padding: 0 var(--cai-spacing-12);
+  border: var(--cai-stroke-width-sm) solid var(--_border);
+  border-radius: var(--cai-radius-md);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--cai-typography-label-family);
+  font-size: var(--cai-typography-label-md-size);
+  font-weight: var(--cai-typography-label-weight);
+  line-height: var(--cai-typography-label-md-line-height);
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    scale 120ms ease-out;
+}
+
+.cai-chip__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  .cai-chip:hover:not(:disabled) {
+    --_bg: var(--cai-chip-unselected-bg-hover);
+    --_border: var(--cai-chip-unselected-border-hover);
+  }
+
+  .cai-chip[aria-pressed='true']:hover:not(:disabled) {
+    --_bg: var(--cai-chip-selected-bg-hover);
+    --_border: var(--cai-chip-selected-border-hover);
+  }
+}
+
+.cai-chip[aria-pressed='true'] {
+  --_bg: var(--cai-chip-selected-bg-default);
+  --_border: var(--cai-chip-selected-border-default);
+  --_fg: var(--cai-chip-selected-fg-default);
+}
+
+.cai-chip:disabled {
+  --_bg: var(--cai-chip-unselected-bg-disabled);
+  --_border: var(--cai-chip-unselected-border-disabled);
+  --_fg: var(--cai-chip-unselected-fg-disabled);
+
+  cursor: not-allowed;
+}
+
+.cai-chip[aria-pressed='true']:disabled {
+  --_bg: var(--cai-chip-selected-bg-disabled);
+  --_border: var(--cai-chip-selected-border-disabled);
+  --_fg: var(--cai-chip-selected-fg-disabled);
+}
+
+/* The same ring as a button: 2px white separator plus 2px navy outline, with no layout shift. */
+.cai-chip:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-lg);
+  box-shadow: 0 0 0 var(--cai-stroke-width-lg) var(--cai-color-neutral-50);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cai-chip:active:not(:disabled) {
+    scale: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-chip {
+    transition: none;
+  }
+}
+
+/* 32 drawn; on touch screens, 44 to tap. */
+@media (pointer: coarse) {
+  .cai-chip::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--cai-scale-44));
+    height: max(100%, var(--cai-scale-44));
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-chip {
+    border-color: ButtonText;
+  }
+
+  .cai-chip[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .cai-chip:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  /* Still filled, in the disabled colour, so the selection can be read. */
+  .cai-chip[aria-pressed='true']:disabled {
+    border-color: GrayText;
+    background: GrayText;
+    color: Canvas;
+  }
+}
