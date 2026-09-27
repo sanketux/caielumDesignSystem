@@ -2,6 +2,7 @@
 // Each is read once from @phosphor-icons/core and rendered either as React or as an SVG string.
 import arrowLeft from '@phosphor-icons/core/regular/arrow-left.svg?raw';
 import arrowRight from '@phosphor-icons/core/regular/arrow-right.svg?raw';
+import arrowSquareOut from '@phosphor-icons/core/regular/arrow-square-out.svg?raw';
 import calendarBlank from '@phosphor-icons/core/regular/calendar-blank.svg?raw';
 import clock from '@phosphor-icons/core/regular/clock.svg?raw';
 import envelopeSimple from '@phosphor-icons/core/regular/envelope-simple.svg?raw';
@@ -33,6 +34,7 @@ export const ICONS = {
   verified: { component: 'SealCheck', glyph: glyph(sealCheck) },
   clock: { component: 'Clock', glyph: glyph(clock) },
   tag: { component: 'Tag', glyph: glyph(tag) },
+  external: { component: 'ArrowSquareOut', glyph: glyph(arrowSquareOut) },
 } as const;
 
 export type IconKey = keyof typeof ICONS;

@@ -1,0 +1,78 @@
+/*
+ * Link
+ *
+ * An inline text link, inside a sentence. It takes the size and weight of the text around it and
+ * adds the link colour and an underline. Navy alone is too close to body text, so the underline
+ * stays in every state but disabled.
+ *
+ * <p>Hotels may change. <a class="cai-link" href="/itinerary">Read the full itinerary</a>.</p>
+ *
+ * With a trailing icon, such as for a page on another site:
+ * <a class="cai-link" href="…">Kerala Tourism<span class="cai-icon cai-link__icon" aria-hidden="true">…</span></a>
+ *
+ * States: hover, visited and keyboard focus come from the browser. Disabled is an <a> with no
+ * href, role="link" and aria-disabled="true": it leaves the tab order and loses the underline.
+ * An action that stands alone is a Button, even a Tertiary one, not a link.
+ *
+ * Motion: the colour fades over 120ms on hover. With reduced motion it changes at once.
+ */
+.cai-link {
+  border-radius: var(--cai-radius-sm);
+  color: var(--cai-link-default);
+  text-decoration-line: underline;
+  text-decoration-skip-ink: auto;
+  cursor: pointer;
+  transition: color 120ms ease-out;
+}
+
+.cai-link:visited {
+  color: var(--cai-link-visited);
+}
+
+@media (hover: hover) {
+  .cai-link:hover {
+    color: var(--cai-link-hover);
+  }
+}
+
+/* Named in full: hover alone leaves keyboard users with nothing, as the spec warns. */
+.cai-link:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-sm);
+}
+
+.cai-link[aria-disabled='true'] {
+  color: var(--cai-link-disabled);
+  text-decoration-line: none;
+  cursor: not-allowed;
+}
+
+/* It sits on the text, after the last word. The underline does not run under it. */
+.cai-link__icon {
+  margin-inline-start: var(--cai-spacing-4);
+  vertical-align: -0.125em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-link {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-link {
+    color: LinkText;
+  }
+
+  .cai-link:visited {
+    color: VisitedText;
+  }
+
+  .cai-link[aria-disabled='true'] {
+    color: GrayText;
+  }
+
+  .cai-link:focus-visible {
+    outline-color: Highlight;
+  }
+}

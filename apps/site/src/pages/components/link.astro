@@ -1,0 +1,604 @@
+---
+import '../../styles/component-page.css';
+import LinkPlayground from '../../components/link/LinkPlayground';
+import {
+  sentenceHtml,
+  toHtml,
+  toReact,
+  type LinkConfig,
+  type PseudoState,
+} from '../../components/link/linkCode';
+import { toHtml as buttonHtml } from '../../components/button/buttonCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const itinerary: LinkConfig = { label: 'Read the full itinerary', href: '/itinerary' };
+const kerala: LinkConfig = {
+  label: 'Kerala Tourism',
+  href: 'https://www.keralatourism.org',
+  icon: 'external',
+  newTab: true,
+};
+const policy: LinkConfig = { label: 'cancellation policy', href: '/policies/cancellation' };
+const SWAP: [string, string] = ['Hotels may be swapped for the same category or better. ', '.'];
+const PERMITS: [string, string] = ['Houseboat permits are issued by ', ', usually within a day.'];
+const REFUND: [string, string] = [
+  'Cancel up to 15 days before you travel for a full refund. See the ',
+  '.',
+];
+const para = (html: string) =>
+  `<p class="lk-sentence lk-sentence--md">${html.replace(/^<p>\n\s*|\n<\/p>$/g, '')}</p>`;
+
+const states: { name: string; pseudo?: PseudoState; disabled?: boolean; text: string }[] = [
+  { name: 'Default', text: 'link.default, underlined.' },
+  { name: 'Hover', pseudo: 'hover', text: 'link.hover, a lighter navy.' },
+  { name: 'Visited', pseudo: 'visited', text: 'link.visited, the darkest navy.' },
+  { name: 'Focus', pseudo: 'focus', text: 'The focus ring, for keyboards.' },
+  { name: 'Disabled', disabled: true, text: 'link.disabled, and no underline.' },
+];
+
+const choose = [
+  {
+    name: 'Link',
+    text: 'Goes somewhere, from inside a sentence: another page, a section, another site.',
+    stage: para(sentenceHtml(policy, ['See the ', '.'])),
+  },
+  {
+    name: 'Tertiary button',
+    text: 'Does something and stands on its own, such as downloading the itinerary. Even without a fill it is a Button.',
+    stage: buttonHtml({
+      label: 'Download itinerary',
+      intent: 'tertiary',
+      size: 'sm',
+      content: 'label',
+      state: 'default',
+    }),
+  },
+  {
+    name: 'Chip',
+    text: 'Turns an option on or off, such as a filter. It stays on the page and changes the list.',
+    stage: '<a class="soon-stage" href="/components/chip/">Chip</a>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: para(sentenceHtml(itinerary, SWAP)),
+    text: 'Say where it goes. The words should make sense read on their own, as screen readers list them.',
+  },
+  {
+    kind: 'dont',
+    stage: para(
+      sentenceHtml({ label: 'click here', href: '/itinerary' }, ['For the full itinerary, ', '.']),
+    ),
+    text: '"Click here" says nothing out of context, and nobody clicks on a phone.',
+  },
+  {
+    kind: 'do',
+    stage: buttonHtml({
+      label: 'Download itinerary',
+      intent: 'tertiary',
+      size: 'sm',
+      content: 'label',
+      state: 'default',
+    }),
+    text: 'An action on its own line is a Button, even a Tertiary one.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({ label: 'Download itinerary', href: '#' }),
+    text: 'A link standing alone for an action looks like text and behaves like navigation.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'In a sentence',
+    text: 'The common case. It takes the size and weight of the paragraph.',
+    stage: para(sentenceHtml(itinerary, SWAP)),
+    react: toReact(itinerary, SWAP),
+    html: sentenceHtml(itinerary, SWAP),
+  },
+  {
+    title: 'To another site',
+    text: 'A trailing icon says it leaves Caielum; a new tab keeps the trip open. The icon is decorative, so the label says where it goes.',
+    stage: para(sentenceHtml(kerala, PERMITS)),
+    react: toReact(kerala, PERMITS),
+    html: sentenceHtml(kerala, PERMITS),
+  },
+  {
+    title: 'A policy in small print',
+    text: 'In smaller text the link gets smaller too, and keeps its underline.',
+    stage: `<p class="lk-sentence lk-sentence--sm">${sentenceHtml(policy, REFUND).replace(/^<p>\n\s*|\n<\/p>$/g, '')}</p>`,
+    react: toReact(policy, REFUND),
+    html: sentenceHtml(policy, REFUND),
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Label',
+    note: 'The text around it sets the size',
+    specs: [
+      { property: 'Colour', token: 'link.default' },
+      { property: 'Colour, hover', token: 'link.hover' },
+      { property: 'Colour, visited', token: 'link.visited' },
+      { property: 'Colour, disabled', token: 'link.disabled' },
+      { property: 'Size in Figma', token: 'typography.body.md.size' },
+    ],
+  },
+  {
+    name: 'Underline',
+    note: 'Every state but disabled',
+    specs: [
+      { property: 'Colour', value: 'The label colour' },
+      { property: 'Thickness and offset', value: "The font's own" },
+    ],
+  },
+  {
+    name: 'Icon',
+    optional: true,
+    note: 'Decorative',
+    specs: [
+      { property: 'Size', value: 'CaielumIcons xs, 16' },
+      { property: 'Gap', token: 'spacing.4' },
+    ],
+  },
+  {
+    name: 'Focus ring',
+    specs: [
+      { property: 'Width', token: 'stroke-width.lg' },
+      { property: 'Colour', token: 'border-color.focus' },
+      { property: 'Corner radius', token: 'radius.sm' },
+    ],
+  },
+];
+
+const props = [
+  ['href', 'string', '—', 'Where it goes.'],
+  ['icon', 'ReactNode', '—', 'A glyph after the label, such as <ArrowSquareOut />. Decorative.'],
+  [
+    'disabled',
+    'boolean',
+    'false',
+    'Greys it out and removes the href, so it cannot be followed or tabbed to.',
+  ],
+  ['children', 'ReactNode', '—', 'The label: where it goes, not "click here".'],
+] as const;
+
+const classes = [
+  ['cai-link', '<a href>', 'The link.', true],
+  ['cai-link__icon', 'cai-icon, aria-hidden="true"', 'The optional glyph, after the label.'],
+  [
+    'role="link" aria-disabled="true"',
+    'cai-link, with no href',
+    'Disabled: out of the tab order, no underline.',
+  ],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/Link/Link.tsx', 'caielum/Link/Link.tsx'),
+  source('packages/react/src/Link/index.ts', 'caielum/Link/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/link.css', 'link.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { Link } from './caielum/Link';
+
+<p>
+  Hotels may change. <Link href="/itinerary">Read the full itinerary</Link>.
+</p>`;
+const routerUsage = `// A router's own link: give it the class instead.
+import NextLink from 'next/link';
+
+<NextLink className="cai-link" href="/itinerary">Read the full itinerary</NextLink>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = sentenceHtml(itinerary, SWAP);
+---
+
+<DocsLayout
+  title="Link"
+  crumbs="Components"
+  lede="An inline text link, inside a sentence: the link colour and an underline, at the size of the text around it."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'States', value: 'Default · Hover · Visited · Focus · Disabled' },
+        { label: 'Size', value: 'The text around it' },
+        { label: 'Underline', value: 'Always, but disabled' },
+        { label: 'Script', value: 'None' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <LinkPlayground client:load />
+
+  <Tabs label="Link documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">A link goes somewhere; a button does something.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every colour is a token. The size is not the link's: it takes the text around it. Figma
+        draws it at body md.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 520 120"
+          role="img"
+          aria-label="A link with an icon, drawn large, with its parts numbered. The table below lists each part's tokens."
+        >
+          <rect
+            x="58"
+            y="34"
+            width="330"
+            height="54"
+            rx="4"
+            fill="none"
+            stroke="#133d63"
+            stroke-width="3"
+          ></rect>
+          <text x="66" y="72" font-family="Aspekta, sans-serif" font-size="30" fill="#133d63">
+            Kerala Tourism
+          </text>
+          <rect x="66" y="78" width="248" height="2" fill="#133d63"></rect>
+          <g transform="translate(330 49) scale(0.09375)" fill="#133d63">
+            <path d="M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z"></path>
+          </g>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M120 14V52M190 108V82M342 14V48M430 61H390"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [120, 10],
+              [190, 110],
+              [342, 10],
+              [440, 61],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a link: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        The four Figma states, plus keyboard focus, which the spec asks for in code. Hover, visited
+        and focus come from the browser; these are still pictures of them.
+      </p>
+      <div class="lk-states">
+        {states.map((s) => (
+          <figure>
+            <p class="lk-sentence lk-sentence--md">
+              <Fragment
+                set:html={toHtml({ ...itinerary, disabled: s.disabled }, { pseudo: s.pseudo })}
+              />
+            </p>
+            <figcaption>
+              <b>{s.name}.</b> {s.text}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real links, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Link has no state, so it works as a server component. For
+              client-side navigation, put the class on your router's link instead, as below.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+            <CodeBlock code={routerUsage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>Put the class on the link. It needs no script.</p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Link props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;a&gt;</code> attribute, such as <code>target</code> and{' '}
+        <code>rel</code>. The ref points to the anchor.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">For HTML and PHP pages.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Not colour alone</td>
+              <td class="desc">
+                Navy is 1.3:1 against body text, so the underline is what marks a link. It stays in
+                every state but disabled.
+              </td>
+            </tr>
+            <tr>
+              <td>Label</td>
+              <td class="desc">
+                Screen readers can list the links on a page, so each label must say where it goes on
+                its own. The icon is decorative; say "opens in a new tab" in the label if it
+                matters.
+              </td>
+            </tr>
+            <tr>
+              <td>Focus</td>
+              <td class="desc">
+                A 2px ring in the focus colour, round the text. Hover alone would leave keyboards
+                with nothing.
+              </td>
+            </tr>
+            <tr>
+              <td>Disabled</td>
+              <td class="desc">
+                No href, so it is not followed or tabbed to, and aria-disabled says why it does not
+                work. Say what enables it nearby.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">
+                On white: default 11.2:1, hover 7.0:1, visited 16.5:1. Visited is close to default
+                (1.5:1), so it is a hint, not a signal.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">The system link, visited and disabled colours.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            A link in a sentence, the icon, disabled leaving the tab order, other props and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks enabled, with an icon, and disabled.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">Override these on a container to restyle the links inside it.</p>
+      <TokenTable prefix="link" groups={[]} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+    import { mirrorPseudoStates } from '../../components/page/pseudoStates';
+    // The pictures of hover, visited and focus use the docs-only pseudo classes.
+    mirrorPseudoStates();
+    // The pictured links point nowhere real; clicks stay on the page.
+    document
+      .querySelectorAll<HTMLAnchorElement>('#overview .cai-link, #examples .cai-link')
+      .forEach((link) => link.addEventListener('click', (event) => event.preventDefault()));
+  </script>
+</DocsLayout>
