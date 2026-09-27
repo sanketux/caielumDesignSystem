@@ -1,0 +1,345 @@
+/*
+ * OTP input
+ *
+ * A six-digit one-time code, shown one digit to a box. It is one real text input laid over six
+ * boxes that draw nothing but the digits, so SMS autofill, paste and backspace are the browser's
+ * own, and a screen reader meets a single field.
+ *
+ * <div class="cai-otp">
+ *   <p class="cai-otp__prompt">
+ *     <span class="cai-otp__prompt-text" id="otp-prompt">Enter the code sent to +91 98220 00000.</span>
+ *     <button class="cai-otp__link" type="button">Change</button>
+ *   </p>
+ *   <div class="cai-otp__field">
+ *     <input class="cai-otp__input" id="otp" type="text" inputmode="numeric"
+ *            autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" spellcheck="false"
+ *            aria-labelledby="otp-prompt" aria-describedby="otp-message">
+ *     <div class="cai-otp__boxes" aria-hidden="true">
+ *       <span class="cai-otp__box cai-otp__box--active"></span>
+ *       <span class="cai-otp__box"></span> …six in all
+ *     </div>
+ *   </div>
+ *   <p class="cai-otp__message" id="otp-message" aria-live="polite">
+ *     <span class="cai-icon cai-icon--sm cai-otp__spinner" aria-hidden="true">…circle-notch…</span>
+ *     The code expires in 10 minutes.
+ *   </p>
+ *   <p class="cai-otp__resend"><span class="cai-otp__countdown">Resend in 23s</span></p>
+ * </div>
+ *
+ * The boxes copy the input: a digit and --filled in each box the code has reached, and --active
+ * on the box the next digit goes into, or the last box once all six are in. On HTML pages a few
+ * lines of script keep them in step. Digits are never masked.
+ *
+ * States: focus and disabled come from the input. Error is aria-invalid="true" on the input, with
+ * the error in the message. --verifying (the input read-only; it shows the spinner that waits in
+ * the message line) and --success (read-only) are modifiers. The Change and Resend code links are
+ * buttons.
+ *
+ * Sizes follow the screen, as Figma's Breakpoint does: 44 boxes 8 apart on phones, 52 boxes 10
+ * apart from the tablet breakpoint (744) and 56 boxes 12 apart from the desktop one (1024). A
+ * media query cannot read the breakpoint tokens, so their values are written out. In a space
+ * narrower than the row, the boxes shrink and stay square.
+ *
+ * Motion: a digit rises into its box, the borders fade between states and the caret blinks.
+ * With reduced motion, none of it moves.
+ */
+.cai-otp {
+  --_box: var(--cai-scale-44);
+  --_gap: var(--cai-spacing-8);
+  --_caret: calc(var(--cai-scale-20) - var(--cai-scale-2));
+  --_digit-size: var(--cai-typography-heading-md-size);
+  --_digit-line-height: var(--cai-typography-heading-md-line-height);
+  --_text-size: var(--cai-typography-body-sm-size);
+  --_text-line-height: var(--cai-typography-body-sm-line-height);
+  --_ease: cubic-bezier(0.2, 0, 0, 1);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cai-spacing-12);
+  max-inline-size: 100%;
+  color: var(--cai-input-helper);
+  font-family: var(--cai-typography-body-family);
+  /* Content is centred: the component's main home is inside a dialog. */
+  text-align: center;
+}
+
+@media (min-width: 744px) {
+  .cai-otp {
+    --_box: var(--cai-scale-52);
+    --_gap: var(--cai-spacing-10);
+    --_caret: calc(var(--cai-scale-24) - var(--cai-scale-2));
+  }
+}
+
+@media (min-width: 1024px) {
+  .cai-otp {
+    --_box: var(--cai-scale-56);
+    --_gap: var(--cai-spacing-12);
+    --_caret: var(--cai-scale-24);
+    --_digit-size: var(--cai-typography-heading-lg-size);
+    --_digit-line-height: var(--cai-typography-heading-lg-line-height);
+    --_text-size: var(--cai-typography-body-md-size);
+    --_text-line-height: var(--cai-typography-body-md-line-height);
+  }
+}
+
+.cai-otp__prompt {
+  margin: 0;
+  font-size: var(--_text-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--_text-line-height);
+  color: var(--cai-input-helper);
+}
+
+.cai-otp__prompt-text + .cai-otp__link {
+  margin-inline-start: var(--cai-spacing-8);
+}
+
+/* Change and Resend code: text links that are buttons, because they act rather than go. */
+.cai-otp__link {
+  position: relative;
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cai-radius-sm);
+  background: none;
+  color: var(--cai-otp-resend);
+  font: inherit;
+  font-weight: var(--cai-font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+/* 44 tall to tap, however small the text. */
+.cai-otp__link::before {
+  content: '';
+  position: absolute;
+  inset: calc((100% - var(--cai-scale-44)) / 2) 0;
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-otp__link:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-lg);
+}
+
+.cai-otp__field {
+  position: relative;
+  max-inline-size: 100%;
+}
+
+/* The real input covers the boxes, so a click or tap anywhere on them focuses it. It draws
+   nothing: the boxes show its digits, and the caret is drawn in the box it is in. */
+.cai-otp__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  /* 16px, so a phone does not zoom in on focus. */
+  font-size: var(--cai-typography-body-md-size);
+  cursor: text;
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. The active box shows focus. */
+.cai-otp__input:focus-visible {
+  outline: none;
+}
+
+.cai-otp__input:disabled {
+  cursor: not-allowed;
+}
+
+/* A column per box, at most the box size and at least nothing, so the row is full size where it
+   fits and shrinks, boxes square, where it does not. */
+.cai-otp__boxes {
+  display: grid;
+  grid-auto-columns: minmax(0, var(--_box));
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: var(--_gap);
+}
+
+.cai-otp__box {
+  --_border: var(--cai-otp-box-border);
+  --_stroke: var(--cai-stroke-width-sm);
+
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-inline-size: 0;
+  border-radius: var(--cai-radius-md);
+  background: var(--cai-otp-box-bg);
+  /* The border is drawn inside, as Figma's inside stroke is, so the 1.5px states move nothing. */
+  box-shadow: inset 0 0 0 var(--_stroke) var(--_border);
+  color: var(--cai-otp-digit);
+  font-size: var(--_digit-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--_digit-line-height);
+  transition: box-shadow 150ms ease-out;
+}
+
+.cai-otp__box--filled {
+  --_border: var(--cai-otp-box-border-filled);
+
+  animation: cai-otp-digit 150ms var(--_ease);
+}
+
+/* Focus: the box the next digit goes into, with a caret while it is empty. An error keeps its
+   colour while focused, as a field's does, so it is not lost when the person goes to fix it. */
+.cai-otp__field:has(.cai-otp__input:focus:not(:read-only, [aria-invalid='true']))
+  .cai-otp__box--active {
+  --_border: var(--cai-otp-box-border-focus);
+  --_stroke: var(--cai-stroke-width-md);
+}
+
+.cai-otp__field:has(.cai-otp__input:focus:not(:read-only)) .cai-otp__box--active:empty::after {
+  content: '';
+  inline-size: var(--cai-stroke-width-md);
+  block-size: var(--_caret);
+  background: var(--cai-otp-caret);
+  animation: cai-otp-caret 1s steps(1) infinite;
+}
+
+/* Error and success colour every box. */
+.cai-otp:has(.cai-otp__input[aria-invalid='true']) .cai-otp__box {
+  --_border: var(--cai-otp-box-border-error);
+  --_stroke: var(--cai-stroke-width-md);
+}
+
+.cai-otp--success .cai-otp__box {
+  --_border: var(--cai-otp-box-border-success);
+  --_stroke: var(--cai-stroke-width-md);
+}
+
+.cai-otp:has(.cai-otp__input:disabled) .cai-otp__box {
+  background: var(--cai-otp-box-bg-disabled);
+  color: var(--cai-otp-digit-disabled);
+}
+
+.cai-otp__message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cai-spacing-8);
+  /* Kept a line tall when empty, so nothing jumps when a message arrives. */
+  min-block-size: var(--cai-typography-body-sm-line-height);
+  margin: 0;
+  font-size: var(--cai-typography-body-sm-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-sm-line-height);
+  color: var(--cai-input-helper);
+}
+
+.cai-otp:has(.cai-otp__input[aria-invalid='true']) .cai-otp__message {
+  color: var(--cai-input-error-text);
+}
+
+.cai-otp--success .cai-otp__message {
+  color: var(--cai-otp-box-border-success);
+}
+
+/* The spinner is always in the message line, and shows only while verifying, so an HTML page
+   only has to add and remove --verifying. */
+.cai-otp__spinner {
+  color: var(--cai-otp-resend-waiting);
+  animation: cai-otp-spin 800ms linear infinite;
+}
+
+.cai-otp:not(.cai-otp--verifying) .cai-otp__spinner {
+  display: none;
+}
+
+.cai-otp__resend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cai-spacing-4);
+  margin: 0;
+  font-size: var(--cai-typography-body-sm-size);
+  line-height: var(--cai-typography-body-sm-line-height);
+}
+
+.cai-otp__countdown {
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+  color: var(--cai-otp-resend-waiting);
+}
+
+@keyframes cai-otp-digit {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@keyframes cai-otp-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes cai-otp-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-otp__box {
+    transition: none;
+  }
+
+  .cai-otp__box--filled,
+  .cai-otp__field:has(.cai-otp__input:focus:not(:read-only)) .cai-otp__box--active:empty::after {
+    animation: none;
+  }
+
+  /* Slowed, not stopped: a still spinner would look stuck. */
+  .cai-otp__spinner {
+    animation-duration: 2400ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-otp__box {
+    outline: var(--cai-stroke-width-sm) solid CanvasText;
+    outline-offset: calc(-1 * var(--cai-stroke-width-sm));
+  }
+
+  .cai-otp__field:has(.cai-otp__input:focus:not(:read-only)) .cai-otp__box--active {
+    outline: var(--cai-stroke-width-lg) solid Highlight;
+    outline-offset: calc(-1 * var(--cai-stroke-width-lg));
+  }
+
+  .cai-otp__field:has(.cai-otp__input:focus:not(:read-only)) .cai-otp__box--active:empty::after {
+    background: CanvasText;
+  }
+
+  .cai-otp:has(.cai-otp__input:disabled) .cai-otp__box {
+    color: GrayText;
+    outline-color: GrayText;
+  }
+
+  .cai-otp__link {
+    color: LinkText;
+  }
+
+  .cai-otp__link:focus-visible {
+    outline-color: Highlight;
+  }
+}

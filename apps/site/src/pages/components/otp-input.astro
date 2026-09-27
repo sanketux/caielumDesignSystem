@@ -1,0 +1,973 @@
+---
+import '../../styles/component-page.css';
+import OtpPlayground from '../../components/otp/OtpPlayground';
+import {
+  PROMPT,
+  SAMPLE,
+  toHtml,
+  toReact,
+  toScript,
+  type OtpConfig,
+} from '../../components/otp/otpCode';
+import { toHtml as fieldHtml } from '../../components/input-field/inputFieldCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const EXPIRES = 'The code expires in 10 minutes.';
+const WRONG = 'That code is not right. Check it, or ask for a new one.';
+const COUNTDOWN = 'Resend in 23s';
+
+const base: Omit<OtpConfig, 'id'> = {
+  prompt: PROMPT,
+  change: true,
+  message: EXPIRES,
+  countdown: COUNTDOWN,
+};
+
+const states: { name: string; cfg: Omit<OtpConfig, 'id'>; focus?: boolean; text: string }[] = [
+  {
+    name: 'Default',
+    cfg: base,
+    text: 'Waiting for the code. The countdown runs until a new one can be sent.',
+  },
+  {
+    name: 'Focus',
+    cfg: base,
+    focus: true,
+    text: 'The first box takes the focus colour and a blinking caret.',
+  },
+  {
+    name: 'Filled',
+    cfg: { ...base, value: '482' },
+    focus: true,
+    text: 'Typed boxes take the darker filled border; the next box is active.',
+  },
+  {
+    name: 'Verifying',
+    cfg: { ...base, value: SAMPLE, status: 'verifying', message: 'Checking the code' },
+    text: 'All six in. The field is read-only and a spinner joins the message.',
+  },
+  {
+    name: 'Error',
+    cfg: { ...base, value: SAMPLE, status: 'error', message: WRONG, resend: true },
+    text: 'Every box and the message turn red, and Resend code appears: this is when it is needed.',
+  },
+  {
+    name: 'Success',
+    cfg: {
+      ...base,
+      value: SAMPLE,
+      status: 'success',
+      message: 'Verified.',
+      countdown: undefined,
+    },
+    text: 'Every box and the message turn green. The field is read-only, and the countdown has gone.',
+  },
+  {
+    name: 'Disabled',
+    cfg: {
+      ...base,
+      disabled: true,
+      message: 'Enter your mobile number first.',
+      countdown: undefined,
+    },
+    text: 'Before there is a number to send to. Change stays active, so the number can be entered.',
+  },
+];
+
+const breakpoints = [
+  {
+    key: 'desktop',
+    name: 'Desktop, from 1024',
+    text: '56 boxes 12 apart, 22px digits, a 16px prompt.',
+  },
+  {
+    key: 'tablet',
+    name: 'Tablet, from 744',
+    text: '52 boxes 10 apart, 17px digits, a 15px prompt.',
+  },
+  {
+    key: 'mobile',
+    name: 'Mobile',
+    text: '44 boxes 8 apart: a 304 row that fits a 358 phone column.',
+  },
+] as const;
+
+const verify: OtpConfig = { id: 'verify', ...base };
+const wrong: OtpConfig = {
+  ...base,
+  id: 'wrong',
+  value: SAMPLE,
+  status: 'error',
+  message: WRONG,
+  resend: true,
+};
+const waiting: OtpConfig = {
+  id: 'waiting',
+  prompt: PROMPT,
+  change: true,
+  disabled: true,
+  message: 'Enter your mobile number first.',
+};
+
+const choose = [
+  {
+    name: 'OTP input',
+    text: 'A short numeric code sent by SMS or email, to prove the number or address is theirs.',
+    stage: `<div class="otp-frame otp-frame--mobile">${toHtml({ id: 'choose-otp', showMessage: false })}</div>`,
+  },
+  {
+    name: 'Input field',
+    text: 'A code with letters in it, or one people copy from a document, such as a booking reference.',
+    stage: fieldHtml({
+      id: 'choose-ref',
+      label: 'Booking reference',
+      content: 'empty',
+      type: 'text',
+      placeholder: 'CAI-48291',
+      showMessage: false,
+    }),
+  },
+  {
+    name: 'Dialog',
+    text: 'Its main home: the OTP step gates the itinerary download, in a dialog over the trip.',
+    stage: '<a class="soon-stage" href="/components/dialog/">Dialog</a>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: toHtml({ id: 'do-prompt', prompt: PROMPT, change: true, showMessage: false }),
+    text: 'Say where the code went, with a Change link, so a mistyped number is not a dead end.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({ id: 'dont-prompt', label: 'Enter OTP', showMessage: false }),
+    text: 'With no number and no way to change it, someone who mistyped it has to start again.',
+  },
+  {
+    kind: 'do',
+    stage: toHtml({ ...wrong, id: 'do-error', prompt: undefined, countdown: undefined }),
+    text: 'Say what to do about a wrong code, and offer Resend code at once.',
+  },
+  {
+    kind: 'dont',
+    stage: toHtml({
+      id: 'dont-error',
+      value: SAMPLE,
+      status: 'error',
+      message: 'Invalid OTP.',
+      countdown: COUNTDOWN,
+    }),
+    text: 'A bare "Invalid OTP" and a countdown leave people waiting with nothing to try.',
+  },
+] as const;
+
+const flowReact = `import { OtpInput, type OtpInputStatus } from '@caielum/react';
+import { useEffect, useState } from 'react';
+
+const MESSAGES: Record<OtpInputStatus, string> = {
+  default: 'The code expires in 10 minutes.',
+  verifying: 'Checking the code',
+  error: 'That code is not right. Check it, or ask for a new one.',
+  success: 'Verified.',
+};
+
+export function VerifyPhone({ phone, onEditNumber, onVerified }: {
+  phone: string;
+  onEditNumber: () => void;
+  onVerified: () => void;
+}) {
+  const [code, setCode] = useState('');
+  const [status, setStatus] = useState<OtpInputStatus>('default');
+  const [seconds, setSeconds] = useState(30);
+
+  // The countdown to Resend code is the page's to run.
+  useEffect(() => {
+    if (seconds <= 0) return;
+    const tick = setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => clearTimeout(tick);
+  }, [seconds]);
+
+  async function verify(full: string) {
+    setStatus('verifying');
+    const ok = await checkCode(phone, full); // your API
+    setStatus(ok ? 'success' : 'error');
+    if (ok) onVerified();
+  }
+
+  function resend() {
+    sendCode(phone); // your API
+    setCode('');
+    setStatus('default');
+    setSeconds(30);
+  }
+
+  return (
+    <OtpInput
+      value={code}
+      onChange={(next) => {
+        setCode(next);
+        if (status === 'error') setStatus('default');
+      }}
+      onComplete={verify}
+      status={status}
+      prompt={\`Enter the code sent to \${phone}.\`}
+      onChangeNumber={onEditNumber}
+      message={MESSAGES[status]}
+      countdown={seconds > 0 && status !== 'success' ? \`Resend in \${seconds}s\` : undefined}
+      onResend={seconds <= 0 || status === 'error' ? resend : undefined}
+    />
+  );
+}`;
+
+const flowScript = `<script>
+  // Your page: check the code once all six digits are in.
+  const input = document.getElementById('verify');
+  const otp = input.closest('.cai-otp');
+  const message = document.getElementById('verify-message');
+  const spinner = message.querySelector('.cai-otp__spinner');
+  const say = (text) => message.replaceChildren(spinner, text);
+
+  input.addEventListener('input', async () => {
+    input.removeAttribute('aria-invalid');
+    if (input.value.length < 6) return;
+    otp.classList.add('cai-otp--verifying');
+    input.readOnly = true;
+    say('Checking the code');
+    const ok = await checkCode(input.value); // your API
+    otp.classList.remove('cai-otp--verifying');
+    if (ok) {
+      otp.classList.add('cai-otp--success');
+      say('Verified.');
+    } else {
+      input.readOnly = false;
+      input.setAttribute('aria-invalid', 'true');
+      say('That code is not right. Check it, or ask for a new one.');
+    }
+  });
+</script>`;
+
+const recipes = [
+  {
+    title: 'Verify a phone number',
+    text: 'The whole flow: check the code when the last digit is in, show the result, and run the countdown to Resend code. Your page writes checkCode and sendCode.',
+    stage: `<div class="otp-frame">${toHtml(verify)}</div>`,
+    react: flowReact,
+    html: `${toHtml(verify)}\n\n${toScript()}\n\n${flowScript}`,
+  },
+  {
+    title: 'A wrong code',
+    text: 'aria-invalid on the input colours every box and the message, and the error is read out. Resend code is offered at once, whatever the countdown says.',
+    stage: `<div class="otp-frame">${toHtml(wrong)}</div>`,
+    react: toReact(wrong),
+    html: `${toHtml(wrong)}\n\n${toScript()}`,
+  },
+  {
+    title: 'Before there is a number',
+    text: 'Disabled until the number is in. Change stays active: it is how the number gets entered.',
+    stage: `<div class="otp-frame">${toHtml(waiting)}</div>`,
+    react: toReact(waiting),
+    html: `${toHtml(waiting)}\n\n${toScript()}`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Prompt',
+    optional: true,
+    note: 'Names the field',
+    specs: [
+      { property: 'Size, desktop', token: 'typography.body.md.size' },
+      { property: 'Size, tablet and mobile', token: 'typography.body.sm.size' },
+      { property: 'Colour', token: 'input.helper' },
+      { property: 'Gap to Change', token: 'spacing.8' },
+    ],
+  },
+  {
+    name: 'Change',
+    optional: true,
+    specs: [
+      { property: 'Weight', token: 'font.weight.semibold' },
+      { property: 'Colour', token: 'otp.resend' },
+      { property: 'Tap area', token: 'scale.44' },
+      { property: 'Focus ring', token: 'border-color.focus' },
+    ],
+  },
+  {
+    name: 'Box',
+    note: 'Six, never masked',
+    specs: [
+      { property: 'Size, desktop · tablet · mobile', value: 'scale.56 · scale.52 · scale.44' },
+      { property: 'Gap, desktop · tablet · mobile', value: 'spacing.12 · spacing.10 · spacing.8' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Fill', token: 'otp.box.bg' },
+      { property: 'Border, inside', token: 'stroke-width.sm' },
+      { property: 'Border colour', token: 'otp.box.border' },
+      { property: 'Border colour, filled', token: 'otp.box.border-filled' },
+      { property: 'Digit, desktop', token: 'typography.heading.lg.size' },
+      { property: 'Digit, tablet and mobile', token: 'typography.heading.md.size' },
+      { property: 'Digit colour', token: 'otp.digit' },
+      { property: 'Fill, disabled', token: 'otp.box.bg-disabled' },
+      { property: 'Digit colour, disabled', token: 'otp.digit-disabled' },
+    ],
+  },
+  {
+    name: 'Active box',
+    note: 'Where the next digit goes',
+    specs: [
+      { property: 'Border, inside', token: 'stroke-width.md' },
+      { property: 'Border colour, focus', token: 'otp.box.border-focus' },
+      { property: 'Caret width', token: 'stroke-width.md' },
+      { property: 'Caret height', value: '24 · 22 · 18' },
+      { property: 'Caret colour', token: 'otp.caret' },
+      { property: 'Every box, error', token: 'otp.box.border-error' },
+      { property: 'Every box, success', token: 'otp.box.border-success' },
+    ],
+  },
+  {
+    name: 'Message',
+    optional: true,
+    specs: [
+      { property: 'Size', token: 'typography.body.sm.size' },
+      { property: 'Colour', token: 'input.helper' },
+      { property: 'Colour, error', token: 'input.error-text' },
+      { property: 'Colour, success', token: 'otp.box.border-success' },
+      { property: 'Spinner, verifying', value: 'CaielumIcons sm, circle-notch' },
+      { property: 'Spinner colour', token: 'otp.resend-waiting' },
+      { property: 'Gap to the spinner', token: 'spacing.8' },
+    ],
+  },
+  {
+    name: 'Resend',
+    optional: true,
+    specs: [
+      { property: 'Countdown size', token: 'typography.body.xs.size' },
+      { property: 'Countdown colour', token: 'otp.resend-waiting' },
+      { property: 'Resend code size', token: 'typography.body.sm.size' },
+      { property: 'Resend code colour', token: 'otp.resend' },
+      { property: 'Gap', token: 'spacing.4' },
+    ],
+  },
+];
+
+const props = [
+  ['length', 'number', '6', 'How many digits the code has.'],
+  ['value', 'string', '—', 'The digits so far, when you control it. Pair with onChange.'],
+  ['defaultValue', 'string', "''", 'The digits to start with, when the field keeps its own.'],
+  ['onChange', '(value: string) => void', '—', 'Called with the digits as they change.'],
+  ['onComplete', '(code: string) => void', '—', 'Called once the last digit is in: check it here.'],
+  ['prompt', 'ReactNode', '—', 'Where the code went, above the boxes. It names the field.'],
+  ['label', 'string', "'Verification code'", 'Names the field when there is no prompt.'],
+  ['onChangeNumber', '() => void', '—', 'Shows the Change link after the prompt.'],
+  ['changeLabel', 'ReactNode', "'Change'", "The Change link's text."],
+  [
+    'status',
+    "'default' | 'verifying' | 'error' | 'success'",
+    "'default'",
+    'Error colours it and marks it invalid; verifying shows the spinner; both it and success make it read-only.',
+  ],
+  [
+    'message',
+    'ReactNode',
+    '—',
+    'The line under the boxes: a hint, progress, or how to fix an error.',
+  ],
+  ['showMessage', 'boolean', 'true', 'Keeps the message line when it is empty, so nothing jumps.'],
+  [
+    'countdown',
+    'ReactNode',
+    '—',
+    'The resend countdown, such as "Resend in 23s". Your page runs it.',
+  ],
+  ['onResend', '() => void', '—', 'Shows the Resend code link.'],
+  ['resendLabel', 'ReactNode', "'Resend code'", "The Resend code link's text."],
+  ['disabled', 'boolean', 'false', 'Disables the field. Change stays active.'],
+] as const;
+
+const classes = [
+  ['cai-otp', '<div>', 'The wrapper: prompt, field, message and resend, centred.', true],
+  ['--verifying', 'cai-otp', 'Shows the spinner. Make the input readonly too.'],
+  ['--success', 'cai-otp', 'Colours the boxes and message green. Make the input readonly too.'],
+  ['cai-otp__prompt', '<p>', 'Where the code went, and the Change link.'],
+  ['cai-otp__prompt-text', '<span id>', 'The prompt text. The input is labelled by it.'],
+  ['cai-otp__link', '<button type="button">', 'Change, or Resend code.'],
+  ['cai-otp__field', '<div>', 'Holds the input and the boxes.', true],
+  [
+    'cai-otp__input',
+    '<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">',
+    'The real field, laid over the boxes. aria-invalid="true" is the error state.',
+    true,
+  ],
+  ['cai-otp__boxes', '<div aria-hidden="true">', 'The six boxes.', true],
+  ['cai-otp__box', '<span>', 'One box. The script writes the digit in.', true],
+  ['--filled / --active', 'cai-otp__box', 'A box with a digit; the box the next one goes into.'],
+  ['cai-otp__message', '<p aria-live="polite">', 'The message line, with the spinner inside it.'],
+  ['cai-otp__spinner', 'cai-icon cai-icon--sm', 'Shown only while verifying.'],
+  ['cai-otp__resend', '<p>', 'The countdown and Resend code.'],
+  ['cai-otp__countdown', '<span>', 'The countdown text.'],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/CaielumIcons/glyphs.tsx', 'caielum/CaielumIcons/glyphs.tsx'),
+  source('packages/react/src/OtpInput/OtpInput.tsx', 'caielum/OtpInput/OtpInput.tsx'),
+  source('packages/react/src/OtpInput/index.ts', 'caielum/OtpInput/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/otp-input.css', 'otp-input.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { OtpInput } from './caielum/OtpInput';
+
+<OtpInput
+  prompt="Enter the code sent to +91 98220 00000."
+  onChangeNumber={editNumber}
+  onComplete={verify}
+  countdown="Resend in 23s"
+/>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = `${toHtml({ ...base, id: 'otp', message: EXPIRES })}\n\n${toScript()}`;
+---
+
+<DocsLayout
+  title="OTP input"
+  crumbs="Components"
+  lede="A six-digit one-time code, one digit to a box, with where it was sent and a way to send another."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Digits', value: 'Six, never masked' },
+        { label: 'Boxes', value: '56 · 52 · 44' },
+        { label: 'Autofill', value: 'one-time-code' },
+        { label: 'Script', value: 'A few lines on HTML pages' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <OtpPlayground client:load />
+
+  <Tabs label="OTP input documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">Match the field to the code people have to enter.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token, except the caret's height, which has none; it is drawn from
+        the scale tokens. The desktop sizes are shown.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 580 214"
+          role="img"
+          aria-label="An OTP input with three digits typed and its parts numbered. The table below lists each part's tokens."
+        >
+          <text x="96" y="40" font-family="Aspekta, sans-serif" font-size="15" fill="#5e5a56">
+            Enter the code sent to +91 98220 00000.
+          </text>
+          <text
+            x="406"
+            y="40"
+            font-family="Aspekta, sans-serif"
+            font-size="15"
+            font-weight="600"
+            fill="#133d63"
+            text-decoration="underline"
+          >
+            Change
+          </text>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <rect
+              x={92.5 + i * 68}
+              y="60.5"
+              width="55"
+              height="55"
+              rx="8"
+              fill="#fff"
+              stroke={i < 3 ? '#7e7974' : i === 3 ? '#133d63' : '#98928d'}
+              stroke-width={i === 3 ? 1.5 : 1}
+            />
+          ))}
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="22"
+            font-weight="600"
+            fill="#110f0e"
+            text-anchor="middle"
+          >
+            {['4', '8', '2'].map((d, i) => (
+              <text x={120 + i * 68} y="96">
+                {d}
+              </text>
+            ))}
+          </g>
+          <rect x="323.25" y="76" width="1.5" height="24" fill="#133d63"></rect>
+          <text
+            x="290"
+            y="158"
+            font-family="Aspekta, sans-serif"
+            font-size="14"
+            fill="#5e5a56"
+            text-anchor="middle"
+          >
+            The code expires in 10 minutes.
+          </text>
+          <text
+            x="290"
+            y="190"
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            fill="#5e5a56"
+            text-anchor="middle"
+          >
+            Resend in 23s
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M30 46V35H92M550 46V35H466M30 100V88H90M324 132V120M30 164V154H188M550 196V186H334"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [30, 56],
+              [550, 56],
+              [30, 110],
+              [324, 138],
+              [30, 174],
+              [550, 202],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of an OTP input: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        The seven Figma states, at the desktop size. Focus and filled are the field's own; the page
+        sets verifying, error and success as it checks the code.
+      </p>
+      <div class="otp-figures">
+        {states.map((state, i) => (
+          <figure>
+            <div class="otp-frame otp-frame--desktop">
+              <Fragment
+                set:html={toHtml({ ...state.cfg, id: `state-${i}` }, { focus: state.focus })}
+              />
+            </div>
+            <figcaption>
+              <b>{state.name}.</b> {state.text}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Three breakpoints</h2>
+      <p class="sub">
+        The size follows the screen, as Figma's Breakpoint does. In a space narrower than the row,
+        the boxes shrink and stay square, so the row never overflows.
+      </p>
+      <div class="otp-figures">
+        {breakpoints.map((bp) => (
+          <figure>
+            <div class={`otp-frame otp-frame--${bp.key}`}>
+              <Fragment
+                set:html={toHtml({ ...base, id: `bp-${bp.key}`, value: '482' }, { focus: true })}
+              />
+            </div>
+            <figcaption>
+              <b>{bp.name}.</b> {bp.text}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>How it behaves</h2>
+      <p class="sub">
+        What makes a code field feel right is none of it visible in the design. It is one real input
+        under the boxes, so all of this is the browser's own.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>SMS autofill</td>
+              <td class="desc">
+                <code>autocomplete="one-time-code"</code>: iOS and Android offer the code from the
+                message above the keyboard, and one tap fills every box.
+              </td>
+            </tr>
+            <tr>
+              <td>Paste</td>
+              <td class="desc">
+                A pasted code replaces what is there and spreads across the boxes. Spaces and dashes
+                are dropped, so "482 913" works.
+              </td>
+            </tr>
+            <tr>
+              <td>Typing</td>
+              <td class="desc">
+                Only digits go in, on a number pad (<code>inputmode="numeric"</code>). Each moves
+                the active box on; the last calls onComplete.
+              </td>
+            </tr>
+            <tr>
+              <td>Backspace</td>
+              <td class="desc">
+                Takes the last digit off and moves the active box back. The caret always stays after
+                the last digit, so the boxes never disagree with where typing goes.
+              </td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">
+                A digit rises 4px into its box over 150ms, borders fade between states, the caret
+                blinks and the spinner turns. With reduced motion, only the spinner moves, slowly.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real fields, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format. The pictures can be typed in.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: OtpInput keeps state, so put <code>'use client';</code> at the top
+              of the file that renders it. The spinner uses CaielumIcons.
+            </p>
+          </li>
+          <li>
+            <p>Import and render. The Verify a phone number recipe has the whole flow.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup and the script, which fills the boxes as the code is typed or pasted.
+              Checking the code is your page's; the Verify a phone number recipe shows how.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>OtpInput props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;input&gt;</code> attribute, such as <code>name</code> and{' '}
+        <code>autoFocus</code>. <code>className</code> goes on the wrapper. The ref points to the
+        input.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Modifiers go on the element named in the second column.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class or attribute</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>One field</td>
+              <td class="desc">
+                Screen readers meet a single text field holding the code, not six. The boxes are
+                hidden from them; they only draw what the field holds.
+              </td>
+            </tr>
+            <tr>
+              <td>Name</td>
+              <td class="desc">
+                The prompt names the field: "Enter the code sent to +91 98220 00000." With no
+                prompt, the label does, Verification code by default.
+              </td>
+            </tr>
+            <tr>
+              <td>Announcing</td>
+              <td class="desc">
+                The message line is a polite live region, so Checking the code, an error and
+                Verified are read out as they arrive. In the error state the field is also marked
+                invalid and described by the error.
+              </td>
+            </tr>
+            <tr>
+              <td>Change and Resend code</td>
+              <td class="desc">
+                Buttons, with 44px tap areas. Change is described by the prompt, so it is heard as
+                "Change, Enter the code sent to…". Resend code is offered at once on an error.
+              </td>
+            </tr>
+            <tr>
+              <td>Focus</td>
+              <td class="desc">
+                The active box takes a 1.5px border in the focus colour, 11.2:1 on white, and the
+                caret. In the error state the boxes stay red while focused.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">
+                Digits are 18.9:1, the prompt and message 6.8:1 and the error 5.2:1. Empty box
+                borders are 3.1:1 and filled ones 4.3:1. The success message is 4.2:1, under the
+                4.5:1 text needs; a token decision is open.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">
+                Every box is outlined, the active one in the highlight colour, and the links use the
+                link colour.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Typing, dropping non-digits, backspace, a full and a short paste, onComplete, a
+            controlled value, every status, disabled, the name, description and ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks in the default and error states.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>
+            SMS autofill on a real iPhone and Android phone, and a manual screen reader review.
+          </span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">
+        Override these on a container to restyle the fields inside it. The prompt and message also
+        use input.helper and input.error-text.
+      </p>
+      <TokenTable prefix="otp" groups={['box']} />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+    import { mirrorPseudoStates } from '../../components/page/pseudoStates';
+    import { enhance } from '../../components/otp/otpCode';
+    // The pictured fields fill their boxes as they are typed in, as the copied script makes them.
+    document.querySelectorAll('#overview .cai-otp, #examples .cai-otp').forEach(enhance);
+    // The pictures of focus use the docs-only pseudo classes.
+    mirrorPseudoStates();
+  </script>
+</DocsLayout>
