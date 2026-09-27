@@ -1740,6 +1740,49 @@
   line-height: 1.5;
 }
 
+/* Tooltip page: open ones are pinned open to show them. */
+.tt-open > .cai-tooltip {
+  translate: 0 0;
+  opacity: 1;
+  visibility: visible;
+}
+.pg-stage > .tt-line,
+.tt-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font: 400 16px/24px var(--cai-typography-body-family);
+  color: var(--cai-surface-text-primary);
+}
+.pg-stage:has(> .tt-line) {
+  /* Room for the bubble on every side. */
+  padding-block: 72px;
+}
+.tt-card-stage,
+.dd-stage:has(.tt-open) {
+  padding-block: 64px;
+}
+.tt-placements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 24px;
+}
+.tt-placements figure {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 56px;
+  margin: 0;
+  padding: 64px 16px 16px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+}
+.tt-placements figcaption {
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+
 /* OTP input page */
 .pg-stage:has(> .otp-frame) {
   grid-template-columns: minmax(0, 1fr);

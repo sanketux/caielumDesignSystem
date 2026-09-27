@@ -1,0 +1,207 @@
+/*
+ * Tooltip
+ *
+ * A short clarification of the control it points at, shown on hover and on keyboard focus. It
+ * never holds anything essential: touch screens have no hover, so on a phone nobody sees it.
+ *
+ * <span class="cai-tooltip-anchor">
+ *   <button class="cai-button …" type="button" aria-label="About ‘or similar’"
+ *           aria-describedby="tip-similar">…</button>
+ *   <span class="cai-tooltip" id="tip-similar" role="tooltip">Same category or better</span>
+ * </span>
+ *
+ * The trigger is a focusable control, and it is described by the tooltip, so a screen reader
+ * reads the tooltip after the control's name whether or not it is on screen.
+ *
+ * Placements: top (no modifier), --bottom, --left and --right, on the side of the trigger named.
+ * They are physical, as Figma's are, and never flip: pick one with room for the bubble. The bubble
+ * is as wide as its text up to 240, then wraps; there is no token for 240.
+ *
+ * Showing and hiding is CSS. A pointer resting on the trigger shows it after 400ms, so it does
+ * not flicker as the pointer passes over; keyboard focus shows it at once. The pointer can move
+ * onto the bubble without losing it. Escape hides it until the pointer leaves or focus moves,
+ * which takes a few lines of script: --dismissed on the anchor.
+ *
+ * Motion: it fades in while moving 4px towards the trigger, and fades out faster. With reduced
+ * motion it only fades.
+ */
+.cai-tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.cai-tooltip {
+  --_arrow-w: var(--cai-scale-10);
+  --_arrow-h: var(--cai-scale-6);
+  /* From the trigger to the bubble: the arrow and a 4 gap before its tip. */
+  --_offset: calc(var(--_arrow-h) + var(--cai-spacing-4));
+  --_shift: var(--cai-spacing-4);
+  --_from: 0 var(--_shift);
+
+  position: absolute;
+  bottom: calc(100% + var(--_offset));
+  left: 50%;
+  z-index: 10;
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: min(240px, calc(100vw - 2 * var(--cai-spacing-16)));
+  padding: var(--cai-spacing-8) var(--cai-spacing-12);
+  border-radius: var(--cai-radius-md);
+  background: var(--cai-tooltip-bg);
+  color: var(--cai-tooltip-fg);
+  font-family: var(--cai-typography-body-family);
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: break-word;
+  transform: translateX(-50%);
+  translate: var(--_from);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 100ms ease-out,
+    translate 100ms ease-out,
+    visibility 0s linear 100ms;
+}
+
+/* The arrow, on the side facing the trigger. */
+.cai-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--_arrow-w) / 2);
+  inline-size: var(--_arrow-w);
+  block-size: var(--_arrow-h);
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* Fills the gap to the trigger, so the pointer can cross it to the bubble. */
+.cai-tooltip::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  block-size: var(--_offset);
+}
+
+.cai-tooltip--bottom {
+  --_from: 0 calc(-1 * var(--_shift));
+
+  top: calc(100% + var(--_offset));
+  bottom: auto;
+}
+
+.cai-tooltip--bottom::after {
+  top: auto;
+  bottom: 100%;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.cai-tooltip--bottom::before {
+  top: auto;
+  bottom: 100%;
+}
+
+.cai-tooltip--left,
+.cai-tooltip--right {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.cai-tooltip--left {
+  --_from: var(--_shift) 0;
+
+  right: calc(100% + var(--_offset));
+  left: auto;
+}
+
+.cai-tooltip--right {
+  --_from: calc(-1 * var(--_shift)) 0;
+
+  left: calc(100% + var(--_offset));
+}
+
+.cai-tooltip--left::after,
+.cai-tooltip--right::after {
+  top: calc(50% - var(--_arrow-w) / 2);
+  inline-size: var(--_arrow-h);
+  block-size: var(--_arrow-w);
+}
+
+.cai-tooltip--left::after {
+  left: 100%;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.cai-tooltip--right::after {
+  right: 100%;
+  left: auto;
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+
+.cai-tooltip--left::before,
+.cai-tooltip--right::before {
+  top: 0;
+  bottom: 0;
+  block-size: auto;
+  inline-size: var(--_offset);
+}
+
+.cai-tooltip--left::before {
+  right: auto;
+  left: 100%;
+}
+
+.cai-tooltip--right::before {
+  right: 100%;
+  left: auto;
+}
+
+/* Hover only where there is a pointer that hovers, so a tap on a phone does not open it. */
+@media (hover: hover) {
+  .cai-tooltip-anchor:hover > .cai-tooltip {
+    translate: 0 0;
+    opacity: 1;
+    visibility: visible;
+    transition-duration: 150ms, 150ms, 0s;
+    transition-delay: 400ms;
+  }
+}
+
+.cai-tooltip-anchor:has(:focus-visible) > .cai-tooltip {
+  translate: 0 0;
+  opacity: 1;
+  visibility: visible;
+  transition-duration: 150ms, 150ms, 0s;
+  transition-delay: 0s;
+}
+
+/* Escape: hidden until the pointer leaves or focus moves. */
+.cai-tooltip-anchor.cai-tooltip-anchor--dismissed > .cai-tooltip {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-tooltip {
+    --_shift: 0px;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-tooltip {
+    outline: var(--cai-stroke-width-sm) solid CanvasText;
+  }
+
+  .cai-tooltip::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
