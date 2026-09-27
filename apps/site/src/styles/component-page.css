@@ -1531,6 +1531,16 @@
   padding: 16px;
 }
 
+/* Accordion page */
+.ac-stack {
+  display: grid;
+  gap: 8px;
+  width: min(560px, 100%);
+}
+.pg-stage:has(> .ac-stack) {
+  place-items: start center;
+}
+
 /* Select page */
 .sel-positions {
   display: flex;

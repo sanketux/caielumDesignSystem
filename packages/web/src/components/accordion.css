@@ -1,0 +1,158 @@
+/*
+ * Accordion
+ *
+ * A collapsible section for FAQ-style content: a title that opens and closes the text under it.
+ *
+ * <div class="cai-accordion">
+ *   <h3 class="cai-accordion__heading">
+ *     <button class="cai-accordion__trigger" type="button" id="price-trigger"
+ *             aria-expanded="false" aria-controls="price-panel">
+ *       <span class="cai-accordion__title">What is included in the price?</span>
+ *       <span class="cai-icon cai-icon--sm cai-accordion__caret" aria-hidden="true">…caret-down…</span>
+ *     </button>
+ *   </h3>
+ *   <div class="cai-accordion__panel" id="price-panel" role="region" aria-labelledby="price-trigger">
+ *     <div class="cai-accordion__inner">
+ *       <div class="cai-accordion__content">…</div>
+ *     </div>
+ *   </div>
+ * </div>
+ *
+ * The button's aria-expanded is the state: set it to "true" to open the section. On HTML pages a
+ * few lines of script flip it on click. The heading level suits the page; h3 is common.
+ * A bordered card at radius lg. It binds straight to surface tokens, as Figma does; there is no
+ * accordion token family.
+ *
+ * Motion: the content opens and closes by animating its height, and the caret turns over, both
+ * over 250ms. With reduced motion both change at once. There are no motion tokens yet.
+ */
+.cai-accordion {
+  --_motion: 250ms;
+  --_ease: cubic-bezier(0.2, 0, 0, 1);
+
+  box-sizing: border-box;
+  border-radius: var(--cai-radius-lg);
+  background: var(--cai-surface-bg-page);
+  /* The border is drawn inside, as Figma's inside stroke is, so a closed section is 56 tall. */
+  box-shadow: inset 0 0 0 var(--cai-border-thin) var(--cai-border-color-subtle);
+  color: var(--cai-surface-text-primary);
+  font-family: var(--cai-typography-body-family);
+}
+
+.cai-accordion__heading {
+  margin: 0;
+  font: inherit;
+}
+
+.cai-accordion__trigger {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--cai-spacing-12);
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--cai-spacing-16) var(--cai-spacing-16) var(--cai-spacing-16) var(--cai-spacing-20);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cai-accordion__title {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--cai-typography-body-md-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-body-md-line-height);
+  color: var(--cai-surface-text-primary);
+  overflow-wrap: break-word;
+}
+
+/* One caret, turned over when open: the same two pictures as Figma's caret-down and caret-up. */
+.cai-accordion__caret {
+  color: var(--cai-surface-icon-color-default);
+  transition: rotate var(--_motion) var(--_ease);
+}
+
+.cai-accordion__trigger[aria-expanded='true'] .cai-accordion__caret {
+  rotate: 180deg;
+}
+
+/* The ring goes round the whole card, which is what the button opens. */
+.cai-accordion:has(.cai-accordion__trigger:focus-visible) {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-lg);
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-accordion__trigger:focus-visible {
+  outline: none;
+}
+
+/* The height animates from nothing to the content's own, with no fixed height to guess.
+   Closed, the content is also hidden from screen readers and the keyboard, once it has shut. */
+.cai-accordion__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--_motion) var(--_ease),
+    visibility 0s linear var(--_motion);
+}
+
+.cai-accordion:has(.cai-accordion__trigger[aria-expanded='true']) .cai-accordion__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--_motion) var(--_ease),
+    visibility 0s;
+}
+
+.cai-accordion__inner {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.cai-accordion__content {
+  padding: 0 var(--cai-spacing-20) var(--cai-spacing-16);
+  font-size: var(--cai-typography-body-sm-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-sm-line-height);
+  color: var(--cai-surface-text-secondary);
+}
+
+/* The section's own spacing holds the text, so its first and last margins go. */
+.cai-accordion__content > :first-child {
+  margin-block-start: 0;
+}
+
+.cai-accordion__content > :last-child {
+  margin-block-end: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-accordion__caret,
+  .cai-accordion__panel,
+  .cai-accordion:has(.cai-accordion__trigger[aria-expanded='true']) .cai-accordion__panel {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-accordion {
+    outline: var(--cai-stroke-width-sm) solid CanvasText;
+    outline-offset: calc(-1 * var(--cai-stroke-width-sm));
+  }
+
+  .cai-accordion:has(.cai-accordion__trigger:focus-visible) {
+    outline: var(--cai-stroke-width-lg) solid Highlight;
+    outline-offset: var(--cai-stroke-width-lg);
+  }
+
+  .cai-accordion__caret {
+    color: ButtonText;
+  }
+}
