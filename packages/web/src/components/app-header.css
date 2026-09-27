@@ -1,0 +1,175 @@
+/*
+ * App header
+ *
+ * The bar across the top of a screen in the mobile app: a way back, the screen's title, and up to
+ * one text action and two icons. The brand's root screens show the logo instead of a title.
+ *
+ * <header class="cai-app-header">
+ *   <button type="button" class="cai-app-header__icon-button cai-app-header__back" aria-label="Back">
+ *     <span class="cai-icon cai-icon--lg" aria-hidden="true">…arrow-left…</span>
+ *   </button>
+ *   <h1 class="cai-app-header__title">Kerala backwaters</h1>
+ *   <div class="cai-app-header__actions">
+ *     <button type="button" class="cai-button cai-button--tertiary cai-button--sm">Share</button>
+ *     <button type="button" class="cai-app-header__icon-button" aria-label="Search">
+ *       <span class="cai-icon cai-icon--lg" aria-hidden="true">…</span>
+ *     </button>
+ *   </div>
+ * </header>
+ *
+ * Three types, as in Figma. Title and actions: the back button, the title, a Tertiary sm Button and
+ * a trailing icon. Title and icon: the same without the Button. Logo and icon: the logo in place of
+ * the title, in a <div class="cai-app-header__logo">, and no back button, because a logo screen is
+ * where you go back to. Two trailing icons is the most; a third belongs in the menu.
+ *
+ * The title fills the space and ends in an ellipsis, so the actions stay on screen. The icons are
+ * drawn 32 (CaielumIcons lg) but each button is 44 wide and the full 56 tall to tap.
+ *
+ * --elevated lifts it on elevation e1, for when the page scrolls under it; --sticky keeps it at the
+ * top. It pads itself clear of a phone's notch and rounded corners when the page uses
+ * viewport-fit=cover.
+ *
+ * Motion: the shadow fades in over 200ms, and an icon's pressed fill over 120ms. With reduced
+ * motion, both change at once.
+ */
+.cai-app-header {
+  --_shadow: 0 0 transparent;
+
+  display: flex;
+  align-items: center;
+  gap: var(--cai-spacing-12);
+  box-sizing: content-box;
+  block-size: var(--cai-scale-56);
+  padding-block: env(safe-area-inset-top, 0px) 0;
+  padding-inline: max(var(--cai-spacing-16), env(safe-area-inset-left, 0px))
+    max(var(--cai-spacing-16), env(safe-area-inset-right, 0px));
+  background: var(--cai-surface-bg-page);
+  /* The hairline divider is drawn inside, so the bar stays 56 tall. */
+  box-shadow:
+    inset 0 calc(-1 * var(--cai-stroke-width-xs)) 0 var(--cai-border-color-subtlest),
+    var(--_shadow);
+  color: var(--cai-surface-text-primary);
+  font-family: var(--cai-typography-body-family);
+  transition: box-shadow 200ms ease-out;
+}
+
+.cai-app-header--elevated {
+  --_shadow: var(--cai-elevation-e1);
+}
+
+.cai-app-header--sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.cai-app-header__title {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--cai-typography-heading-md-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-heading-md-line-height);
+  color: var(--cai-surface-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cai-app-header__logo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  block-size: var(--cai-scale-44);
+}
+
+/* The mark is 44 tall, whether it is the image itself or a link home around it. */
+.cai-app-header__logo > * {
+  display: flex;
+  block-size: 100%;
+}
+
+.cai-app-header__logo img,
+.cai-app-header__logo svg {
+  display: block;
+  block-size: 100%;
+  inline-size: auto;
+}
+
+/* Flush right, whether a title or a logo comes before it. */
+.cai-app-header__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--cai-spacing-12);
+  margin-inline-start: auto;
+}
+
+/* 44 wide and the header's full 56 tall to tap. The negative margins keep the 32 icon where Figma
+   draws it, 12 from its neighbours. */
+.cai-app-header__icon-button {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--cai-scale-44);
+  block-size: var(--cai-scale-56);
+  margin: 0 calc((var(--cai-scale-32) - var(--cai-scale-44)) / 2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cai-surface-icon-color-default);
+  cursor: pointer;
+}
+
+.cai-app-header__icon-button > .cai-icon {
+  border-radius: var(--cai-radius-md);
+  transition: background-color 120ms ease-out;
+}
+
+@media (hover: hover) {
+  .cai-app-header__icon-button:hover > .cai-icon {
+    background: var(--cai-button-tertiary-bg-hover);
+  }
+}
+
+.cai-app-header__icon-button:active > .cai-icon {
+  background: var(--cai-button-tertiary-bg-pressed);
+}
+
+/* The ring goes round the icon, not the tall tap area. Named in full so a page's own focus style
+   cannot add a second one. */
+.cai-app-header__icon-button:focus-visible {
+  outline: none;
+}
+
+.cai-app-header__icon-button:focus-visible > .cai-icon {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: var(--cai-stroke-width-lg);
+}
+
+/* Back points the way the page reads. */
+.cai-app-header__back:dir(rtl) > .cai-icon {
+  scale: -1 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-app-header,
+  .cai-app-header__icon-button > .cai-icon {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-app-header {
+    border-block-end: var(--cai-stroke-width-sm) solid CanvasText;
+  }
+
+  .cai-app-header__icon-button {
+    color: ButtonText;
+  }
+
+  .cai-app-header__icon-button:focus-visible > .cai-icon {
+    outline-color: Highlight;
+  }
+}
