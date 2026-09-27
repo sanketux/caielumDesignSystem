@@ -1,0 +1,73 @@
+/*
+ * Badge
+ *
+ * A short informational label, such as a trip's status or an offer. It cannot be clicked, so it
+ * has no hover, selected or disabled state: that absence is the point.
+ *
+ * <span class="cai-badge cai-badge--positive">
+ *   <span class="cai-icon cai-badge__icon" aria-hidden="true">…</span>
+ *   <span class="cai-badge__label">Confirmed</span>
+ * </span>
+ *
+ * Intents: neutral (no modifier), --info, --positive, --notice and --promotional. Promotional is
+ * the only filled one; the others are tinted. The icon is optional and decorative: the label
+ * carries the meaning. Keep labels to one to three words.
+ *
+ * One size, 24 tall. The label stops at 200 wide and ends in an ellipsis, so a bad string cannot
+ * break a card; a badge that truncates is a content problem. There is no token for 200.
+ */
+.cai-badge {
+  --_bg: var(--cai-badge-neutral-bg);
+  --_fg: var(--cai-badge-neutral-fg);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cai-spacing-4);
+  max-inline-size: 100%;
+  min-block-size: var(--cai-scale-24);
+  padding: var(--cai-spacing-4) var(--cai-spacing-10);
+  border-radius: var(--cai-radius-md);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--cai-typography-label-family);
+  font-size: var(--cai-typography-label-sm-size);
+  font-weight: var(--cai-typography-label-weight);
+  line-height: var(--cai-typography-label-sm-line-height);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.cai-badge--info {
+  --_bg: var(--cai-badge-info-bg);
+  --_fg: var(--cai-badge-info-fg);
+}
+
+.cai-badge--positive {
+  --_bg: var(--cai-badge-positive-bg);
+  --_fg: var(--cai-badge-positive-fg);
+}
+
+.cai-badge--notice {
+  --_bg: var(--cai-badge-notice-bg);
+  --_fg: var(--cai-badge-notice-fg);
+}
+
+.cai-badge--promotional {
+  --_bg: var(--cai-badge-promotional-bg);
+  --_fg: var(--cai-badge-promotional-fg);
+}
+
+.cai-badge__label {
+  min-inline-size: 0;
+  max-inline-size: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (forced-colors: active) {
+  .cai-badge {
+    outline: var(--cai-stroke-width-sm) solid CanvasText;
+    outline-offset: calc(-1 * var(--cai-stroke-width-sm));
+  }
+}

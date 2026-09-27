@@ -3,12 +3,16 @@
 import arrowLeft from '@phosphor-icons/core/regular/arrow-left.svg?raw';
 import arrowRight from '@phosphor-icons/core/regular/arrow-right.svg?raw';
 import calendarBlank from '@phosphor-icons/core/regular/calendar-blank.svg?raw';
+import clock from '@phosphor-icons/core/regular/clock.svg?raw';
 import envelopeSimple from '@phosphor-icons/core/regular/envelope-simple.svg?raw';
 import heart from '@phosphor-icons/core/regular/heart.svg?raw';
 import magnifyingGlass from '@phosphor-icons/core/regular/magnifying-glass.svg?raw';
 import mapPin from '@phosphor-icons/core/regular/map-pin.svg?raw';
 import plus from '@phosphor-icons/core/regular/plus.svg?raw';
+import sealCheck from '@phosphor-icons/core/regular/seal-check.svg?raw';
 import shareNetwork from '@phosphor-icons/core/regular/share-network.svg?raw';
+import star from '@phosphor-icons/core/regular/star.svg?raw';
+import tag from '@phosphor-icons/core/regular/tag.svg?raw';
 import trash from '@phosphor-icons/core/regular/trash.svg?raw';
 
 const glyph = (svg: string) => svg.replace(/^<svg[^>]*>|<\/svg>\s*$/g, '');
@@ -25,6 +29,10 @@ export const ICONS = {
   pin: { component: 'MapPin', glyph: glyph(mapPin) },
   calendar: { component: 'CalendarBlank', glyph: glyph(calendarBlank) },
   mail: { component: 'EnvelopeSimple', glyph: glyph(envelopeSimple) },
+  star: { component: 'Star', glyph: glyph(star) },
+  verified: { component: 'SealCheck', glyph: glyph(sealCheck) },
+  clock: { component: 'Clock', glyph: glyph(clock) },
+  tag: { component: 'Tag', glyph: glyph(tag) },
 } as const;
 
 export type IconKey = keyof typeof ICONS;

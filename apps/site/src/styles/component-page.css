@@ -1567,6 +1567,53 @@
   color: var(--site-quiet);
 }
 
+/* Badge page */
+.bd-stage {
+  display: grid;
+  place-items: center;
+  transform: scale(1.5);
+}
+.bd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bd-figures {
+  display: grid;
+  gap: 20px;
+}
+.bd-figures figure {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 0;
+}
+.bd-figures figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--site-quiet);
+}
+.bd-card {
+  display: grid;
+  gap: 10px;
+  width: min(320px, 100%);
+  padding: 16px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+  background: #fff;
+}
+.bd-card h4 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+}
+.bd-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--site-quiet);
+}
+
 /* OTP input page */
 .pg-stage:has(> .otp-frame) {
   grid-template-columns: minmax(0, 1fr);
