@@ -1,0 +1,730 @@
+---
+import '../../styles/component-page.css';
+import AccordionPlayground from '../../components/accordion/AccordionPlayground';
+import {
+  FAQ,
+  toHtml,
+  toReact,
+  toScript,
+  type AccordionConfig,
+} from '../../components/accordion/accordionCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import { display, token } from '../../components/foundations/tokens';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+// Every picture on the page works, so each gets its own ids.
+let pictures = 0;
+const picture = (cfg: AccordionConfig) => {
+  const key = `p${++pictures}`;
+  return toHtml(
+    { ...cfg, items: cfg.items.map((item) => ({ ...item, id: `${item.id}-${key}` })) },
+    { pseudo: true },
+  );
+};
+const one = (open = false) => ({ items: [{ ...FAQ[0]!, open }] });
+const faq: AccordionConfig = { items: FAQ.map((item, i) => ({ ...item, open: i === 0 })) };
+const single: AccordionConfig = { ...faq, single: true };
+const closed: AccordionConfig = { items: FAQ };
+
+const choose = [
+  {
+    name: 'Accordion',
+    text: 'Answers people may want, but most will not need, such as an FAQ under a trip.',
+    stage: picture(one()),
+  },
+  {
+    name: 'Show it on the page',
+    text: 'Anything most people need, such as the price or what is included in a tier. Do not make them open it.',
+    stage: '<div class="soon-stage">Plain text</div>',
+  },
+  {
+    name: 'Segmented control',
+    text: 'Switching between versions of the same content, where one is always shown.',
+    stage: '<a class="soon-stage" href="/components/segmented-control/">Segmented control</a>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: picture(closed),
+    text: 'Write each title as the question people are asking.',
+  },
+  {
+    kind: 'dont',
+    stage: picture({
+      items: [
+        { id: 'more', title: 'More information', body: FAQ[0]!.body },
+        { id: 'details', title: 'Details', body: FAQ[1]!.body },
+      ],
+    }),
+    text: 'Vague titles make people open every section to find the one they want.',
+  },
+  {
+    kind: 'do',
+    stage: picture(one(true)),
+    text: 'Keep each answer to a paragraph or two.',
+  },
+  {
+    kind: 'dont',
+    stage: picture({
+      items: [{ id: 'price', title: 'See the price', body: 'Standard ₹22,400 · Deluxe ₹28,600' }],
+    }),
+    text: 'Never hide the price. It is a decision people make first, so it belongs on the page.',
+  },
+] as const;
+
+const motion = [
+  ['Content', 'Opens and closes by animating its height, from nothing to its own.', '250ms'],
+  ['Caret', 'Turns over, from pointing down to pointing up.', '250ms'],
+  ['Reduced motion', 'Both change at once.', '—'],
+] as const;
+
+const recipes = [
+  {
+    title: 'An FAQ',
+    text: 'Sections open and close on their own. The first starts open, so the answer to the most common question is already showing.',
+    stage: picture(faq),
+    react: toReact(faq),
+    html: [toHtml(faq), toScript(faq)].join('\n\n'),
+  },
+  {
+    title: 'One at a time',
+    text: 'Opening a section closes the others, for a short list where one answer at a time is easier to read.',
+    stage: picture(single),
+    react: toReact(single),
+    html: [toHtml(single), toScript(single)].join('\n\n'),
+  },
+  {
+    title: 'A single section',
+    text: 'On its own, for one piece of extra detail under a form or a price.',
+    stage: picture(one()),
+    react: toReact(one()),
+    html: [toHtml(one()), toScript(one())].join('\n\n'),
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Card',
+    specs: [
+      { property: 'Fill', token: 'surface.bg.page' },
+      { property: 'Border, inside', token: 'border.thin' },
+      { property: 'Border colour', token: 'border-color.subtle' },
+      { property: 'Corner radius', token: 'radius.lg' },
+    ],
+  },
+  {
+    name: 'Header',
+    note: 'The button that opens it',
+    specs: [
+      { property: 'Padding, top, right and bottom', token: 'spacing.16' },
+      { property: 'Padding, left', token: 'spacing.20' },
+      { property: 'Title size', token: 'typography.body.md.size' },
+      { property: 'Title colour', token: 'surface.text.primary' },
+      { property: 'Focus ring', token: 'border-color.focus' },
+    ],
+  },
+  {
+    name: 'Caret',
+    specs: [
+      { property: 'Size', value: 'CaielumIcons sm, 20' },
+      { property: 'Colour', token: 'surface.icon.color.default' },
+    ],
+  },
+  {
+    name: 'Content',
+    note: 'Shown when open',
+    specs: [
+      { property: 'Padding, sides', token: 'spacing.20' },
+      { property: 'Padding, bottom', token: 'spacing.16' },
+      { property: 'Text size', token: 'typography.body.sm.size' },
+      { property: 'Text colour', token: 'surface.text.secondary' },
+    ],
+  },
+];
+
+const surfaceTokens = [
+  'surface.bg.page',
+  'border-color.subtle',
+  'surface.text.primary',
+  'surface.text.secondary',
+  'surface.icon.color.default',
+  'border-color.focus',
+].map((name) => ({ name, t: token(name) }));
+
+const props = [
+  [
+    'title',
+    'ReactNode',
+    '—',
+    'The question or heading. It is the button that opens the section.',
+    true,
+  ],
+  ['children', 'ReactNode', '—', 'The content shown when open.', true],
+  ['open', 'boolean', '—', 'Open, when you control it. Pair with onOpenChange.'],
+  ['defaultOpen', 'boolean', 'false', 'Open to start with, when the section keeps its own state.'],
+  ['onOpenChange', '(open: boolean) => void', '—', 'Called when the title is pressed.'],
+  [
+    'headingLevel',
+    '2 | 3 | 4 | 5 | 6',
+    '3',
+    "The title's heading level, to fit the page's outline.",
+  ],
+  ['id', 'string', 'made up', 'Also the start of the button and content ids.'],
+] as const;
+
+const classes = [
+  ['cai-accordion', '<div>', 'The card.', true],
+  [
+    'cai-accordion__heading',
+    '<h2>–<h6>',
+    'Holds the button, so the title is in the page outline.',
+    true,
+  ],
+  [
+    'cai-accordion__trigger',
+    '<button aria-expanded aria-controls>',
+    'Opens and closes it. aria-expanded="true" is the open state.',
+    true,
+  ],
+  ['cai-accordion__title', '<span>', 'The title text.', true],
+  ['cai-accordion__caret', 'cai-icon cai-icon--sm', 'The caret. It turns over when open.', true],
+  [
+    'cai-accordion__panel',
+    '<div role="region" aria-labelledby>',
+    'The content, which animates its height.',
+    true,
+  ],
+  ['cai-accordion__inner', '<div>', 'Clips the content while it opens and closes.', true],
+  ['cai-accordion__content', '<div>', 'The text, with its padding.', true],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/CaielumIcons/glyphs.tsx', 'caielum/CaielumIcons/glyphs.tsx'),
+  source('packages/react/src/Accordion/Accordion.tsx', 'caielum/Accordion/Accordion.tsx'),
+  source('packages/react/src/Accordion/index.ts', 'caielum/Accordion/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/accordion.css', 'accordion.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { Accordion } from './caielum/Accordion';
+
+<Accordion title="What is included in the price?">
+  <p>Accommodation as per your selected tier, meals shown in the day plan…</p>
+</Accordion>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = [toHtml(one()), toScript(one())].join('\n\n');
+---
+
+<DocsLayout
+  title="Accordion"
+  crumbs="Components"
+  lede="A collapsible section for FAQ-style content: a question that opens the answer under it."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="No product use yet"
+      facts={[
+        { label: 'Closed', value: '56 tall' },
+        { label: 'Corner radius', value: 'radius.lg' },
+        { label: 'Tokens', value: 'Surface tokens, no family of its own' },
+        { label: 'Script', value: 'React, or a few lines on HTML pages' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <AccordionPlayground client:load />
+
+  <Tabs label="Accordion documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">
+        An accordion hides content until people ask for it. Only hide what most people can skip.
+        Nothing in the product uses it yet: the itinerary uses day pills.
+      </p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token. It binds straight to surface tokens, as Figma does.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 560 190"
+          role="img"
+          aria-label="An open accordion with its four parts numbered. The table below lists each part's tokens."
+        >
+          <rect
+            x="60.5"
+            y="30.5"
+            width="440"
+            height="140"
+            rx="12"
+            fill="#fff"
+            stroke="#e8e3de"
+          ></rect>
+          <text
+            x="80"
+            y="64"
+            font-family="Aspekta, sans-serif"
+            font-size="16"
+            font-weight="600"
+            fill="#110f0e"
+          >
+            What is included in the price?
+          </text>
+          <path
+            d="M470 62l6-6 6 6"
+            fill="none"
+            stroke="#110f0e"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <text font-family="Aspekta, sans-serif" font-size="14" fill="#5e5a56">
+            <tspan x="80" y="104">
+              Accommodation as per your selected tier, meals
+            </tspan>
+            <tspan x="80" y="126">
+              shown in the day plan, all transfers and
+            </tspan>
+            <tspan x="80" y="148">
+              sightseeing by private vehicle.
+            </tspan>
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M36 150H58M36 58H78M476 20V52M500 118H522"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [24, 150],
+              [24, 58],
+              [476, 12],
+              [534, 118],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="11" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of an accordion: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        Collapsed and expanded, the two Figma variants, and keyboard focus, which is added here.
+        These work: press a title.
+      </p>
+      <div class="sg-figures">
+        <figure>
+          <Fragment set:html={picture(one())} />
+          <figcaption>Collapsed: 56 tall, the caret pointing down.</figcaption>
+        </figure>
+        <figure>
+          <Fragment set:html={picture(one(true))} />
+          <figcaption>Expanded: the content under the title, the caret pointing up.</figcaption>
+        </figure>
+        <figure>
+          <Fragment set:html={picture({ ...one(), focus: true })} />
+          <figcaption>Keyboard focus: the ring goes round the whole card.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>Motion</h2>
+      <p class="sub">
+        As the Figma spec asks, the collapse animates height. The easing,{' '}
+        <code>cubic-bezier(0.2, 0, 0, 1)</code>, starts quickly and settles gently. There are no
+        motion tokens yet; the values live in accordion.css.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>What moves</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            {motion.map(([part, what, duration]) => (
+              <tr>
+                <td>{part}</td>
+                <td class="desc">{what}</td>
+                <td>{duration === '—' ? duration : <code>{duration}</code>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real accordions, rendered with the shipped stylesheet. They work.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Accordion keeps its open state, so the file that renders it needs{' '}
+              <code>'use client';</code>. The package build adds it for you. The caret uses
+              CaielumIcons.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the markup and the script. The title is a real button, so the keyboard works;
+              the script flips its <code>aria-expanded</code>, and the stylesheet opens the section
+              to match.
+            </p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Accordion props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;div&gt;</code> attribute. The ref points to the card.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' || def === 'made up' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes and attributes</h2>
+      <p class="sub">For HTML and PHP pages. The button's aria-expanded is the state.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">
+        The title is a real button inside a heading, as the Figma spec asks, so the browser provides
+        this.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key or action</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="kbd">Tab</span>
+              </td>
+              <td class="desc">
+                Moves to each title in turn, then into an open section's content. Closed content is
+                skipped.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="kbd">Enter</span> <span class="kbd">Space</span>
+              </td>
+              <td class="desc">Opens or closes the section.</td>
+            </tr>
+            <tr>
+              <td>Headings</td>
+              <td class="desc">
+                Screen reader users can jump between titles by heading, at the level you set.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Name and state</td>
+              <td class="desc">
+                The title, then button, then expanded or collapsed. The open content is a region
+                named by its title.
+              </td>
+            </tr>
+            <tr>
+              <td>Closed content</td>
+              <td class="desc">
+                Hidden from screen readers and the keyboard once it has shut, not only drawn at no
+                height.
+              </td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">With reduced motion, sections open and close at once.</td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">The card is outlined, with a system focus ring.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            The heading and button, aria-expanded and aria-controls, the region, mouse and keyboard,
+            defaultOpen, one at a time, heading level and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks closed and open.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">
+        As in Figma, the accordion has no token family of its own: it has no states to override, so
+        it uses these surface tokens directly.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {surfaceTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+    // The pictures on this page work: each title opens its own section.
+    document.querySelectorAll<HTMLButtonElement>('.cai-accordion__trigger').forEach((button) => {
+      if (button.closest('.playground')) return;
+      button.addEventListener('click', () => {
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(open));
+      });
+    });
+  </script>
+</DocsLayout>

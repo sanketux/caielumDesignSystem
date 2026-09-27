@@ -1,3 +1,4 @@
+export * from './Accordion';
 export * from './BottomSheet';
 export * from './Button';
 export * from './CaielumIcons';
