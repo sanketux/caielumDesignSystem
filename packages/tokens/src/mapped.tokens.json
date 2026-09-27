@@ -1359,6 +1359,11 @@
       "$value": "{color.primary.800}",
       "$description": "Inline link on hover."
     },
+    "visited": {
+      "$type": "color",
+      "$value": "{color.primary.1000}",
+      "$description": "Inline link to a page already visited."
+    },
     "disabled": {
       "$type": "color",
       "$value": "{color.neutral.500}",

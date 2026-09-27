@@ -7,6 +7,7 @@ export * from './CaielumIcons';
 export * from './Checkbox';
 export * from './Chip';
 export * from './InputField';
+export * from './Link';
 export * from './Radio';
 export * from './SegmentedControl';
 export * from './Select';
