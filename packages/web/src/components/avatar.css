@@ -1,0 +1,79 @@
+/*
+ * Avatar
+ *
+ * A person, shown as a photo or, without one, their initials on a sky tint. It is a picture of
+ * someone, not a control: to open their profile, put it inside the link or button that does.
+ *
+ * <span class="cai-avatar cai-avatar--md" role="img" aria-label="Sanket Patil">
+ *   <span class="cai-avatar__initials" aria-hidden="true">SP</span>
+ *   <img class="cai-avatar__image" src="/people/sanket.jpg" alt="">
+ * </span>
+ *
+ * The name is the avatar's label, so the initials and the photo are hidden from screen readers
+ * and the photo's alt is empty. Where the name is already written beside it, the avatar says it
+ * twice: drop the role and label and add aria-hidden="true" instead.
+ *
+ * The initials are always there and the photo, when there is one, covers them. While it loads,
+ * and if it fails and a line of script removes it, the initials show.
+ *
+ * Sizes: sm 32 (no modifier), --md 40 and --lg 56. Initials are two letters: three overflow sm.
+ *
+ * The fill is Figma's: a 45° gradient from sky 300 to sky 50. Figma binds it to those two
+ * primitives rather than to avatar.bg, which is its flat colour underneath.
+ */
+.cai-avatar {
+  --_size: var(--cai-scale-32);
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--_size);
+  block-size: var(--_size);
+  overflow: hidden;
+  border-radius: var(--cai-radius-full);
+  background-color: var(--cai-avatar-bg);
+  background-image: linear-gradient(45deg, var(--cai-color-sky-300), var(--cai-color-sky-50) 75%);
+  box-shadow: var(--cai-elevation-e2);
+  color: var(--cai-avatar-fg);
+  font-family: var(--cai-typography-label-family);
+  font-size: var(--cai-typography-label-sm-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-label-sm-line-height);
+  vertical-align: middle;
+  user-select: none;
+}
+
+.cai-avatar--md {
+  --_size: var(--cai-scale-40);
+}
+
+.cai-avatar--lg {
+  --_size: var(--cai-scale-56);
+
+  font-family: var(--cai-typography-body-family);
+  font-size: var(--cai-typography-body-md-size);
+  line-height: var(--cai-typography-body-md-line-height);
+}
+
+.cai-avatar__initials {
+  white-space: nowrap;
+}
+
+/* Covers the initials, cropped to the circle. */
+.cai-avatar__image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* The fill goes, so the circle is outlined in the text colour. */
+@media (forced-colors: active) {
+  .cai-avatar {
+    outline: var(--cai-stroke-width-sm) solid CanvasText;
+    outline-offset: calc(-1 * var(--cai-stroke-width-sm));
+  }
+}

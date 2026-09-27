@@ -66,6 +66,7 @@ export const nav: NavGroup[] = [
       { label: 'Accordion', href: '/components/accordion/', sections: componentSections },
       { label: 'Alert', href: '/components/alert/', sections: componentSections },
       { label: 'App header', href: '/components/app-header/', sections: componentSections },
+      { label: 'Avatar', href: '/components/avatar/', sections: componentSections },
       { label: 'Badge', href: '/components/badge/', sections: componentSections },
       { label: 'OTP input', href: '/components/otp-input/', sections: componentSections },
     ],

@@ -1,6 +1,7 @@
 export * from './Accordion';
 export * from './Alert';
 export * from './AppHeader';
+export * from './Avatar';
 export * from './Badge';
 export * from './BottomSheet';
 export * from './Button';

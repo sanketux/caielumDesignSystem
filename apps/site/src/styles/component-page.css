@@ -1673,6 +1673,73 @@
   color: var(--site-quiet);
 }
 
+/* Avatar page */
+.pg-stage > .av-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-inline-size: 100%;
+  /* Zoom rather than scale, so a long name wraps inside the stage instead of spilling out. */
+  zoom: 1.5;
+}
+.av-name {
+  overflow-wrap: anywhere;
+  font: 600 16px/24px var(--cai-typography-body-family);
+  color: var(--cai-surface-text-primary);
+}
+.av-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.av-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  align-items: center;
+  justify-items: center;
+  gap: 16px 32px;
+}
+.av-sizes span.av-size-label {
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+.av-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: start;
+}
+.av-person b {
+  display: block;
+  font: 600 16px/24px var(--cai-typography-body-family);
+  color: var(--cai-surface-text-primary);
+}
+.av-person small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--site-quiet);
+}
+.av-quote {
+  margin: 0;
+  box-sizing: border-box;
+  display: grid;
+  gap: 16px;
+  width: min(360px, 100%);
+  padding: 20px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+  background: #fff;
+}
+.av-quote blockquote {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
 /* OTP input page */
 .pg-stage:has(> .otp-frame) {
   grid-template-columns: minmax(0, 1fr);
