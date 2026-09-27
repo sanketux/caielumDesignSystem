@@ -197,6 +197,7 @@
 
 .cai-bottom-sheet__close {
   position: relative;
+  box-sizing: border-box;
   display: inline-grid;
   flex-shrink: 0;
   place-items: center;
@@ -204,9 +205,9 @@
   block-size: var(--cai-scale-36);
   margin: 0;
   padding: 0;
-  border: 0;
+  border: var(--cai-border-thin) dashed var(--cai-border-color-strongest);
   border-radius: var(--cai-radius-full);
-  background: transparent;
+  background: var(--cai-surface-bg-sunken);
   color: var(--cai-dialog-close-icon);
   cursor: pointer;
 }
@@ -216,12 +217,6 @@
   content: '';
   position: absolute;
   inset: calc((var(--cai-scale-36) - var(--cai-scale-44)) / 2);
-}
-
-@media (hover: hover) {
-  .cai-bottom-sheet__close:hover {
-    background: var(--cai-dialog-close-bg-hover);
-  }
 }
 
 /* Named in full so a page's own focus style cannot add a second ring. */
@@ -235,7 +230,6 @@
   position: absolute;
   inset-block-start: var(--_top);
   inset-inline-end: var(--cai-spacing-16);
-  background: var(--cai-dialog-bg);
 }
 
 .cai-bottom-sheet__close--hidden:not(:focus-visible) {
