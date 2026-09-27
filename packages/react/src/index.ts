@@ -5,6 +5,7 @@ export * from './BottomSheet';
 export * from './Button';
 export * from './CaielumIcons';
 export * from './Checkbox';
+export * from './Chip';
 export * from './InputField';
 export * from './Radio';
 export * from './SegmentedControl';
