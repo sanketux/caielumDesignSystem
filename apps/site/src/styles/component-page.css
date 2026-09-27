@@ -2110,3 +2110,177 @@
     display: block;
   }
 }
+
+/* Scrim page. Docs only: a frame is the containing block for its scrim, which on a page covers
+   the whole window, and a scrim inside a frame does not stop the docs page scrolling. */
+:root:has(.sc-frame .cai-scrim:not([hidden])) {
+  overflow: visible;
+}
+.pg-stage > .sc-frame {
+  display: block;
+  width: min(360px, 100%);
+  height: 380px;
+}
+.sc-frame {
+  position: relative;
+  display: block;
+  width: min(320px, 100%);
+  height: 260px;
+  overflow: hidden;
+  contain: layout paint;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 16px;
+  background: #fff;
+  text-align: start;
+}
+.sc-frame--tablet {
+  width: min(300px, 100%);
+  height: 390px;
+}
+.sc-frame--desktop {
+  width: min(460px, 100%);
+  height: 320px;
+}
+.sc-frame--phone {
+  width: min(190px, 100%);
+  height: 400px;
+}
+.sc-page {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  font: 400 14px/20px var(--cai-typography-body-family);
+  color: var(--cai-surface-text-primary);
+}
+.sc-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.sc-page-head b {
+  font: 600 18px/24px var(--cai-typography-heading-family);
+}
+.sc-chip {
+  padding: 4px 12px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.sc-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+}
+.sc-card b,
+.sc-card small {
+  display: block;
+}
+.sc-card small {
+  color: var(--cai-surface-text-secondary);
+}
+.sc-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: linear-gradient(45deg, var(--cai-color-sky-300), var(--cai-color-teal-200));
+}
+.sc-panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 101;
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  width: min(240px, 80%);
+  padding: 16px;
+  background: #fff;
+  box-shadow: var(--cai-elevation-e2);
+  transition:
+    translate 250ms cubic-bezier(0.2, 0, 0, 1),
+    display 250ms allow-discrete;
+}
+.sc-panel[hidden] {
+  display: none;
+  translate: 100% 0;
+}
+@starting-style {
+  .sc-panel:not([hidden]) {
+    translate: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-panel {
+    transition: none;
+  }
+}
+.sc-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 16px/24px var(--cai-typography-body-family);
+}
+.sc-line {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--cai-color-neutral-200);
+}
+.sc-line--short {
+  width: 60%;
+}
+.sc-card-stage {
+  padding: 16px;
+}
+.sc-card-stage .sc-frame {
+  width: 100%;
+  height: 200px;
+}
+.anatomy--frame {
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+/* Stand-ins for a dialog and a menu in the still pictures. */
+.sc-dialog {
+  position: absolute;
+  inset: 30% 12% auto;
+  z-index: 101;
+  height: 90px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--cai-elevation-e2);
+}
+.sc-menu {
+  position: absolute;
+  top: 52px;
+  right: 16px;
+  z-index: 101;
+  width: 130px;
+  height: 96px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--cai-elevation-e2);
+}
+.sc-breakpoints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px;
+}
+.sc-breakpoints figure {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.sc-breakpoints figcaption {
+  font-size: 13px;
+  color: var(--site-quiet);
+}

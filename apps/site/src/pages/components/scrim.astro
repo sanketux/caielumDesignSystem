@@ -1,0 +1,501 @@
+---
+import '../../styles/component-page.css';
+import ScrimPlayground from '../../components/scrim/ScrimPlayground';
+import { panelHtml, toHtml, toReact, toScript } from '../../components/scrim/scrimCode';
+import { display, token } from '../../components/foundations/tokens';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+/** The playground's page in miniature, as HTML, for the still pictures. */
+const miniPage = (cards = 3) =>
+  `<div class="sc-page"><div class="sc-page-head"><b>Kerala packages</b><span class="sc-chip">Filters</span></div>${[
+    'Backwaters &amp; Hills Escape',
+    'Munnar Tea Trails',
+    'Alleppey Houseboat',
+  ]
+    .slice(0, cards)
+    .map(
+      (name) =>
+        `<div class="sc-card"><span class="sc-thumb"></span><span><b>${name}</b><small>7 nights · from ₹48,000</small></span></div>`,
+    )
+    .join('')}</div>`;
+
+const panel = (title = 'Filters') =>
+  `<aside class="sc-panel" aria-label="${title}"><div class="sc-panel-head"><b>${title}</b></div><span class="sc-line"></span><span class="sc-line sc-line--short"></span><span class="sc-line"></span></aside>`;
+
+/** A still frame: the page, then whatever sits over it. */
+const frame = (over: string, size = '') =>
+  `<div class="sc-frame${size ? ` sc-frame--${size}` : ''}" aria-hidden="true">${miniPage()}${over}</div>`;
+
+const scrim = toHtml({ open: true });
+
+const choose = [
+  {
+    name: 'Dialog or Bottom sheet',
+    text: 'Most modal surfaces. Each is a <dialog> that draws this same scrim as its backdrop.',
+    stage: frame(`${scrim}<div class="sc-dialog"></div>`),
+  },
+  {
+    name: 'Scrim',
+    text: 'A modal surface that cannot be a <dialog>, such as a side panel of filters.',
+    stage: frame(`${scrim}${panel()}`),
+  },
+  {
+    name: 'No scrim',
+    text: 'Menus, tooltips and toasts. They leave the page usable, so it is not dimmed.',
+    stage: frame('<div class="sc-menu"></div>'),
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: frame(`${scrim}${panel()}`),
+    text: 'Dim the page behind a surface someone must finish or close before going on.',
+  },
+  {
+    kind: 'dont',
+    stage: frame(`${scrim}<div class="sc-menu"></div>`),
+    text: 'Dim it for a menu or a toast. They leave the page usable, so it should look usable.',
+  },
+  {
+    kind: 'do',
+    stage: frame(`${scrim}${panel('Sort')}`),
+    text: 'One scrim. A second surface replaces the first, or sits on the same scrim.',
+  },
+  {
+    kind: 'dont',
+    stage: frame(`${scrim}${panel()}${scrim}<div class="sc-dialog"></div>`),
+    text: 'Stack scrims. Each one darkens the page again, until it reads as a new page.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'A side panel of filters',
+    text: 'The scrim goes first, then the panel. A click on the scrim closes it, as the filters are applied at once and nothing is lost.',
+    stage: frame(`${scrim}${panel()}`),
+    react: toReact({ open: true, dismissible: true }),
+    html: `${panelHtml({ open: false, dismissible: true })}\n\n${toScript({ dismissible: true })}`,
+  },
+  {
+    title: 'A panel someone could lose work in',
+    text: 'A form half filled in: the scrim does not close it, so a stray click keeps the answers. Escape and the panel’s own buttons still do.',
+    stage: frame(`${scrim}${panel('Traveller details')}`),
+    react: toReact({ open: true, dismissible: false }),
+    html: `${panelHtml({ open: false, dismissible: false })}\n\n${toScript({ dismissible: false })}`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Scrim',
+    specs: [
+      { property: 'Fill', token: 'surface.bg.scrim' },
+      { property: 'Covers', value: 'The whole window' },
+      { property: 'Layer', value: 'z-index 100, under the surface' },
+      { property: 'Fade in', value: '200ms' },
+      { property: 'Fade out', value: '150ms' },
+    ],
+  },
+];
+
+const props = [
+  [
+    'open',
+    'boolean',
+    'true',
+    'Showing. While closed it stays in the page, hidden, so it can fade out.',
+  ],
+  [
+    'onDismiss',
+    '() => void',
+    '—',
+    'Called when the scrim is clicked, to close the surface in front of it. Leave it out when a stray click could lose someone’s work.',
+  ],
+] as const;
+
+const classes = [
+  ['cai-scrim', '<div aria-hidden="true">', 'The scrim. Add hidden to hide it.', true],
+] as const;
+
+const usedTokens = ['surface.bg.scrim', 'color.scrim'].map((name) => ({ name, t: token(name) }));
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/Scrim/Scrim.tsx', 'caielum/Scrim/Scrim.tsx'),
+  source('packages/react/src/Scrim/index.ts', 'caielum/Scrim/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/scrim.css', 'scrim.css')];
+const usage = `import { Scrim } from './caielum/Scrim';
+
+<Scrim open={open} onDismiss={() => setOpen(false)} />`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+---
+
+<DocsLayout
+  title="Scrim"
+  crumbs="Components"
+  lede="The dimmed layer behind a modal surface. The page stays legible as context, but out of reach."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Fill', value: 'Warm near-black, 60%' },
+        { label: 'Covers', value: 'The whole window' },
+        { label: 'Motion', value: 'Fades in 200ms, out 150ms' },
+        { label: 'Script', value: 'The surface’s, not the scrim’s' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <ScrimPlayground client:load />
+
+  <Tabs label="Scrim documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">A scrim says the page behind is out of reach until the surface closes.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented sc-card-stage" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">One layer, the size of the window, in one colour.</p>
+      <div class="anatomy anatomy--frame" set:html={frame(scrim, 'desktop')} />
+      <AnatomySpec parts={anatomy} caption="Anatomy of a scrim: its token and values." />
+    </div>
+
+    <div>
+      <h2>Every breakpoint</h2>
+      <p class="sub">
+        Figma has one per breakpoint, at real device sizes. In code it is one class that covers the
+        window at any size.
+      </p>
+      <div class="sc-breakpoints">
+        {[
+          ['Phone', 'phone'],
+          ['Tablet', 'tablet'],
+          ['Desktop', 'desktop'],
+        ].map(([name, size]) => (
+          <figure>
+            <Fragment set:html={frame(scrim, size)} />
+            <figcaption>{name}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real scrims, rendered with the shipped stylesheet, each inside a frame.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Render it outside any element with a transform, filter or contain, which would stop it
+              covering the window.
+            </p>
+          </li>
+          <li>
+            <p>Render it just before the surface it sits behind.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>Put the scrim just before the surface, both hidden until opened.</p>
+            <CodeBlock code={panelHtml({ open: false, dismissible: true })} lang="html" />
+          </li>
+          <li>
+            <p>
+              Open and close them together. The script makes the page inert, moves focus in and
+              back, and closes on Escape.
+            </p>
+            <CodeBlock code={toScript({ dismissible: true })} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Scrim props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;div&gt;</code> attribute, such as a <code>style</code> with
+        another z-index. The ref points to the scrim.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">For HTML and PHP pages.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">
+                Nothing: the scrim is hidden from screen readers. What they need to know is that the
+                page behind is out of reach, which the surface says with aria-modal and the inert
+                page.
+              </td>
+            </tr>
+            <tr>
+              <td>The page behind</td>
+              <td class="desc">
+                Dimming only looks out of reach. Make the page inert while the surface is open, so
+                it cannot be tabbed to or clicked; a &lt;dialog&gt; does this itself.
+              </td>
+            </tr>
+            <tr>
+              <td>Closing</td>
+              <td class="desc">
+                A click on the scrim is a shortcut, never the only way. Escape and a close button
+                always work, and focus goes back to what opened the surface.
+              </td>
+            </tr>
+            <tr>
+              <td>Scrolling</td>
+              <td class="desc">The page behind does not scroll while a scrim is showing.</td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">
+                It fades in over 200ms and out over 150ms. With reduced motion it appears and goes
+                at once.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">It keeps its dimming, so the page still reads as behind.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Hidden from screen readers, open and closed, closing on a click, a click that keeps it
+            open, other props and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on a showing scrim.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">
+        The scrim, Dialog's and Bottom sheet's backdrops all use surface.bg.scrim, at 60%. Figma's
+        Scrim component binds color.scrim, at 55%; code keeps 60%.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usedTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
