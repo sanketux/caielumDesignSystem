@@ -81,7 +81,7 @@ export function optionHtml(props: Parameters<typeof Option>[0]): string {
 const str = (v: string) => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
 /** One option as a JavaScript object literal. */
-function optionSource(o: ListConfig['options'][number]): string {
+export function optionSource(o: ListConfig['options'][number]): string {
   const fields = [`value: ${str(o.value)}`, `label: ${str(o.label)}`];
   if (typeof o.meta === 'string') fields.push(`meta: ${str(o.meta)}`);
   if (o.icon) fields.push(`icon: <${ICONS[o.icon].component} />`);

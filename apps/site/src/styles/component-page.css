@@ -1411,3 +1411,37 @@
   color: var(--site-quiet);
   text-align: center;
 }
+
+/* Select page */
+.sel-positions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 24px 40px;
+}
+.bs-figure.sel-figure {
+  width: min(320px, 100%);
+  justify-items: stretch;
+}
+.sel-figure figcaption {
+  max-width: none;
+}
+/* The list is drawn where the open field puts it: 4 under the field, over the message. */
+.sel-open {
+  position: relative;
+  padding-bottom: 300px;
+  text-align: left;
+}
+.sel-open__list {
+  position: absolute;
+  top: 80px;
+  right: 0;
+  left: 0;
+}
+.sel-matrix td:not(:first-child) {
+  min-width: 220px;
+}
+.pg-frame--field > .cai-select {
+  width: 100%;
+}

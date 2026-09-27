@@ -1,6 +1,6 @@
 ---
 import '../../styles/component-page.css';
-import ListboxPlayground from '../../components/listbox/ListboxPlayground';
+import SelectListboxPlayground from '../../components/select/SelectListboxPlayground';
 import {
   DESTINATIONS,
   MODE_NAMES,
@@ -297,7 +297,7 @@ const usage = toReact({ ...examples.single!, value: undefined, active: undefined
     />
   </Fragment>
 
-  <ListboxPlayground client:load />
+  <SelectListboxPlayground start="listbox" client:load />
 
   <Tabs label="Listbox documentation" tabs={componentSections} />
 
@@ -551,8 +551,9 @@ const usage = toReact({ ...examples.single!, value: undefined, active: undefined
           <li>
             <p>
               Moving the highlight and picking need a script, which the React component has. On an
-              HTML or PHP page, use a native <code>&lt;select&gt;</code> for a dropdown (the Select
-              page shows it styled), or a group of radios or checkboxes for a list on the page.
+              HTML or PHP page, use a native <code>&lt;select&gt;</code> for a dropdown (the{' '}
+              <a href="/components/select/">Select page</a> shows it styled), or a group of radios
+              or checkboxes for a list on the page.
             </p>
           </li>
         </ol>

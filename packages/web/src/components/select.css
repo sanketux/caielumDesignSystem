@@ -1,0 +1,245 @@
+/*
+ * Select
+ *
+ * A pick-only field for one choice. Built from Input Field, as in Figma: it uses Input Field's
+ * wrapper, label and message classes, and adds the field and its caret.
+ *
+ * On HTML and PHP pages the field is a native <select>, styled to match; its list is the
+ * browser's or phone's own picker, so it needs no script:
+ *
+ * <div class="cai-input-field cai-select">
+ *   <label class="cai-input-field__label" for="tier">
+ *     Tier<span class="cai-input-field__required" aria-hidden="true">*</span>
+ *   </label>
+ *   <div class="cai-select__control">
+ *     <select class="cai-select__field" id="tier" name="tier" required
+ *             aria-describedby="tier-message">
+ *       <option value="" disabled selected>Select</option>
+ *       <option value="standard">Standard</option>
+ *     </select>
+ *     <span class="cai-icon cai-icon--sm cai-select__caret" aria-hidden="true"><svg>…</svg></span>
+ *   </div>
+ *   <p class="cai-input-field__message" id="tier-message">Every tier is a full trip.</p>
+ * </div>
+ *
+ * @caielum/react's Select draws the same field as a button with role="combobox" and opens a
+ * Listbox under it, or in a Bottom sheet on phones.
+ *
+ * --inset puts the label inside the field, which is then 52 tall: add
+ * <label class="cai-select__inset-label" for="tier">Tier</label> as the first child of
+ * __control, in place of the label above.
+ * States come from the field: hover and focus from the browser, aria-invalid="true" for an
+ * error, the disabled attribute, and aria-expanded="true" while the list is open. An empty
+ * choice, value "", shows as a placeholder.
+ */
+.cai-select__control {
+  position: relative;
+  display: flex;
+}
+
+.cai-select__field {
+  --_border: var(--cai-input-border-default);
+  --_ring: 0px;
+
+  appearance: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--cai-scale-48);
+  margin: 0;
+  /* Room on the right for the caret: 12 from the edge, the 20 icon, and a 10 gap. */
+  padding-block: 0;
+  padding-inline: var(--cai-spacing-16)
+    calc(var(--cai-spacing-12) + var(--cai-scale-20) + var(--cai-spacing-10));
+  border: var(--cai-stroke-width-sm) solid var(--_border);
+  border-radius: var(--cai-radius-md);
+  background: var(--cai-input-bg-default);
+  /* The focus and error borders are 1.5px: the extra half pixel is drawn inside, so nothing moves. */
+  box-shadow: inset 0 0 0 var(--_ring) var(--_border);
+  font-family: inherit;
+  font-size: var(--cai-typography-body-md-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-md-line-height);
+  color: var(--cai-input-fg-value);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+/* A native select shows its placeholder while the empty choice is picked. */
+.cai-select__field:has(option[value='']:checked) {
+  color: var(--cai-input-fg-placeholder);
+}
+
+/* The options in the browser's own picker keep the value colour. */
+.cai-select__field option {
+  color: var(--cai-input-fg-value);
+}
+
+.cai-select__value {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cai-select__value--placeholder {
+  color: var(--cai-input-fg-placeholder);
+}
+
+.cai-select__caret {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--cai-spacing-12);
+  translate: 0 -50%;
+  color: var(--cai-surface-icon-color-subtle);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  /* No :not(:disabled) here: it would outrank focus and open. The disabled rule comes later. */
+  .cai-select__field:hover {
+    --_border: var(--cai-input-border-hover);
+  }
+}
+
+/* Named in full so a page's own focus style cannot add a second ring. */
+.cai-select__field:focus,
+.cai-select__field[aria-expanded='true'] {
+  --_border: var(--cai-input-border-focus);
+  --_ring: calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm));
+
+  outline: none;
+}
+
+/* An error keeps its colour while focused, so it is not lost when the person goes to fix it. */
+.cai-select__field[aria-invalid='true'] {
+  --_border: var(--cai-input-border-error);
+  --_ring: calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm));
+}
+
+.cai-select__field:disabled {
+  --_border: var(--cai-input-border-default);
+  --_ring: 0px;
+
+  background: var(--cai-input-bg-disabled);
+  color: var(--cai-input-fg-disabled);
+  cursor: not-allowed;
+}
+
+.cai-select__field:disabled .cai-select__value--placeholder,
+.cai-select__field:disabled:has(option[value='']:checked),
+.cai-select__control:has(.cai-select__field:disabled) .cai-select__inset-label {
+  color: var(--cai-input-fg-disabled);
+}
+
+.cai-select__control:has(.cai-select__field:disabled) .cai-select__caret {
+  color: var(--cai-surface-icon-color-disabled);
+}
+
+.cai-select:has(.cai-select__field[aria-invalid='true']) .cai-input-field__message {
+  color: var(--cai-input-error-text);
+}
+
+/* Inset: the label sits inside the field, above a smaller value. The two lines are centred in
+   the 52 field, so each sits this far from its edge. */
+.cai-select--inset {
+  --_inset-top: calc(
+    (
+        var(--cai-scale-52) - var(--cai-typography-body-xs-line-height) - var(--cai-spacing-2) -
+          var(--cai-typography-label-md-line-height)
+      ) /
+      2
+  );
+}
+
+/* Padding, not alignment, places the value under the label, so a native select, which centres
+   its text in its box, lands in the same place as the button. */
+.cai-select--inset .cai-select__field {
+  block-size: var(--cai-scale-52);
+  padding-block: calc(
+      var(--_inset-top) + var(--cai-typography-body-xs-line-height) + var(--cai-spacing-2) -
+        var(--cai-stroke-width-sm)
+    )
+    calc(var(--_inset-top) - var(--cai-stroke-width-sm));
+  font-size: var(--cai-typography-label-md-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-label-md-line-height);
+}
+
+/* The label is drawn over the field, and clicks go through it to the field. */
+.cai-select__inset-label {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--_inset-top);
+  inset-inline: var(--cai-spacing-16)
+    calc(var(--cai-spacing-12) + var(--cai-scale-20) + var(--cai-spacing-10));
+  overflow: hidden;
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+  color: var(--cai-input-helper);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The list under the field. It sits in the top layer, so no card or scroll area cuts it off. */
+.cai-select__popover {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+/* On phones the list fills a bottom sheet, which scrolls it. Rows bring their own inset. */
+.cai-select__sheet .cai-listbox {
+  padding-block: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cai-select__sheet .cai-listbox__list {
+  max-block-size: none;
+  overflow: visible;
+}
+
+.cai-select__sheet .cai-listbox:has(.cai-listbox__list:focus-visible) {
+  outline-offset: calc(-1 * var(--cai-stroke-width-lg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-select__field {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-select__field {
+    border-color: FieldText;
+  }
+
+  .cai-select__field:focus,
+  .cai-select__field[aria-expanded='true'] {
+    outline: var(--cai-stroke-width-lg) solid Highlight;
+  }
+
+  .cai-select__field:disabled {
+    border-color: GrayText;
+  }
+
+  .cai-select__caret {
+    color: FieldText;
+  }
+}
