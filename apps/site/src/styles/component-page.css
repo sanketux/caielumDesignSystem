@@ -2041,3 +2041,72 @@
   font: 600 22px/28px var(--cai-typography-heading-family);
   color: var(--cai-surface-text-primary);
 }
+
+/* Breadcrumb page */
+.pg-stage > .bc-stage {
+  display: block;
+  width: min(460px, 100%);
+  /* The back link starts where the trail does. */
+  text-align: start;
+}
+.bc-card-stage .cai-breadcrumb {
+  max-width: 100%;
+}
+.bc-card-stage p {
+  margin: 0;
+  font-size: 15px;
+}
+.bc-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.bc-variants figure {
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+  margin: 0;
+  padding: 20px 16px 14px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+}
+.bc-variants figcaption {
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+.bc-page {
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  width: min(520px, 100%);
+  padding: 20px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+  background: #fff;
+}
+.bc-page h3 {
+  margin: 12px 0 0;
+  font: 600 24px/32px var(--cai-typography-heading-family);
+  color: var(--cai-surface-text-primary);
+}
+.bc-page p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--cai-surface-text-secondary);
+}
+/* The responsive recipe: the stage's width picks one. */
+.bc-both {
+  container-type: inline-size;
+  width: 100%;
+}
+.bc-both > .cai-breadcrumb + .cai-breadcrumb {
+  display: none;
+}
+@container (max-width: 420px) {
+  .bc-both > .cai-breadcrumb:first-child {
+    display: none;
+  }
+  .bc-both > .cai-breadcrumb + .cai-breadcrumb {
+    display: block;
+  }
+}
