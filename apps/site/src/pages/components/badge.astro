@@ -1,0 +1,585 @@
+---
+import '../../styles/component-page.css';
+import BadgePlayground from '../../components/badge/BadgePlayground';
+import {
+  INTENT_NAMES,
+  INTENTS,
+  toHtml,
+  toReact,
+  type BadgeConfig,
+} from '../../components/badge/badgeCode';
+import { toHtml as buttonHtml } from '../../components/button/buttonCode';
+import { toHtml as alertHtml } from '../../components/alert/alertCode';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import TokenTable from '../../components/page/TokenTable.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const confirmed: BadgeConfig = { intent: 'positive', label: 'Confirmed' };
+const due: BadgeConfig = { intent: 'notice', label: 'Payment due', icon: 'clock' };
+const draft: BadgeConfig = { intent: 'neutral', label: 'Draft' };
+const bestSeller: BadgeConfig = { intent: 'promotional', label: 'Best seller', icon: 'star' };
+const offer: BadgeConfig = { intent: 'promotional', label: '20% off', icon: 'tag' };
+const fresh: BadgeConfig = { intent: 'info', label: 'New' };
+const row = (...badges: BadgeConfig[]) =>
+  `<div class="bd-row">${badges.map(toHtml).join('')}</div>`;
+
+const choose = [
+  {
+    name: 'Badge',
+    text: 'A fact about the thing next to it, such as its status or an offer, in one to three words. Nobody presses it.',
+    stage: row(confirmed, bestSeller),
+  },
+  {
+    name: 'Button',
+    text: 'Something people do. If pressing the label should do anything, it is not a badge.',
+    stage: buttonHtml({
+      label: 'Pay now',
+      intent: 'primary',
+      size: 'sm',
+      content: 'label',
+      state: 'default',
+    }),
+  },
+  {
+    name: 'Alert',
+    text: 'A message that needs a sentence, such as why a payment failed and what to do next.',
+    stage: alertHtml({ intent: 'notice', message: 'Pay the balance by 4 October.' }),
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: row(confirmed),
+    text: 'One to three words that say what it is.',
+  },
+  {
+    kind: 'dont',
+    stage: row({ intent: 'positive', label: 'Your booking has been confirmed by the hotel' }),
+    text: 'A sentence runs into the 200px cap and loses its end. Put it in the page, or an Alert.',
+  },
+  {
+    kind: 'do',
+    stage: row(offer, bestSeller),
+    text: 'Keep gold for offers and highlights, so it still draws the eye.',
+  },
+  {
+    kind: 'dont',
+    stage: row({ intent: 'promotional', label: 'Pending' }),
+    text: 'A status in gold reads as a promotion. Pending is Notice or Neutral.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'A booking status',
+    text: 'One badge per booking, beside its name. The label says the status, so the colour is never the only signal.',
+    stage: row(confirmed, due, draft),
+    react: toReact(confirmed, due, draft),
+    html: [confirmed, due, draft].map(toHtml).join('\n'),
+  },
+  {
+    title: 'An offer on a package card',
+    text: 'Promotional is the only filled badge. Keep it to one per card.',
+    stage: row(bestSeller, offer),
+    react: toReact(bestSeller, offer),
+    html: [bestSeller, offer].map(toHtml).join('\n'),
+  },
+  {
+    title: 'Beside a heading',
+    text: 'It sits on the middle of the text line, so it can follow a heading or a word in a sentence.',
+    stage: `<h3 style="margin: 0; font: 600 20px/28px var(--cai-typography-body-family)">Kerala backwaters ${toHtml(fresh)}</h3>`,
+    react: `import { Badge } from '@caielum/react';\n\n<h3>\n  Kerala backwaters <Badge intent="info">New</Badge>\n</h3>`,
+    html: `<h3>Kerala backwaters ${toHtml(fresh)}</h3>`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Container',
+    specs: [
+      { property: 'Height', token: 'scale.24' },
+      { property: 'Padding, sides', token: 'spacing.10' },
+      { property: 'Padding, top and bottom', token: 'spacing.4' },
+      { property: 'Gap', token: 'spacing.4' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Fill, positive', token: 'badge.positive.bg' },
+    ],
+  },
+  {
+    name: 'Icon',
+    optional: true,
+    note: 'Decorative',
+    specs: [
+      { property: 'Size', value: 'CaielumIcons xs, 16' },
+      { property: 'Colour', token: 'badge.positive.fg' },
+    ],
+  },
+  {
+    name: 'Label',
+    specs: [
+      { property: 'Size', token: 'typography.label.sm.size' },
+      { property: 'Line height', token: 'typography.label.sm.line-height' },
+      { property: 'Weight', token: 'typography.label.weight' },
+      { property: 'Colour, positive', token: 'badge.positive.fg' },
+      { property: 'Widest, then an ellipsis', value: '200' },
+    ],
+  },
+];
+
+const props = [
+  [
+    'intent',
+    "'neutral' | 'info' | 'positive' | 'notice' | 'promotional'",
+    "'neutral'",
+    'The tint. Promotional is the only filled one.',
+  ],
+  ['icon', 'ReactNode', '—', 'A leading glyph, such as <Star />. Decorative.'],
+  [
+    'children',
+    'ReactNode',
+    '—',
+    'The label: one to three words. Past 200 wide it ends in an ellipsis.',
+  ],
+] as const;
+
+const classes = [
+  ['cai-badge', '<span>', 'The badge. Neutral unless an intent is added.', true],
+  ['--info / --positive / --notice / --promotional', 'cai-badge', 'The other intents.'],
+  ['cai-badge__icon', 'cai-icon, aria-hidden="true"', 'The optional glyph, before the label.'],
+  ['cai-badge__label', '<span>', 'The label. Capped at 200 wide.', true],
+] as const;
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source(
+    'packages/react/src/CaielumIcons/CaielumIcons.tsx',
+    'caielum/CaielumIcons/CaielumIcons.tsx',
+  ),
+  source('packages/react/src/CaielumIcons/index.ts', 'caielum/CaielumIcons/index.ts'),
+  source('packages/react/src/Badge/Badge.tsx', 'caielum/Badge/Badge.tsx'),
+  source('packages/react/src/Badge/index.ts', 'caielum/Badge/index.ts'),
+];
+const cssFiles = [
+  source('packages/web/src/components/badge.css', 'badge.css'),
+  source('packages/web/src/components/icon.css', 'icon.css'),
+];
+const usage = `import { Badge } from './caielum/Badge';
+
+<Badge intent="positive">Confirmed</Badge>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = toHtml(confirmed);
+---
+
+<DocsLayout
+  title="Badge"
+  crumbs="Components"
+  lede="A short label that says what something is, such as its status or an offer. It cannot be pressed."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Intents', value: 'Neutral · Info · Positive · Notice · Promotional' },
+        { label: 'Height', value: '24' },
+        { label: 'Label', value: '12px semibold, 200 wide at most' },
+        { label: 'Script', value: 'None' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <BadgePlayground client:load />
+
+  <Tabs label="Badge documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">A badge labels; it does not act or explain.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token, except the label's 200 cap. Each intent swaps the fill and the
+        colour; the table shows positive's.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 400 120"
+          role="img"
+          aria-label="A positive badge with an icon, drawn large, with its parts numbered. The table below lists each part's tokens."
+        >
+          <rect x="110" y="36" width="180" height="48" rx="16" fill="#d3f6d7"></rect>
+          <g transform="translate(130 48) scale(0.09375)" fill="#006c28">
+            <path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path>
+          </g>
+          <text
+            x="162"
+            y="68"
+            font-family="Aspekta, sans-serif"
+            font-size="24"
+            font-weight="600"
+            fill="#006c28"
+          >
+            Confirmed
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M60 60H108M142 20V46M230 104V86"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [50, 60],
+              [142, 14],
+              [230, 108],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a badge: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every intent</h2>
+      <p class="sub">
+        The five Figma variants. Promotional is the only filled one; the others are tinted. There
+        are no interactive states: none of them mean anything on a label nobody can press.
+      </p>
+      <div class="bd-figures">
+        <figure>
+          <Fragment
+            set:html={row(...INTENTS.map((intent) => ({ intent, label: INTENT_NAMES[intent] })))}
+          />
+          <figcaption>Label only.</figcaption>
+        </figure>
+        <figure>
+          <Fragment
+            set:html={row(
+              { intent: 'neutral', label: 'Draft', icon: 'calendar' },
+              { intent: 'info', label: 'New', icon: 'star' },
+              { intent: 'positive', label: 'Verified', icon: 'verified' },
+              due,
+              offer,
+            )}
+          />
+          <figcaption>With an icon: CaielumIcons xs, in the label's colour.</figcaption>
+        </figure>
+        <figure>
+          <Fragment
+            set:html={row({
+              intent: 'info',
+              label: 'Free cancellation until 48 hours before the start of the trip',
+            })}
+          />
+          <figcaption>
+            A long label stops at 200 wide and ends in an ellipsis, so it cannot break a card. It is
+            still read in full by screen readers; on screen, it is a content problem to fix.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div>
+      <h2>On a card</h2>
+      <p class="sub">A badge sits beside what it describes, in the card's own row.</p>
+      <div class="bd-card">
+        <Fragment set:html={row(bestSeller)} />
+        <h4>Kerala backwaters, 6 nights</h4>
+        <p>Kochi · Munnar · Alleppey houseboat</p>
+        <Fragment set:html={row(confirmed, { intent: 'neutral', label: '2 adults' })} />
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real badges, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Badge has no state, so it works as a server component. Icons come
+              from <code>@phosphor-icons/react</code>, which your app installs.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>Paste the markup. It needs no script.</p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Badge props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;span&gt;</code> attribute. The ref points to the badge.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Modifiers go on the element named in the second column.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">
+                Plain text in the flow of the page, read where it sits. It has no role and no tab
+                stop, because there is nothing to do with it.
+              </td>
+            </tr>
+            <tr>
+              <td>Not colour alone</td>
+              <td class="desc">
+                The label says the status or the offer; the tint only supports it. The icon is
+                decorative and hidden from screen readers.
+              </td>
+            </tr>
+            <tr>
+              <td>Truncation</td>
+              <td class="desc">
+                A label past 200 wide is cut on screen but read in full. Fix the words rather than
+                relying on the cap.
+              </td>
+            </tr>
+            <tr>
+              <td>Changes</td>
+              <td class="desc">
+                A badge that changes after the page loads, such as Pending to Confirmed, is not
+                announced. Say it in a status message too, such as an Alert with role="status".
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">Every label is 5.6 to 6.8:1 on its own fill.</td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">The tint goes, so the badge is outlined in the text colour.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>Every intent, the icon, no role or tab stop, other props and the ref.</span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks with and without an icon.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Colour tokens</h2>
+      <p class="sub">Override these on a container to restyle the badges inside it.</p>
+      <TokenTable
+        prefix="badge"
+        groups={['neutral', 'info', 'positive', 'notice', 'promotional']}
+      />
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
