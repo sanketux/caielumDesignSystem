@@ -20,6 +20,7 @@ export * from './Switch';
 export * from './Textarea';
 export * from './Tooltip';
 export * from './DatePicker';
+export * from './Divider';
 export * from './Dialog';
 export * from './Listbox';
 export * from './OtpInput';

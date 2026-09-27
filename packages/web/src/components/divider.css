@@ -1,0 +1,105 @@
+/*
+ * Divider
+ *
+ * A thin rule between content: sections of a card, options in a list, or the "or" between two
+ * ways of signing in. It is quiet on purpose; space alone often divides well enough.
+ *
+ * <hr class="cai-divider">
+ * <hr class="cai-divider cai-divider--dashed">
+ *
+ * An <hr> is a separator to screen readers. Between items that are already grouped, such as the
+ * sections of a card, that is right. Where the line is only decoration, add role="none".
+ *
+ * Vertical, between items in a row. It stretches to the row's height, so its parent must be a
+ * flex or grid row:
+ *
+ * <hr class="cai-divider cai-divider--vertical" aria-orientation="vertical">
+ *
+ * With a label, the text sits between two rules. It is a <div>, not an <hr>, so the label is read:
+ *
+ * <div class="cai-divider cai-divider--label"><span class="cai-divider__label">or</span></div>
+ *
+ * All four combine: --vertical and --dashed work with --label.
+ *
+ * The rules are drawn as backgrounds rather than borders, so the dash is Figma's 4 on, 4 off
+ * at any length; a CSS dashed border cannot set its dash.
+ */
+.cai-divider {
+  --_color: var(--cai-border-color-subtle);
+  --_weight: var(--cai-stroke-width-sm);
+  --_dash: var(--cai-scale-4);
+  --_along: to right;
+  --_rule: linear-gradient(var(--_color), var(--_color));
+
+  box-sizing: border-box;
+  flex: none;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  block-size: var(--_weight);
+  background: var(--_rule);
+  color: var(--cai-surface-text-tertiary);
+}
+
+.cai-divider--dashed {
+  --_rule: repeating-linear-gradient(
+    var(--_along),
+    var(--_color) 0 var(--_dash),
+    transparent var(--_dash) calc(2 * var(--_dash))
+  );
+}
+
+.cai-divider--vertical {
+  --_along: to bottom;
+
+  inline-size: var(--_weight);
+  block-size: auto;
+}
+
+/* Two rules, drawn either side of the text. */
+.cai-divider--label {
+  display: flex;
+  align-items: center;
+  gap: var(--cai-spacing-12);
+  block-size: auto;
+  background: none;
+}
+
+.cai-divider--label::before,
+.cai-divider--label::after {
+  content: '';
+  flex: 1 1 0;
+  block-size: var(--_weight);
+  background: var(--_rule);
+}
+
+.cai-divider--label.cai-divider--vertical {
+  flex-direction: column;
+  inline-size: auto;
+}
+
+.cai-divider--label.cai-divider--vertical::before,
+.cai-divider--label.cai-divider--vertical::after {
+  inline-size: var(--_weight);
+  block-size: auto;
+}
+
+.cai-divider__label {
+  flex: none;
+  font-family: var(--cai-typography-body-family);
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+  white-space: nowrap;
+}
+
+/* System colours would leave the pale rule as it is: draw it in the text colour instead. */
+@media (forced-colors: active) {
+  .cai-divider {
+    --_color: CanvasText;
+
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+}

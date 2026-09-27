@@ -2284,3 +2284,93 @@
   font-size: 13px;
   color: var(--site-quiet);
 }
+
+/* Divider page */
+.pg-stage > .dv-column,
+.dv-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(340px, 100%);
+}
+.pg-stage > .dv-row,
+.dv-row {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  width: auto;
+}
+.dv-button {
+  display: block;
+  padding: 10px 16px;
+  border: 1px solid var(--cai-border-color-default);
+  border-radius: 10px;
+  background: #fff;
+  font: 600 15px/22px var(--cai-typography-body-family);
+  text-align: center;
+  color: var(--cai-surface-text-primary);
+}
+.pg-stage > .dv-row {
+  /* Tall enough for the vertical rules to show either side of a label. */
+  height: 140px;
+}
+.dv-option {
+  align-self: center;
+  display: grid;
+  gap: 2px;
+  padding-block: 4px;
+  font: 400 14px/20px var(--cai-typography-body-family);
+  color: var(--cai-surface-text-primary);
+}
+.dv-option small {
+  font-size: 13px;
+  color: var(--cai-surface-text-secondary);
+}
+.dv-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+}
+.dv-variants figure {
+  display: grid;
+  align-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 20px 16px 14px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+}
+.dv-variants figure > .dv-row {
+  height: 80px;
+  justify-content: center;
+}
+.dv-variants figcaption {
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+.dv-card {
+  box-sizing: border-box;
+  display: grid;
+  gap: 14px;
+  width: min(380px, 100%);
+  padding: 20px;
+  border: 1px solid var(--cai-border-color-subtle);
+  border-radius: 12px;
+  background: #fff;
+  font: 400 14px/20px var(--cai-typography-body-family);
+  color: var(--cai-surface-text-primary);
+}
+.dv-card p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+.dv-card p.dv-total {
+  font-weight: 600;
+  font-size: 16px;
+}
+.dv-anatomy {
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}

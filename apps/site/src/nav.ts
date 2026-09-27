@@ -74,6 +74,7 @@ export const nav: NavGroup[] = [
       { label: 'Progress', href: '/components/progress/', sections: componentSections },
       { label: 'Breadcrumb', href: '/components/breadcrumb/', sections: componentSections },
       { label: 'Scrim', href: '/components/scrim/', sections: componentSections },
+      { label: 'Divider', href: '/components/divider/', sections: componentSections },
     ],
   },
   {

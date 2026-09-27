@@ -1,0 +1,535 @@
+---
+import '../../styles/component-page.css';
+import DividerPlayground from '../../components/divider/DividerPlayground';
+import {
+  ORIENTATIONS,
+  toHtml,
+  toReact,
+  VARIANTS,
+  type DividerConfig,
+} from '../../components/divider/dividerCode';
+import { display, token } from '../../components/foundations/tokens';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const rule: DividerConfig = { orientation: 'horizontal', variant: 'solid' };
+const dashed: DividerConfig = { orientation: 'horizontal', variant: 'dashed' };
+const or: DividerConfig = { orientation: 'horizontal', variant: 'solid', label: 'or' };
+const vertical: DividerConfig = { orientation: 'vertical', variant: 'solid' };
+
+const signIn = (divider: string) =>
+  `<div class="dv-column"><span class="dv-button">Continue with Google</span>${divider}<span class="dv-button">Continue with email</span></div>`;
+const legs = (divider: string) =>
+  `<div class="dv-row"><div class="dv-option"><b>Kochi</b><small>Fly in</small></div>${divider}<div class="dv-option"><b>Munnar</b><small>Drive up</small></div></div>`;
+const price = (divider: string) =>
+  `<div class="dv-card"><p><span>7 nights, 2 adults</span><span>₹92,000</span></p><p><span>Taxes and fees</span><span>₹4,600</span></p>${divider}<p class="dv-total"><span>Total</span><span>₹96,600</span></p></div>`;
+
+const variants = ORIENTATIONS.flatMap((orientation) =>
+  VARIANTS.flatMap((variant) =>
+    [undefined, 'or'].map((label) => ({ orientation, variant, label }) as DividerConfig),
+  ),
+);
+const variantName = (cfg: DividerConfig) =>
+  `${cfg.orientation === 'vertical' ? 'Vertical' : 'Horizontal'} · ${cfg.variant === 'dashed' ? 'Dashed' : 'Solid'}${cfg.label ? ' · Label' : ''}`;
+
+const choose = [
+  {
+    name: 'Divider',
+    text: 'A total under its lines, or two ways to do one thing. Where space alone would leave it unclear.',
+    stage: price(toHtml(rule)),
+  },
+  {
+    name: 'Space',
+    text: 'Sections that already have headings. A gap divides them without adding a line.',
+    stage:
+      '<div class="dv-card"><b>Stay</b><span>Houseboat, Alleppey</span><b style="margin-top:12px">Transfers</b><span>Airport pick-up</span></div>',
+  },
+  {
+    name: 'Card',
+    text: 'A group that stands apart, such as a package in a list. Its edge divides it.',
+    stage:
+      '<div class="dv-card"><b>Munnar Tea Trails</b><span>5 nights · from ₹38,000</span></div>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: price(toHtml(rule)),
+    text: 'One rule where the content changes kind, such as lines to their total.',
+  },
+  {
+    kind: 'dont',
+    stage: `<div class="dv-card"><p><span>7 nights, 2 adults</span><span>₹92,000</span></p>${toHtml(rule)}<p><span>Taxes and fees</span><span>₹4,600</span></p>${toHtml(rule)}<p class="dv-total"><span>Total</span><span>₹96,600</span></p></div>`,
+    text: 'A rule after every line. The lines become the loudest thing in the card.',
+  },
+  {
+    kind: 'do',
+    stage: signIn(toHtml(or)),
+    text: 'A short label for a choice between two ways: “or”.',
+  },
+  {
+    kind: 'dont',
+    stage: signIn(toHtml({ ...or, label: 'Other ways to continue' })),
+    text: 'A heading as a label. If it needs a sentence, it is a heading.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'Two ways to sign in',
+    text: 'A labelled divider says the options are alternatives. The label is read out.',
+    stage: signIn(toHtml(or)),
+    react: `import { Divider } from '@caielum/react';
+
+<Button intent="secondary">Continue with Google</Button>
+<Divider label="or" />
+<Button intent="secondary">Continue with email</Button>`,
+    html: `<button class="cai-button cai-button--secondary cai-button--md" type="button">Continue with Google</button>
+${toHtml(or)}
+<button class="cai-button cai-button--secondary cai-button--md" type="button">Continue with email</button>`,
+  },
+  {
+    title: 'A price breakdown',
+    text: 'One rule above the total. It is a separator, as the total is a different kind of line.',
+    stage: price(toHtml(rule)),
+    react: `${toReact(rule)}`,
+    html: toHtml(rule),
+  },
+  {
+    title: 'Between two legs of a trip',
+    text: 'Vertical and dashed, between items in a row. The row is flex, so it stretches to their height.',
+    stage: legs(toHtml({ ...vertical, variant: 'dashed' })),
+    react: `import { Divider } from '@caielum/react';
+
+<div style={{ display: 'flex', gap: 20 }}>
+  <Leg city="Kochi" note="Fly in" />
+  <Divider orientation="vertical" variant="dashed" />
+  <Leg city="Munnar" note="Drive up" />
+</div>`,
+    html: `<div style="display: flex; gap: 20px">
+  …
+  ${toHtml({ ...vertical, variant: 'dashed' })}
+  …
+</div>`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Rule',
+    specs: [
+      { property: 'Thickness', token: 'stroke-width.sm' },
+      { property: 'Colour', token: 'border-color.subtle' },
+      { property: 'Dash and gap, dashed', token: 'scale.4' },
+    ],
+  },
+  {
+    name: 'Label',
+    optional: true,
+    note: 'Between two rules',
+    specs: [
+      { property: 'Text', token: 'typography.body.xs.size' },
+      { property: 'Line height', token: 'typography.body.xs.line-height' },
+      { property: 'Colour', token: 'surface.text.tertiary' },
+      { property: 'Gap to each rule', token: 'spacing.12' },
+    ],
+  },
+];
+
+const props = [
+  [
+    'orientation',
+    "'horizontal' | 'vertical'",
+    "'horizontal'",
+    'Vertical stretches to the height of the flex or grid row it sits in.',
+  ],
+  ['variant', "'solid' | 'dashed'", "'solid'", 'Dashed is 4 on, 4 off.'],
+  [
+    'label',
+    'ReactNode',
+    '—',
+    'Short text between two rules, such as “or”. The divider becomes a <div> and the text is read.',
+  ],
+] as const;
+
+const classes = [
+  ['cai-divider', '<hr>', 'A horizontal rule. Add role="none" where it is only decoration.', true],
+  ['--dashed', 'cai-divider', '4 on, 4 off.'],
+  [
+    '--vertical',
+    'cai-divider',
+    'Vertical, in a flex or grid row. On an <hr>, add aria-orientation="vertical".',
+  ],
+  ['--label', '<div class="cai-divider">', 'Two rules either side of a label.'],
+  ['cai-divider__label', '<span>', 'The label, inside a --label divider.'],
+] as const;
+
+const usedTokens = ['border-color.subtle', 'surface.text.tertiary'].map((name) => ({
+  name,
+  t: token(name),
+}));
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/Divider/Divider.tsx', 'caielum/Divider/Divider.tsx'),
+  source('packages/react/src/Divider/index.ts', 'caielum/Divider/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/divider.css', 'divider.css')];
+const usage = `import { Divider } from './caielum/Divider';
+
+<Divider />
+<Divider label="or" />`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+const markup = `${toHtml(rule)}\n${toHtml(or)}`;
+---
+
+<DocsLayout
+  title="Divider"
+  crumbs="Components"
+  lede="A thin rule between content. Quiet on purpose: often space alone divides well enough."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Orientation', value: 'Horizontal · Vertical' },
+        { label: 'Style', value: 'Solid · Dashed' },
+        { label: 'Label', value: 'Optional, read out' },
+        { label: 'Script', value: 'None' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <DividerPlayground client:load />
+
+  <Tabs label="Divider documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">A line is the loudest way to divide. Reach for it last.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        A 1px rule in the subtle border colour. With a label, two rules sit either side of the text.
+        The dash is Figma's 4 on, 4 off.
+      </p>
+      <div class="anatomy dv-anatomy" set:html={signIn(toHtml(or))} />
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a divider: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every variant</h2>
+      <p class="sub">The eight Figma variants: orientation, style and label.</p>
+      <div class="dv-variants">
+        {variants.map((cfg) => (
+          <figure>
+            {cfg.orientation === 'vertical' ? (
+              <Fragment set:html={legs(toHtml(cfg))} />
+            ) : (
+              <Fragment set:html={toHtml(cfg)} />
+            )}
+            <figcaption>{variantName(cfg)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real dividers, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">Divider keeps no state, so it works in server components.</p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>Paste the markup. No script needed.</p>
+            <CodeBlock code={markup} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Divider props</h2>
+      <p class="sub">
+        Also accepts every attribute of its element, such as <code>role="none"</code> for a line
+        that is only decoration. The ref points to the &lt;hr&gt;, or the &lt;div&gt; with a label.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Modifiers go on the element named in the second column.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">
+                Without a label, "separator", which tells people the content changes there. Where it
+                is only decoration, role="none" keeps it quiet.
+              </td>
+            </tr>
+            <tr>
+              <td>With a label</td>
+              <td class="desc">
+                The label is read as text, such as "or". A separator's own text would be skipped, so
+                a labelled divider is not one.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">
+                The rule is 1.3:1 on white: decoration, not something to read. Nothing should depend
+                on seeing it. The label is 6.8:1.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">The rule and label are drawn in the text colour.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            The separator, dashed, vertical, the label and its combinations, decoration, other props
+            and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on horizontal, vertical and labelled dividers.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">
+        Divider has no tokens of its own. It uses the subtle border colour and the tertiary text
+        colour.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usedTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
