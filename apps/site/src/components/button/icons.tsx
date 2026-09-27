@@ -7,6 +7,7 @@ import calendarBlank from '@phosphor-icons/core/regular/calendar-blank.svg?raw';
 import clock from '@phosphor-icons/core/regular/clock.svg?raw';
 import envelopeSimple from '@phosphor-icons/core/regular/envelope-simple.svg?raw';
 import heart from '@phosphor-icons/core/regular/heart.svg?raw';
+import info from '@phosphor-icons/core/regular/info.svg?raw';
 import list from '@phosphor-icons/core/regular/list.svg?raw';
 import magnifyingGlass from '@phosphor-icons/core/regular/magnifying-glass.svg?raw';
 import mapPin from '@phosphor-icons/core/regular/map-pin.svg?raw';
@@ -37,6 +38,7 @@ export const ICONS = {
   tag: { component: 'Tag', glyph: glyph(tag) },
   external: { component: 'ArrowSquareOut', glyph: glyph(arrowSquareOut) },
   menu: { component: 'List', glyph: glyph(list) },
+  info: { component: 'Info', glyph: glyph(info) },
 } as const;
 
 export type IconKey = keyof typeof ICONS;

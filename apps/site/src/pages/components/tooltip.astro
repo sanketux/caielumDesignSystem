@@ -1,0 +1,601 @@
+---
+import '../../styles/component-page.css';
+import TooltipPlayground from '../../components/tooltip/TooltipPlayground';
+import {
+  PLACEMENT_NAMES,
+  PLACEMENTS,
+  toHtml,
+  toReact,
+  toScript,
+  type TooltipConfig,
+} from '../../components/tooltip/tooltipCode';
+import { toHtml as alertHtml } from '../../components/alert/alertCode';
+import { display, token } from '../../components/foundations/tokens';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const similar: TooltipConfig = {
+  label: 'Same category or better',
+  placement: 'top',
+  id: 'tip-similar',
+  trigger: { label: 'About “or similar”', icon: 'info' },
+};
+
+let n = 0;
+/** A tooltip pinned open, with its own id, beside some text. */
+const pinned = (cfg: TooltipConfig, text = 'Taj Malabar or similar') =>
+  `<p class="tt-line">${text}${toHtml({ ...cfg, id: `tip-${++n}` }).replace(
+    'class="cai-tooltip-anchor"',
+    'class="cai-tooltip-anchor tt-open"',
+  )}</p>`;
+
+const choose = [
+  {
+    name: 'Tooltip',
+    text: 'A few words that clarify a control, for people with a mouse or a keyboard. Nothing they need.',
+    stage: pinned(similar),
+  },
+  {
+    name: 'Helper text',
+    text: 'Anything people need to fill in or decide, written under the field, where phones show it too.',
+    stage:
+      '<p class="tt-line" style="flex-direction:column;align-items:flex-start;gap:0">Taj Malabar or similar<span style="font-size:13px;line-height:18px;color:var(--cai-input-helper)">Same category or better, confirmed 7 days before.</span></p>',
+  },
+  {
+    name: 'Alert',
+    text: 'A message about the page or the booking, such as a change, that must be seen.',
+    stage: alertHtml({ intent: 'info', message: 'Your hotel changed to Taj Malabar.' }),
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: pinned(similar),
+    text: 'A short clarification of something already on the page.',
+  },
+  {
+    kind: 'dont',
+    stage: pinned(
+      { ...similar, label: 'Free cancellation ends at 6pm today. After that, 50% is charged.' },
+      'Cancel',
+    ),
+    text: 'Terms people need. On a phone nobody sees them: put them on the page.',
+  },
+  {
+    kind: 'do',
+    stage: pinned({ ...similar, placement: 'bottom' }),
+    text: 'Pick the side with room. Near the top of a screen, place it below.',
+  },
+  {
+    kind: 'dont',
+    stage: `<p class="tt-line">Taj Malabar or similar <span class="cai-tooltip-anchor tt-open"><span style="text-decoration:underline dotted">(info)</span><span class="cai-tooltip" role="tooltip">Same category or better</span></span></p>`,
+    text: 'A tooltip on plain text. Keyboards cannot reach it and screen readers skip it; use a button.',
+  },
+] as const;
+
+const recipes = [
+  {
+    title: 'Clarify a term',
+    text: 'An info button after the words it explains, named for them. The tooltip describes it.',
+    stage: pinned(similar),
+    react: toReact(similar),
+    html: `${toHtml(similar)}\n\n${toScript()}`,
+  },
+  {
+    title: 'Below, near the top of a screen',
+    text: 'The bubble never flips, so choose the side with room for it.',
+    stage: pinned(
+      { ...similar, placement: 'bottom', label: 'Includes breakfast for two' },
+      'Room only',
+    ),
+    react: toReact({
+      ...similar,
+      placement: 'bottom',
+      label: 'Includes breakfast for two',
+      trigger: { label: 'About the room rate', icon: 'info' },
+    }),
+    html: `${toHtml({ ...similar, id: 'tip-rate', placement: 'bottom', label: 'Includes breakfast for two', trigger: { label: 'About the room rate', icon: 'info' } })}\n\n${toScript()}`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Bubble',
+    specs: [
+      { property: 'Padding, sides', token: 'spacing.12' },
+      { property: 'Padding, top and bottom', token: 'spacing.8' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Fill', token: 'tooltip.bg' },
+      { property: 'Widest, then it wraps', value: '240' },
+      { property: 'Gap to the trigger', token: 'spacing.4' },
+    ],
+  },
+  {
+    name: 'Label',
+    specs: [
+      { property: 'Size', token: 'typography.body.xs.size' },
+      { property: 'Line height', token: 'typography.body.xs.line-height' },
+      { property: 'Weight', token: 'font.weight.regular' },
+      { property: 'Colour', token: 'tooltip.fg' },
+    ],
+  },
+  {
+    name: 'Arrow',
+    note: 'Facing the trigger',
+    specs: [
+      { property: 'Width', token: 'scale.10' },
+      { property: 'Height', token: 'scale.6' },
+      { property: 'Fill', token: 'tooltip.bg' },
+    ],
+  },
+];
+
+const props = [
+  ['label', 'ReactNode', '—', 'A short clarification. Never anything essential.'],
+  [
+    'placement',
+    "'top' | 'bottom' | 'left' | 'right'",
+    "'top'",
+    'The side of the trigger it sits on. It never flips.',
+  ],
+  [
+    'children',
+    'ReactElement',
+    '—',
+    'The trigger: one focusable element, such as an IconButton. It gets aria-describedby.',
+  ],
+] as const;
+
+const classes = [
+  ['cai-tooltip-anchor', '<span>', 'Wraps the trigger and the tooltip.', true],
+  ['--dismissed', 'cai-tooltip-anchor', 'Hidden after Escape. Added by the script.'],
+  ['cai-tooltip', '<span role="tooltip">, with an id', 'The bubble, on top.', true],
+  ['--bottom / --left / --right', 'cai-tooltip', 'The other placements.'],
+] as const;
+
+const usedTokens = [
+  'tooltip.bg',
+  'tooltip.fg',
+  'radius.md',
+  'spacing.8',
+  'spacing.12',
+  'spacing.4',
+  'scale.10',
+  'scale.6',
+].map((name) => ({ name, t: token(name) }));
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/Tooltip/Tooltip.tsx', 'caielum/Tooltip/Tooltip.tsx'),
+  source('packages/react/src/Tooltip/index.ts', 'caielum/Tooltip/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/tooltip.css', 'tooltip.css')];
+const usage = `import { Tooltip } from './caielum/Tooltip';
+
+<Tooltip label="Same category or better">
+  <button type="button" aria-label="About ‘or similar’">…</button>
+</Tooltip>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+---
+
+<DocsLayout
+  title="Tooltip"
+  crumbs="Components"
+  lede="A few words that clarify a control, on hover and keyboard focus. Never anything people need: phones do not show it."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Placements', value: 'Top · Bottom · Left · Right' },
+        { label: 'Shows', value: 'Hover after 400ms · focus at once' },
+        { label: 'Label', value: '13px, 240 wide at most' },
+        { label: 'Script', value: 'Only for Escape' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <TooltipPlayground client:load />
+
+  <Tabs label="Tooltip documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">A tooltip is extra. If people need the words, put them on the page.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented tt-card-stage" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Every measurement is a token except the 240 width cap. The arrow is on the side that faces
+        the trigger.
+      </p>
+      <div class="anatomy">
+        <svg
+          viewBox="0 0 400 140"
+          role="img"
+          aria-label="A tooltip above its trigger, drawn large, with its parts numbered. The table below lists each part's tokens."
+        >
+          <rect x="90" y="30" width="220" height="52" rx="16" fill="#110f0e"></rect>
+          <path d="M190 82h20l-10 12z" fill="#110f0e"></path>
+          <text
+            x="200"
+            y="62"
+            font-family="Aspekta, sans-serif"
+            font-size="20"
+            fill="#fff"
+            text-anchor="middle"
+          >
+            Same category or better
+          </text>
+          <g fill="none" stroke="#b0a9a3">
+            <path d="M44 56H88M200 12V40M260 104 206 90"></path>
+          </g>
+          <g
+            font-family="Aspekta, sans-serif"
+            font-size="12"
+            font-weight="700"
+            text-anchor="middle"
+          >
+            {[
+              [34, 56],
+              [200, 10],
+              [270, 108],
+            ].map(([x, y], i) => (
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#2b2825" />
+                <text x={x} y={y! + 4} fill="#fff">
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of a tooltip: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every placement</h2>
+      <p class="sub">
+        The four Figma variants, pinned open. They are physical sides and never flip, so choose one
+        with room.
+      </p>
+      <div class="tt-placements">
+        {PLACEMENTS.map((placement) => (
+          <figure>
+            <Fragment
+              set:html={pinned({ ...similar, placement, label: 'Same category' }, '').replace(
+                '<p class="tt-line">',
+                '<p class="tt-line" style="justify-content:center">',
+              )}
+            />
+            <figcaption>{PLACEMENT_NAMES[placement]}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real tooltips, rendered with the shipped stylesheet and pinned open.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              Next.js App Router: Tooltip keeps state for Escape, so put <code>'use client';</code>
+              at the top of the file that renders it.
+            </p>
+          </li>
+          <li>
+            <p>Wrap the trigger, which must be focusable.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Wrap the trigger and the tooltip. Give each tooltip its own id, and point the
+              trigger's <code>aria-describedby</code> at it.
+            </p>
+            <CodeBlock code={toHtml(similar)} lang="html" />
+          </li>
+          <li>
+            <p>
+              Add this once per page, so Escape hides a tooltip. Hover and focus need no script.
+            </p>
+            <CodeBlock code={toScript()} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Tooltip props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;span&gt;</code> attribute, which goes on the anchor. The ref
+        points to the anchor.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {def === '—' && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Modifiers go on the element named in the second column.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">
+                The trigger is described by the tooltip: "About ‘or similar’, button, Same category
+                or better". It is read whether or not the bubble is on screen.
+              </td>
+            </tr>
+            <tr>
+              <td>Keyboard</td>
+              <td class="desc">
+                Focus with the keyboard shows it at once; Escape hides it until focus moves. The
+                trigger must be a button or a link, so it can take focus.
+              </td>
+            </tr>
+            <tr>
+              <td>Pointer</td>
+              <td class="desc">
+                Resting on the trigger shows it after 400ms, so it does not flicker as the pointer
+                passes. The pointer can move onto the bubble, to read or magnify it, without losing
+                it.
+              </td>
+            </tr>
+            <tr>
+              <td>Touch</td>
+              <td class="desc">
+                Not shown: a tap is not a hover. This is why nothing essential goes in a tooltip.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">White on the near-black bubble is 19:1.</td>
+            </tr>
+            <tr>
+              <td>Reduced motion and high contrast</td>
+              <td class="desc">
+                With reduced motion it only fades. In high contrast mode the bubble is outlined and
+                the arrow drawn in the text colour.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            The description, every placement, an existing description kept, Escape on hover and on
+            focus, other props and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks on a described button.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader and screen magnifier review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">
+        Override tooltip.bg and tooltip.fg on a container to restyle the tooltips inside it.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usedTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>

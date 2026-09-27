@@ -15,6 +15,7 @@ export * from './SegmentedControl';
 export * from './Select';
 export * from './Switch';
 export * from './Textarea';
+export * from './Tooltip';
 export * from './DatePicker';
 export * from './Dialog';
 export * from './Listbox';
