@@ -1567,6 +1567,67 @@
   color: var(--site-quiet);
 }
 
+/* OTP input page */
+.pg-stage:has(> .otp-frame) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  /* Room for the 396 desktop row at full size beside the controls. */
+  padding-inline: 12px;
+}
+.otp-frame {
+  display: grid;
+  justify-items: center;
+  width: min(460px, 100%);
+}
+/* Docs only: a picture forces a breakpoint by setting the component's own size variables, the
+   same values otp-input.css sets at each breakpoint, so all three show on one screen. On a real
+   page the screen decides. */
+.otp-frame--desktop .cai-otp {
+  --_box: var(--cai-scale-56);
+  --_gap: var(--cai-spacing-12);
+  --_caret: var(--cai-scale-24);
+  --_digit-size: var(--cai-typography-heading-lg-size);
+  --_digit-line-height: var(--cai-typography-heading-lg-line-height);
+  --_text-size: var(--cai-typography-body-md-size);
+  --_text-line-height: var(--cai-typography-body-md-line-height);
+}
+.otp-frame--tablet .cai-otp,
+.otp-frame--mobile .cai-otp {
+  --_digit-size: var(--cai-typography-heading-md-size);
+  --_digit-line-height: var(--cai-typography-heading-md-line-height);
+  --_text-size: var(--cai-typography-body-sm-size);
+  --_text-line-height: var(--cai-typography-body-sm-line-height);
+}
+.otp-frame--tablet .cai-otp {
+  --_box: var(--cai-scale-52);
+  --_gap: var(--cai-spacing-10);
+  --_caret: calc(var(--cai-scale-24) - var(--cai-scale-2));
+}
+.otp-frame--mobile .cai-otp {
+  --_box: var(--cai-scale-44);
+  --_gap: var(--cai-spacing-8);
+  --_caret: calc(var(--cai-scale-20) - var(--cai-scale-2));
+}
+.otp-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  align-items: start;
+  gap: 32px 24px;
+}
+.otp-figures figure {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 0;
+  min-width: 0;
+}
+.otp-figures figcaption {
+  justify-self: stretch;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--site-quiet);
+}
+
 /* Select page */
 .sel-positions {
   display: flex;

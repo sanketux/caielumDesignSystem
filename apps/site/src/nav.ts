@@ -63,6 +63,7 @@ export const nav: NavGroup[] = [
       { label: 'Dialog', href: '/components/dialog/', sections: componentSections },
       { label: 'Accordion', href: '/components/accordion/', sections: componentSections },
       { label: 'Alert', href: '/components/alert/', sections: componentSections },
+      { label: 'OTP input', href: '/components/otp-input/', sections: componentSections },
     ],
   },
   {

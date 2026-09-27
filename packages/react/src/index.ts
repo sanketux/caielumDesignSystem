@@ -13,3 +13,4 @@ export * from './Textarea';
 export * from './DatePicker';
 export * from './Dialog';
 export * from './Listbox';
+export * from './OtpInput';
