@@ -80,6 +80,12 @@ export const nav: NavGroup[] = [
     ],
   },
   {
+    title: 'Patterns',
+    items: [
+      { label: 'Enquiry form', href: '/patterns/enquiry-form/', sections: componentSections },
+    ],
+  },
+  {
     title: 'Guides',
     items: [
       { label: 'Accessibility', href: '/guides/accessibility/' },

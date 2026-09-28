@@ -1,0 +1,737 @@
+---
+import '../../styles/component-page.css';
+import EnquiryFormPlayground from '../../components/enquiry-form/EnquiryFormPlayground';
+import {
+  COPY,
+  STATE_NAMES,
+  STATES,
+  toHtml,
+  toReact,
+  toScript,
+} from '../../components/enquiry-form/enquiryFormCode';
+import { toHtml as alertHtml } from '../../components/alert/alertCode';
+import { toHtml as buttonHtml } from '../../components/button/buttonCode';
+import { toHtml as progressHtml } from '../../components/progress/progressCode';
+import { toHtml as selectHtml } from '../../components/select/selectCode';
+import { display, token } from '../../components/foundations/tokens';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const frame = (html: string, width: 'desktop' | 'tablet' | 'mobile' = 'mobile') =>
+  `<div class="ef-frame ef-frame--${width}">${html}</div>`;
+const context = `<p class="cai-enquiry-form__context">${COPY.context.replace(/&/g, '&amp;')}</p>`;
+const submit = buttonHtml({
+  intent: 'primary',
+  size: 'md',
+  content: 'label',
+  label: 'Send enquiry',
+  type: 'submit',
+}).replace('class="cai-button', 'class="cai-enquiry-form__submit cai-button');
+const footnote = `<p class="cai-enquiry-form__footnote">${COPY.footnote}</p>`;
+
+const choose = [
+  {
+    name: 'Enquiry form',
+    text: 'Someone wants a person to call them about a package. A few fields and one send.',
+    stage: `<div class="ef-mini">${context}${submit}</div>`,
+  },
+  {
+    name: 'Trip builder',
+    text: 'They are shaping a trip from nothing, over several questions. One question a step, with Progress.',
+    stage: `<div class="pr-flow">${progressHtml({ label: 'Trip builder', value: 3 })}</div>`,
+  },
+  {
+    name: 'A call button',
+    text: 'They only want to talk, now. A Button that dials the destination expert, with no form.',
+    stage: buttonHtml({
+      intent: 'secondary',
+      size: 'md',
+      content: 'label',
+      label: 'Call us',
+    }),
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: `<div class="ef-mini">${context}</div>`,
+    text: 'Send what they chose with the enquiry, and say so in the context strip. Nobody repeats themselves.',
+  },
+  {
+    kind: 'dont',
+    stage: `<div class="ef-mini">${selectHtml({ id: 'dd-package', label: 'Which package?', options: [{ value: 'kerala', label: 'Kerala Backwaters & Hills Escape' }], required: true, placeholder: 'Select package' })}</div>`,
+    text: 'Ask again for what they already picked on the page. It belongs in the context.',
+  },
+  {
+    kind: 'do',
+    stage: `<div class="ef-mini">${submit}${footnote}</div>`,
+    text: 'Keep the promise under the button: one person calls back, usually the same day.',
+  },
+  {
+    kind: 'dont',
+    stage: alertHtml({ intent: 'positive', message: 'Thanks!', toast: true }),
+    text: 'Clear the form and float a thank-you. The card itself says it is sent, with a reference.',
+  },
+] as const;
+
+const successReact = `import { Button, EnquiryForm } from '@caielum/react';
+import { useState } from 'react';
+
+const [reference, setReference] = useState('');
+
+<EnquiryForm
+  onSubmit={async (values) => {
+    const { reference } = await sendEnquiry(values);
+    setReference(reference);
+  }}
+  success={{
+    message: \`Reference \${reference}. We’ve sent a copy to your WhatsApp.\`,
+    action: (
+      <Button intent="secondary" onClick={downloadItinerary}>
+        Download the itinerary
+      </Button>
+    ),
+  }}
+/>`;
+
+const signedIn = `import { EnquiryForm } from '@caielum/react';
+
+<EnquiryForm
+  context={\`Sending: \${pkg.name} · \${pkg.tier} · \${travellers} travellers\`}
+  defaultValues={{ name: user.name, mobile: user.mobile, email: user.email }}
+  onSubmit={sendEnquiry}
+/>`;
+
+const recipes = [
+  {
+    title: 'On a package page',
+    text: 'The form under a package, with the choices already made on the page in its context strip. On an HTML or PHP page the script checks the fields and the form posts as usual.',
+    stage: frame(toHtml({ state: 'default', id: 'recipe-default' }), 'tablet'),
+    react: toReact(),
+    html: `${toHtml({ state: 'default' })}\n\n${toScript()}`,
+  },
+  {
+    title: 'After it is sent',
+    text: 'The success state, with the reference the server returns. On an HTML or PHP page the server answers the post with this markup in place of the form.',
+    stage: frame(toHtml({ state: 'success', id: 'recipe-success' }), 'tablet'),
+    react: successReact,
+    html: toHtml({ state: 'success' }),
+  },
+  {
+    title: 'For someone signed in',
+    text: 'Start with what you know, so they only check it and send.',
+    stage: frame(
+      toHtml({
+        state: 'default',
+        id: 'recipe-signed-in',
+        values: { name: 'Asha Menon', mobile: '98220 00000', email: 'asha@example.com' },
+      }),
+      'tablet',
+    ),
+    react: signedIn,
+    html: toHtml({
+      state: 'default',
+      values: { name: 'Asha Menon', mobile: '98220 00000', email: 'asha@example.com' },
+    }),
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Card',
+    specs: [
+      { property: 'Padding', token: 'spacing.24' },
+      { property: 'Gap between parts', token: 'spacing.20' },
+      { property: 'Corner radius', token: 'radius.xl' },
+      { property: 'Border', token: 'border-color.subtle' },
+      { property: 'Background', token: 'surface.bg.page' },
+      { property: 'Width', value: 'Its column’s. Two fields a row from 520 (no token)' },
+    ],
+  },
+  {
+    name: 'Head',
+    specs: [
+      { property: 'Title', value: 'Heading md, semibold' },
+      { property: 'Title colour', token: 'surface.text.brand' },
+      { property: 'Description', value: 'Body sm' },
+      { property: 'Description colour', token: 'surface.text.secondary' },
+      { property: 'Gap', token: 'spacing.6' },
+    ],
+  },
+  {
+    name: 'Context',
+    specs: [
+      { property: 'Background', token: 'surface.bg.brand-subtle' },
+      { property: 'Padding', value: '12 16 (spacing.12, spacing.16)' },
+      { property: 'Corner radius', token: 'radius.md' },
+      { property: 'Text', value: 'Body sm, surface.text.secondary' },
+    ],
+  },
+  {
+    name: 'Alert',
+    specs: [
+      { property: 'Component', value: 'Alert, Negative on error, Positive once sent' },
+      { property: 'Shown', value: 'Only when there is something to say' },
+    ],
+  },
+  {
+    name: 'Fields',
+    specs: [
+      { property: 'Components', value: 'Input field ×3, Select, Checkbox, Textarea' },
+      { property: 'Gap', token: 'spacing.16' },
+    ],
+  },
+  {
+    name: 'Button',
+    specs: [
+      { property: 'Component', value: 'Button, Primary md; Secondary once sent' },
+      { property: 'Width', value: 'The card’s' },
+    ],
+  },
+  {
+    name: 'Footnote',
+    specs: [
+      { property: 'Text', value: 'Body xs' },
+      { property: 'Colour', token: 'surface.text.tertiary' },
+    ],
+  },
+];
+
+const props = [
+  [
+    'onSubmit',
+    '(values) => void | Promise<void>',
+    '—',
+    'Sends the enquiry once every field passes. Pending: sending. Resolved: sent. Rejected: failureMessage.',
+  ],
+  ['context', 'ReactNode', '—', 'What comes with the enquiry, in the tinted strip.'],
+  ['title', 'ReactNode', '“Ask about this package”', 'The heading.'],
+  ['description', 'ReactNode', 'Figma’s line', 'The line under the heading.'],
+  ['months', 'ListboxOption[]', 'Next 12 months', 'The Travel month choices.'],
+  ['defaultValues', 'Partial<EnquiryValues>', '—', 'Values to start with.'],
+  ['submitLabel', 'string', '“Send enquiry”', 'The button’s label.'],
+  ['submittingLabel', 'string', '“Sending…”', 'The button’s label while sending.'],
+  ['footnote', 'ReactNode', 'The callback promise', 'The line under the button. Keep it.'],
+  [
+    'success',
+    'EnquirySuccess',
+    'Figma’s words',
+    'title, description, alertTitle, message and action for the sent state.',
+  ],
+  ['failureMessage', 'ReactNode', 'Try again', 'The Negative Alert’s words when sending fails.'],
+  ['headingLevel', '2 | 3 | 4 | 5 | 6', '2', 'The heading’s level, to fit the page.'],
+] as const;
+
+const classes = [
+  ['cai-enquiry-form', '<form novalidate>', 'The card, and the container its rows measure.', true],
+  ['cai-enquiry-form__head', '<div>', 'The title and description.', true],
+  ['cai-enquiry-form__title', '<h2 tabindex="-1">', 'The title. It takes focus once sent.', true],
+  ['cai-enquiry-form__description', '<p>', 'The line under the title.', true],
+  ['cai-enquiry-form__context', '<p>', 'The tinted strip of what is being sent.', false],
+  ['cai-enquiry-form__alert', 'a cai-alert', 'Fades the Alert in.', false],
+  ['cai-enquiry-form__fields', '<div>', 'The fields, 16 apart.', true],
+  ['cai-enquiry-form__row', '<div>', 'Two fields side by side from 520, stacked below.', true],
+  ['cai-enquiry-form__submit', 'the cai-button', 'Spans the card.', true],
+  ['cai-enquiry-form__action', 'the sent state’s cai-button', 'Spans the card.', false],
+  ['cai-enquiry-form__footnote', '<p>', 'The promise under the button.', false],
+] as const;
+
+const usedTokens = [
+  'surface.bg.page',
+  'border-color.subtle',
+  'surface.text.brand',
+  'surface.text.secondary',
+  'surface.bg.brand-subtle',
+  'surface.text.tertiary',
+].map((name) => ({ name, t: token(name) }));
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/EnquiryForm/EnquiryForm.tsx', 'caielum/EnquiryForm/EnquiryForm.tsx'),
+  source('packages/react/src/EnquiryForm/index.ts', 'caielum/EnquiryForm/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/enquiry-form.css', 'enquiry-form.css')];
+const parts = [
+  ['Input field', '/components/input-field/'],
+  ['Select', '/components/select/'],
+  ['Checkbox', '/components/checkbox/'],
+  ['Textarea', '/components/textarea/'],
+  ['Alert', '/components/alert/'],
+  ['Button', '/components/button/'],
+];
+const usage = `import { EnquiryForm } from './caielum/EnquiryForm';
+
+<EnquiryForm context="Sending: Kerala Backwaters & Hills Escape" onSubmit={sendEnquiry} />`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+---
+
+<DocsLayout
+  title="Enquiry form"
+  crumbs="Patterns"
+  lede="The card someone fills in to ask about a package. Built only from Input field, Select, Checkbox, Textarea, Alert and Button."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'States', value: 'Default, Error, Submitting, Success' },
+        { label: 'Widths', value: 'Fills its column; rows from 520' },
+        { label: 'Checks', value: 'Name, 10-digit mobile, email' },
+        { label: 'Script', value: 'HTML: a few lines to check fields' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <EnquiryFormPlayground client:load />
+
+  <Tabs label="Enquiry form documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">
+        An enquiry asks for a call about something chosen. It is not how a trip is built.
+      </p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--form" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Six parts in Figma's order: head, context, Alert, fields, Button, footnote. Each state shows
+        the ones it needs. The fields and the Button are the components themselves, unchanged.
+      </p>
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of the enquiry form: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">
+        Figma's four states, from the copied HTML, at the phone width where the fields stack.
+      </p>
+      <div class="ef-states">
+        {STATES.map((state) => (
+          <figure>
+            <Fragment set:html={toHtml({ state, id: `state-${state}` })} />
+            <figcaption>
+              {STATE_NAMES[state]}
+              {state === 'error' && ': the Alert counts what needs fixing, each field says how.'}
+              {state === 'submitting' && ': the fields wait, the Button loads.'}
+              {state === 'success' && ': the fields go, the Positive Alert gives the reference.'}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Widths</h2>
+      <p class="sub">
+        Figma's desktop, tablet and phone widths. The rows split in two once the card is 520 wide,
+        so the same form stacks in a narrow sidebar on a desktop.
+      </p>
+      <div class="ef-widths">
+        {(['desktop', 'tablet', 'mobile'] as const).map((w) => (
+          <figure>
+            <Fragment set:html={frame(toHtml({ state: 'error', id: `width-${w}` }), w)} />
+            <figcaption>
+              {{ desktop: 'Desktop 760', tablet: 'Tablet 600', mobile: 'Mobile 358' }[w]}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real parts of the form, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete pattern, copied from the packages when this page is built, so it is always
+            the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the components it is built from, from their pages:{' '}
+              {parts.map(([name, href], i) => (
+                <>
+                  <a href={href}>{name}</a>
+                  {i < parts.length - 1 ? ', ' : '.'}
+                </>
+              ))}
+            </p>
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              It keeps what is typed and whether it is sending, so it is a client component.
+            </p>
+          </li>
+          <li>
+            <p>Import and render, with a function that sends the enquiry.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the form, with your page's <code>action</code> and <code>method="post"</code>.
+              The fields carry the names the server reads: name, mobile, email, month, whatsapp and
+              notes.
+            </p>
+            <CodeBlock code={toHtml({ state: 'default' })} lang="html" />
+          </li>
+          <li>
+            <p>
+              Add the script. It checks the fields before the form is sent, and shows the Submitting
+              state while it is.
+            </p>
+            <CodeBlock code={toScript()} lang="html" />
+          </li>
+          <li>
+            <p>Answer the post with the Success markup in place of the form.</p>
+            <CodeBlock code={toHtml({ state: 'success' })} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>EnquiryForm props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;form&gt;</code> attribute. The ref points to the form. Its
+        fields are Figma's; for other fields, compose the components yourself.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {name === 'onSubmit' && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Values and helpers</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>
+                <code>EnquiryValues</code>
+              </td>
+              <td class="desc">
+                What onSubmit receives: name, mobile (as typed, without +91), email, month (the
+                option's value or null), whatsapp (true unless unticked) and notes.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>validateEnquiry(values)</code>
+              </td>
+              <td class="desc">
+                The form's own checks, to run again on the server: a name, a 10-digit mobile number
+                with spaces or dashes allowed, and an email that looks like one if given.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>enquiryMonths(count, from)</code>
+              </td>
+              <td class="desc">The next months as Travel month options, such as "October 2026".</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        For HTML and PHP pages. Around them sit the components' own classes, unchanged.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">A form named by its heading: "Ask about this package, form".</td>
+            </tr>
+            <tr>
+              <td>Required fields</td>
+              <td class="desc">
+                Name and Mobile are required, and say so. The asterisk is drawn, not read.
+              </td>
+            </tr>
+            <tr>
+              <td>Something to fix</td>
+              <td class="desc">
+                Sending moves focus to the first field that needs fixing, which reads its error with
+                its label. The Alert above counts them. Each field checks again as it is fixed, and
+                the Alert goes when none are left.
+              </td>
+            </tr>
+            <tr>
+              <td>Sending</td>
+              <td class="desc">
+                The button says "Sending…" and is busy; the fields wait. If sending fails, the Alert
+                is announced and the fields come back as they were.
+              </td>
+            </tr>
+            <tr>
+              <td>Sent</td>
+              <td class="desc">
+                Focus moves to the heading, "Enquiry sent", so a screen reader starts at the news.
+              </td>
+            </tr>
+            <tr>
+              <td>WhatsApp</td>
+              <td class="desc">
+                A Checkbox, not Figma's Switch: it only counts once the form is sent, and a Switch
+                is for a setting that acts at once.
+              </td>
+            </tr>
+            <tr>
+              <td>Phones</td>
+              <td class="desc">
+                Mobile opens the number pad, and name, number and email fill themselves in from the
+                browser.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">
+                The title is 11.2:1, the footnote 6.8:1 and the context strip 6.3:1. The card's
+                border is 1.3:1, a grouping line only: each field has its own border.
+              </td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">
+                An Alert fades in over 200ms. With reduced motion it appears at once.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">The card and the context strip get system-colour borders.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            The fields, the checks and focus on error, re-checking as fields are fixed, sending,
+            success and focus, failure, props and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>Automated accessibility checks in the default, error and sent states.</span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">
+        The card's own. The fields, Alert and Button use theirs, listed on their pages.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usedTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
