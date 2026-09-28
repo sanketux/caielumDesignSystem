@@ -1,11 +1,9 @@
 import {
   forwardRef,
-  useEffect,
   useId,
   useImperativeHandle,
   useRef,
   useState,
-  useSyncExternalStore,
   type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -23,6 +21,8 @@ import {
   typeaheadMatch,
 } from '../Listbox/navigation';
 import { cx } from '../utils/cx';
+import { usePopoverUnder } from '../utils/usePopoverUnder';
+import { useWide } from '../utils/useWide';
 
 /** Figma's Label position: above the field, or inside it. */
 export type SelectLabelPosition = 'above' | 'inset';
@@ -63,27 +63,10 @@ export interface SelectProps {
   emptyMessage?: ReactNode;
 }
 
-/** From this width the list opens under the field; narrower, in a bottom sheet. */
-const WIDE = '(min-width: 744px)';
-/** The space between the field and the list. */
-const GAP = 4;
 /** PageUp and PageDown move this many options. */
 const PAGE = 10;
 /** Longer lists open in a Tall sheet, which scrolls; shorter ones in a Compact one, which hugs. */
 const TALL_FROM = 8;
-
-function useWide(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      if (typeof window === 'undefined' || !window.matchMedia) return () => {};
-      const query = window.matchMedia(WIDE);
-      query.addEventListener('change', onChange);
-      return () => query.removeEventListener('change', onChange);
-    },
-    () => typeof window !== 'undefined' && !!window.matchMedia?.(WIDE).matches,
-    () => false,
-  );
-}
 
 /**
  * A pick-only field for one choice. From tablet width the list opens under the field and focus
@@ -245,56 +228,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     close();
   };
 
-  // The list under the field: shown in the top layer, placed below the field, or above it when
-  // there is more room there, and kept in place while the page scrolls.
-  useEffect(() => {
-    const popover = popoverRef.current;
-    const trigger = triggerRef.current;
-    if (!wide || !open || !popover || !trigger) return;
-    popover.showPopover?.();
-    const place = () => {
-      const rect = trigger.getBoundingClientRect();
-      const height = popover.offsetHeight;
-      const below = window.innerHeight - rect.bottom - GAP;
-      const above = rect.top - GAP;
-      const up = height > below && above > below;
-      popover.style.left = `${rect.left}px`;
-      popover.style.width = `${rect.width}px`;
-      popover.style.top = `${up ? rect.top - GAP - height : rect.bottom + GAP}px`;
-    };
-    place();
-    // Show the highlighted option, now that the list has a size.
-    const list = popover.querySelector<HTMLElement>('.cai-listbox__list');
-    const row = popover.querySelector<HTMLElement>('.cai-option--active');
-    if (list && row && row.offsetTop + row.offsetHeight > list.clientHeight) {
-      list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
-    }
-    // A press anywhere else closes the list without changing the value. Presses inside it do
-    // not take focus from the field.
-    const onOutside = (event: Event) => {
-      const target = event.target as Node;
-      if (!trigger.contains(target) && !popover.contains(target)) {
-        setOpen(false);
-        setActive(null);
-      }
-    };
-    const keepFocus = (event: Event) => event.preventDefault();
-    window.addEventListener('scroll', place, true);
-    window.addEventListener('resize', place);
-    document.addEventListener('pointerdown', onOutside, true);
-    popover.addEventListener('mousedown', keepFocus);
-    return () => {
-      window.removeEventListener('scroll', place, true);
-      window.removeEventListener('resize', place);
-      document.removeEventListener('pointerdown', onOutside, true);
-      popover.removeEventListener('mousedown', keepFocus);
-      try {
-        popover.hidePopover?.();
-      } catch {
-        // Already hidden.
-      }
-    };
-  }, [open, wide]);
+  // The list under the field. A press anywhere else closes it without changing the value.
+  usePopoverUnder(wide && open, triggerRef, popoverRef, close);
 
   // In the sheet, the content scrolls rather than the list, so keep the highlighted row in view.
   const revealInSheet = (v: string | null) => {
