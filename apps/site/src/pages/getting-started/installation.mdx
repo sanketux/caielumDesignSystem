@@ -6,32 +6,47 @@ lede: Install the React packages, or link one stylesheet for HTML and PHP pages.
 ---
 
 <div class="callout">
-  <strong>Not yet published.</strong> The packages below build and pass their tests in the
-  repository, but they are not on npm yet. The npm scope is provisional until its availability is
-  confirmed. Until then, work inside the repository.
+  <strong>Private packages.</strong> The packages are proprietary and published privately to GitHub
+  Packages, for Caielum's own products. Installing them needs access to the design system repository
+  and a GitHub token, set up once as below. Until the first release, 0.1.0, is published, work
+  inside the repository.
 </div>
 
 ## Packages
 
-| Package           | What it contains                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------ |
-| `@caielum/tokens` | Design tokens as CSS variables, typography classes, JavaScript constants and JSON.         |
-| `@caielum/web`    | The complete stylesheet (`caielum.css`) and optional page defaults (`base.css`).           |
-| `@caielum/react`  | React components. Depends on `@caielum/web` and re-exports its stylesheet as `styles.css`. |
+| Package            | What it contains                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| `@sanketux/tokens` | Design tokens as CSS variables, typography classes, JavaScript constants and JSON.          |
+| `@sanketux/web`    | The complete stylesheet (`caielum.css`) and optional page defaults (`base.css`).            |
+| `@sanketux/react`  | React components. Depends on `@sanketux/web` and re-exports its stylesheet as `styles.css`. |
 
 All three always release together with the same version number.
+
+## Access
+
+The packages live on GitHub Packages, not the public npm registry. Once per machine, or per app:
+
+1. Create a GitHub personal access token (classic) with the `read:packages` scope, on an account that can read the design system repository.
+2. Add an `.npmrc` next to your app's `package.json`. It names the registry and reads the token from an environment variable, so the token never goes into the repository:
+
+```ini
+@sanketux:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
+```
+
+3. Set `GITHUB_PACKAGES_TOKEN` in your shell, and as a secret in your CI and hosting (such as Vercel) for every app that builds with the packages.
 
 ## React
 
 ```bash
-npm install @caielum/react
+npm install @sanketux/react
 ```
 
 Import the stylesheet once, at the root of your app, then use components.
 
 ```tsx
-import '@caielum/react/styles.css';
-import { Button } from '@caielum/react';
+import '@sanketux/react/styles.css';
+import { Button } from '@sanketux/react';
 
 export function Checkout() {
   return <Button onClick={pay}>Pay now</Button>;
@@ -42,7 +57,7 @@ The package accepts React 18.2 or 19 as a peer dependency; the tests currently r
 
 ## HTML and PHP
 
-No build step is needed. Copy `caielum.css` (or the minified `caielum.min.css`) from the `@caielum/web` package into your public assets and link it.
+No build step is needed. Copy `caielum.css` (or the minified `caielum.min.css`) from the `@sanketux/web` package into your public assets and link it.
 
 ```html
 <link rel="stylesheet" href="/assets/caielum.min.css" />
@@ -69,8 +84,8 @@ How the font files will be distributed with the packages is still being decided.
 Use the tokens without the components:
 
 ```css
-@import '@caielum/tokens/css'; /* variables */
-@import '@caielum/tokens/css/typography'; /* .cai-text-* classes */
+@import '@sanketux/tokens/css'; /* variables */
+@import '@sanketux/tokens/css/typography'; /* .cai-text-* classes */
 
 .price {
   color: var(--cai-surface-text-brand);
@@ -79,7 +94,7 @@ Use the tokens without the components:
 ```
 
 ```ts
-import { colorPrimaryPrimaryMain, spacing16 } from '@caielum/tokens';
+import { colorPrimaryPrimaryMain, spacing16 } from '@sanketux/tokens';
 ```
 
 ## Supported browsers

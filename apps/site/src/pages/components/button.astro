@@ -22,7 +22,7 @@ import Tabs from '../../components/page/Tabs.astro';
 import TokenTable from '../../components/page/TokenTable.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const base: ButtonConfig = { intent: 'primary', size: 'md', content: 'label', label: 'Button' };
 const b = (patch: Partial<ButtonConfig>) => toHtml({ ...base, ...patch });
@@ -236,7 +236,7 @@ const tabs = componentSections;
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Height', value: 'scale.32 · 40 · 48 · 56' },
         { label: 'Corner radius', value: 'radius.md (xs, sm) · radius.lg' },
@@ -245,7 +245,7 @@ const tabs = componentSections;
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>
@@ -498,9 +498,10 @@ const tabs = componentSections;
           </li>
         </ol>
         <p class="source-later">
-          Once <code>@caielum/react</code> is on npm, steps 1 and 2 become{' '}
-          <code>npm install @caielum/react</code> and{' '}
-          <code>import '@caielum/react/styles.css'</code>.
+          Once <code>@sanketux/react</code> is released, with{' '}
+          <a href="/getting-started/installation/">access set up</a>, steps 1 and 2 become{' '}
+          <code>npm install @sanketux/react</code> and{' '}
+          <code>import '@sanketux/react/styles.css'</code>.
         </p>
 
         <nav class="file-index" aria-label="Files">

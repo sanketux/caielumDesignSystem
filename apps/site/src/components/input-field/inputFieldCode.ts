@@ -117,7 +117,7 @@ export function toReact(cfg: FieldConfig): string {
   const icons = [cfg.leadingIcon, cfg.trailingIcon]
     .filter((k): k is IconKey => Boolean(k))
     .map((k) => ICONS[k].component);
-  let out = `import { InputField } from '@caielum/react';\n`;
+  let out = `import { InputField } from '@sanketux/react';\n`;
   if (icons.length)
     out += `import { ${[...new Set(icons)].join(', ')} } from '@phosphor-icons/react';\n`;
   return `${out}\n${toJsx(cfg)}`;

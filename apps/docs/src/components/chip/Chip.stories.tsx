@@ -1,4 +1,4 @@
-import { Chip } from '@caielum/react';
+import { Chip } from '@sanketux/react';
 import { Heart, MapPin } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';

@@ -23,7 +23,7 @@ import Tabs from '../../components/page/Tabs.astro';
 import TokenTable from '../../components/page/TokenTable.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const EXPIRES = 'The code expires in 10 minutes.';
 const WRONG = 'That code is not right. Check it, or ask for a new one.';
@@ -176,7 +176,7 @@ const doDont = [
   },
 ] as const;
 
-const flowReact = `import { OtpInput, type OtpInputStatus } from '@caielum/react';
+const flowReact = `import { OtpInput, type OtpInputStatus } from '@sanketux/react';
 import { useEffect, useState } from 'react';
 
 const MESSAGES: Record<OtpInputStatus, string> = {
@@ -460,7 +460,7 @@ const markup = `${toHtml({ ...base, id: 'otp', message: EXPIRES })}\n\n${toScrip
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Digits', value: 'Six, never masked' },
         { label: 'Boxes', value: '56 · 52 · 44' },
@@ -469,7 +469,7 @@ const markup = `${toHtml({ ...base, id: 'otp', message: EXPIRES })}\n\n${toScrip
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

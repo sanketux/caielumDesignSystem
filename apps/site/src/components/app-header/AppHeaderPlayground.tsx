@@ -1,4 +1,4 @@
-import { AppHeader } from '@caielum/react';
+import { AppHeader } from '@sanketux/react';
 import { useEffect, useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Icon } from '../button/icons';

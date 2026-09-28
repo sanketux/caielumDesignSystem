@@ -41,7 +41,7 @@ A change is complete when every affected part moves together: token source, CSS,
 - Name component tokens `component / intent / property / state`, such as `button.primary.bg.hover`. Never put two axes in one segment: `selected.bg.disabled`, not `bg.selected-disabled`.
 - Create a component token only when the property has two or more states, or a real reason to differ from the surface token.
 - Spacing is numeric (`spacing.16`), not t-shirt sized.
-- `pnpm --filter @caielum/tokens test` checks these rules.
+- `pnpm --filter @sanketux/tokens test` checks these rules.
 
 ### Components
 
@@ -144,4 +144,4 @@ Releases use [Changesets](https://github.com/changesets/changesets). The three p
 3. The owner reviews the release as a whole, including compatibility and migration notes, and merges it.
 4. The workflow builds and publishes the packages, and the documentation for the same version, from the same commit, then tags it.
 
-Publishing is switched off until the npm scope, licence and publishing access are settled (see [docs/open-decisions.md](docs/open-decisions.md)). The release workflow runs only when the repository variable `RELEASE_ENABLED` is `true`, and it is designed for npm trusted publishing, so no long-lived npm token is stored.
+The packages are proprietary and publish privately to GitHub Packages as `@sanketux/*` (see [ADR 0007](docs/decisions/0007-private-github-packages.md)). The release workflow runs only when the repository variable `RELEASE_ENABLED` is `true`, and publishes with the workflow's own `GITHUB_TOKEN`, so no token is stored. It also needs the repository setting that allows GitHub Actions to create pull requests, for the release pull request.

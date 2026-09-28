@@ -2,7 +2,7 @@
   "name": "@caielum/example-react",
   "version": "0.0.0",
   "private": true,
-  "description": "Minimal React app that consumes the built @caielum/react package.",
+  "description": "Minimal React app that consumes the built @sanketux/react package.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@caielum/react": "workspace:*",
+    "@sanketux/react": "workspace:*",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

@@ -2,7 +2,7 @@
  * Listbox and Option
  *
  * A panel of options, for one choice or several. It stands alone, or sits under a field such as
- * Select. Built by @caielum/react's Listbox, which handles picking and the keyboard.
+ * Select. Built by @sanketux/react's Listbox, which handles picking and the keyboard.
  *
  * <div class="cai-listbox">
  *   <ul class="cai-listbox__list" role="listbox" aria-label="Destinations" tabindex="0"

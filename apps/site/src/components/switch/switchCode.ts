@@ -70,5 +70,5 @@ export function toJsx(cfg: SwitchConfig): string {
 
 /** A complete snippet: the import plus the element. */
 export function toReact(cfg: SwitchConfig): string {
-  return `import { Switch } from '@caielum/react';\n\n${toJsx(cfg)}`;
+  return `import { Switch } from '@sanketux/react';\n\n${toJsx(cfg)}`;
 }

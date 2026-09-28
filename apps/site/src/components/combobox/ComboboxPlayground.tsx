@@ -1,4 +1,4 @@
-import { Combobox, type ListboxOption } from '@caielum/react';
+import { Combobox, type ListboxOption } from '@sanketux/react';
 import { useEffect, useRef, useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Icon } from '../button/icons';

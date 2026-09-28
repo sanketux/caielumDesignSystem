@@ -186,7 +186,7 @@ export function toReact(cfg: OtpConfig): string {
   if (cfg.resend) props.push('onResend={resend}');
   if (cfg.disabled) props.push('disabled');
   const body = props.length ? `<OtpInput\n  ${props.join('\n  ')}\n/>` : '<OtpInput />';
-  return `import { OtpInput } from '@caielum/react';\n\n${body}`;
+  return `import { OtpInput } from '@sanketux/react';\n\n${body}`;
 }
 
 /** The docs page's own copy of toScript, for the pictures, so they can be typed in too. */

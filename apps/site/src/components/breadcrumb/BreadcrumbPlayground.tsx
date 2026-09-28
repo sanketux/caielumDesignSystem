@@ -1,4 +1,4 @@
-import { Breadcrumb } from '@caielum/react';
+import { Breadcrumb } from '@sanketux/react';
 import { useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Segmented, Toggle } from '../input-field/InputFieldPlayground';

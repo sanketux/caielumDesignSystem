@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { OtpInput } from '@caielum/react';
+import { OtpInput } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PROMPT, SAMPLE, STATUSES, toHtml, toReact, toScript, type OtpConfig } from './otpCode';

@@ -1,4 +1,4 @@
-import { CaielumIcons } from '@caielum/react';
+import { CaielumIcons } from '@sanketux/react';
 import { ArrowRight, Heart, Plus, SealCheck, Trash } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

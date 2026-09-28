@@ -1,6 +1,6 @@
 import '@fontsource/ubuntu/700.css';
-import '@caielum/web/caielum.css';
-import '@caielum/web/base.css';
+import '@sanketux/web/caielum.css';
+import '@sanketux/web/base.css';
 import './docs.css';
 import type { Preview } from '@storybook/react-vite';
 import theme from './theme';

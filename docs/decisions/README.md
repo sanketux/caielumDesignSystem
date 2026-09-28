@@ -10,3 +10,4 @@ Short records of decisions that shape the code: the context, what was decided, a
 | 0004 | [One stylesheet for React and HTML](0004-shared-stylesheet.md)                                   | Accepted                    |
 | 0005 | [Short-lived branches from an always-releasable main](0005-branching-workflow.md)                | Accepted                    |
 | 0006 | [A custom documentation site, with Storybook as the workshop](0006-custom-documentation-site.md) | Accepted                    |
+| 0007 | [Proprietary packages, published privately to GitHub Packages](0007-private-github-packages.md)  | Accepted                    |

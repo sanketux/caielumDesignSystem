@@ -44,7 +44,7 @@ export function linkJsx(cfg: LinkConfig): string {
 
 /** A complete snippet: the imports, and the link inside its sentence. */
 export function toReact(cfg: LinkConfig, sentence: [string, string] = ['', '']): string {
-  let out = "import { Link } from '@caielum/react';\n";
+  let out = "import { Link } from '@sanketux/react';\n";
   if (cfg.icon) out += `import { ${ICONS[cfg.icon].component} } from '@phosphor-icons/react';\n`;
   const [before, after] = sentence;
   if (!before && !after) return `${out}\n${linkJsx(cfg)}`;

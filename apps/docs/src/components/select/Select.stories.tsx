@@ -1,4 +1,4 @@
-import { Select, type ListboxOption } from '@caielum/react';
+import { Select, type ListboxOption } from '@sanketux/react';
 import { MapPin } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

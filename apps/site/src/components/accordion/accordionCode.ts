@@ -145,7 +145,7 @@ export function toReact(cfg: AccordionConfig): string {
   if (cfg.single) {
     const first = cfg.items.find((i) => i.open)?.id;
     return [
-      "import { Accordion } from '@caielum/react';",
+      "import { Accordion } from '@sanketux/react';",
       "import { useState } from 'react';",
       '',
       'export function Faq() {',
@@ -166,5 +166,5 @@ export function toReact(cfg: AccordionConfig): string {
           ...cfg.items.map((item) => itemJsx(item, cfg, '  ')),
           '</div>',
         ].join('\n');
-  return `import { Accordion } from '@caielum/react';\n\n${body}`;
+  return `import { Accordion } from '@sanketux/react';\n\n${body}`;
 }

@@ -23,7 +23,7 @@ import Tabs from '../../components/page/Tabs.astro';
 import TokenTable from '../../components/page/TokenTable.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 let n = 0;
 const field = (patch: Partial<FieldConfig>): FieldConfig => ({
@@ -335,7 +335,7 @@ const markup = toHtml(field({ id: 'email', required: true, helperText: 'We reply
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Height', value: 'scale.48' },
         { label: 'Corner radius', value: 'radius.md' },
@@ -344,7 +344,7 @@ const markup = toHtml(field({ id: 'email', required: true, helperText: 'We reply
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

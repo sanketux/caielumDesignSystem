@@ -1,4 +1,4 @@
-import { AppHeader } from '@caielum/react';
+import { AppHeader } from '@sanketux/react';
 import { List, MagnifyingGlass } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

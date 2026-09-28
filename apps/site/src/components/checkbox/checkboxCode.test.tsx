@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { Checkbox } from '@caielum/react';
+import { Checkbox } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { STATES, toHtml, type CheckboxConfig } from './checkboxCode';

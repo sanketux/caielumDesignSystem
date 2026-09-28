@@ -40,4 +40,4 @@ export function dividerJsx(cfg: DividerConfig): string {
 }
 
 export const toReact = (cfg: DividerConfig) =>
-  `import { Divider } from '@caielum/react';\n\n${dividerJsx(cfg)}`;
+  `import { Divider } from '@sanketux/react';\n\n${dividerJsx(cfg)}`;

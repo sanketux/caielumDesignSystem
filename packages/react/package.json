@@ -1,8 +1,16 @@
 {
-  "name": "@caielum/react",
+  "name": "@sanketux/react",
   "version": "0.0.0",
   "description": "Caielum React components.",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sanketux/caielumDesignSystem.git",
+    "directory": "packages/react"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -24,7 +32,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@caielum/web": "workspace:*"
+    "@sanketux/web": "workspace:*"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",

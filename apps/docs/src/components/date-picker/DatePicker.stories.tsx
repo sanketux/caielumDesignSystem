@@ -1,4 +1,4 @@
-import { DatePicker } from '@caielum/react';
+import { DatePicker } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 // The Figma demo month: today is 8 September 2026 and the earliest date is 23 September.

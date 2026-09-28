@@ -95,5 +95,5 @@ export function toJsx(cfg: SegmentedConfig): string {
 
 /** A complete snippet: the import, the options and the element. */
 export function toReact(cfg: SegmentedConfig): string {
-  return `import { SegmentedControl } from '@caielum/react';\n\n${optionsSource(cfg.options)}\n\n${toJsx(cfg)}`;
+  return `import { SegmentedControl } from '@sanketux/react';\n\n${optionsSource(cfg.options)}\n\n${toJsx(cfg)}`;
 }

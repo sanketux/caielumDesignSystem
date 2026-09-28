@@ -1,4 +1,4 @@
-import { SegmentedControl, type SegmentedOption } from '@caielum/react';
+import { SegmentedControl, type SegmentedOption } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const tiers: SegmentedOption[] = [

@@ -1,4 +1,4 @@
-import { Link } from '@caielum/react';
+import { Link } from '@sanketux/react';
 import { ArrowSquareOut } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

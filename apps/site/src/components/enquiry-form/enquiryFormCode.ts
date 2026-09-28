@@ -234,7 +234,7 @@ export function toHtml(cfg: EnquiryConfig): string {
 /** A complete React snippet: the imports, the send and the form. */
 export function toReact(cfg: Pick<EnquiryConfig, 'context'> = {}): string {
   const context = cfg.context ?? COPY.context;
-  return `import { Button, EnquiryForm } from '@caielum/react';
+  return `import { Button, EnquiryForm } from '@sanketux/react';
 
 async function sendEnquiry(values) {
   const response = await fetch('/api/enquiries', {

@@ -85,5 +85,5 @@ export function toJsx(cfg: TextareaConfig): string {
 
 /** A complete snippet: the import plus the element. */
 export function toReact(cfg: TextareaConfig): string {
-  return `import { Textarea } from '@caielum/react';\n\n${toJsx(cfg)}`;
+  return `import { Textarea } from '@sanketux/react';\n\n${toJsx(cfg)}`;
 }

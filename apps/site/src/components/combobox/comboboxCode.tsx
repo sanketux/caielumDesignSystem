@@ -1,7 +1,7 @@
 // One description of a combobox, turned into React code and into the HTML pages use: a native
 // <input list> with a <datalist>, or a group of Checkboxes for several choices. The pictures of
 // the open list and the phone sheet are React's own markup, drawn on the server.
-import { InputField, Listbox, type ListboxOption } from '@caielum/react';
+import { InputField, Listbox, type ListboxOption } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { toPreview } from '../bottom-sheet/bottomSheetCode';
 import { inPhone } from '../bottom-sheet/sheetExamples';
@@ -159,7 +159,7 @@ export function toReact(cfg: ComboboxConfig): string {
     ? 'const [chosen, setChosen] = useState<string[]>([]);'
     : 'const [destination, setDestination] = useState<string | null>(null);';
   return [
-    `import { Combobox } from '@caielum/react';`,
+    `import { Combobox } from '@sanketux/react';`,
     ...(icon ? [`import { ${icon} } from '@phosphor-icons/react';`] : []),
     `import { useState } from 'react';`,
     '',

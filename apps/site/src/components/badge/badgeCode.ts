@@ -45,7 +45,7 @@ export function badgeJsx(cfg: BadgeConfig): string {
 /** A complete snippet: the imports and the badges. */
 export function toReact(...badges: BadgeConfig[]): string {
   const icons = [...new Set(badges.flatMap((b) => (b.icon ? [ICONS[b.icon].component] : [])))];
-  let out = "import { Badge } from '@caielum/react';\n";
+  let out = "import { Badge } from '@sanketux/react';\n";
   if (icons.length) out += `import { ${icons.join(', ')} } from '@phosphor-icons/react';\n`;
   return `${out}\n${badges.map(badgeJsx).join('\n')}`;
 }

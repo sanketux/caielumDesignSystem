@@ -1,7 +1,7 @@
 // The fixed glyphs components draw themselves, such as a picked option's check or the date
 // picker's month arrows. They are Phosphor icons, regular weight, as in the Figma library, where
 // they sit inside CaielumIcons. Always render them through CaielumIcons, which sets their size.
-// They are copied here because @caielum/react does not depend on @phosphor-icons/react; apps
+// They are copied here because @sanketux/react does not depend on @phosphor-icons/react; apps
 // install that themselves for the icons they pass in. Phosphor is MIT licensed.
 
 /** Phosphor `check`, regular. Marks the chosen option in a listbox. */

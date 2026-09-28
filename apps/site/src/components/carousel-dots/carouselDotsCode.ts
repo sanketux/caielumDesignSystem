@@ -41,7 +41,7 @@ export function dotsJsx(cfg: CarouselDotsConfig): string {
 
 /** A complete snippet: the import and the row. */
 export const toReact = (cfg: CarouselDotsConfig) =>
-  `import { CarouselDots } from '@caielum/react';\n\n${dotsJsx(cfg)}`;
+  `import { CarouselDots } from '@sanketux/react';\n\n${dotsJsx(cfg)}`;
 
 /** The docs' stand-in photos, drawn in CSS: what each slide shows. */
 export const SCENES = [

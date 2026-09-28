@@ -1,4 +1,4 @@
-import { Stepper, StepperRow } from '@caielum/react';
+import { Stepper, StepperRow } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {

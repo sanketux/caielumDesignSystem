@@ -25,7 +25,7 @@ import Tabs from '../../components/page/Tabs.astro';
 import TokenTable from '../../components/page/TokenTable.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const examples: Record<string, ListConfig> = {
   single: {
@@ -268,7 +268,7 @@ const cssFiles = [
 const cssImport = `// In your app's entry file, once
 import './styles/caielum.css';`;
 const usage = toReact({ ...examples.single!, value: undefined, active: undefined }).replace(
-  "from '@caielum/react'",
+  "from '@sanketux/react'",
   "from './caielum/Listbox'",
 );
 ---
@@ -283,7 +283,7 @@ const usage = toReact({ ...examples.single!, value: undefined, active: undefined
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Styles only']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Row', value: 'scale.48' },
         { label: 'Panel', value: 'radius.lg · elevation.2' },
@@ -292,7 +292,7 @@ const usage = toReact({ ...examples.single!, value: undefined, active: undefined
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

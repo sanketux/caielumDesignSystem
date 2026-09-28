@@ -96,7 +96,7 @@ export function toReact(cfg: ButtonConfig): string {
   const icons = iconOnly
     ? [ICONS[cfg.icon ?? 'arrow'].component]
     : [cfg.iconLeft, cfg.iconRight].filter(Boolean).map((k) => ICONS[k as IconKey].component);
-  let out = `import { ${iconOnly ? 'IconButton' : 'Button'} } from '@caielum/react';\n`;
+  let out = `import { ${iconOnly ? 'IconButton' : 'Button'} } from '@sanketux/react';\n`;
   if (icons.length) out += `import { ${icons.join(', ')} } from '@phosphor-icons/react';\n`;
   return `${out}\n${toJsx(cfg)}`;
 }

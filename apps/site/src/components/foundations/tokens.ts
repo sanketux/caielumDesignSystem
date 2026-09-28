@@ -1,5 +1,5 @@
 // The built token list, for foundation pages. Pages read it, so they never drift from the tokens.
-import all from '@caielum/tokens/json';
+import all from '@sanketux/tokens/json';
 
 export interface DocToken {
   name: string;

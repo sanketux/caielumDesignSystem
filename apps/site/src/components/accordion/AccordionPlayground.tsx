@@ -1,4 +1,4 @@
-import { Accordion } from '@caielum/react';
+import { Accordion } from '@sanketux/react';
 import { useEffect, useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Segmented, Toggle } from '../input-field/InputFieldPlayground';

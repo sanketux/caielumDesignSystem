@@ -1,4 +1,4 @@
-import { Stepper, StepperRow } from '@caielum/react';
+import { Stepper, StepperRow } from '@sanketux/react';
 import { useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Segmented, Toggle } from '../input-field/InputFieldPlayground';

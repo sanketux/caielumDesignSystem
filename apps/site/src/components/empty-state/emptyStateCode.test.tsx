@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { Button, EmptyState } from '@caielum/react';
+import { Button, EmptyState } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ILLUSTRATIONS, SAMPLE, toHtml, toReact, type EmptyStateConfig } from './emptyStateCode';
@@ -70,9 +70,9 @@ describe('copied HTML matches the React component', () => {
 
   it('writes React with only the parts that are there', () => {
     expect(toReact({ title: 'No bookings yet' })).toBe(
-      'import { EmptyState } from \'@caielum/react\';\n\n<EmptyState\n  title="No bookings yet"\n/>',
+      'import { EmptyState } from \'@sanketux/react\';\n\n<EmptyState\n  title="No bookings yet"\n/>',
     );
-    expect(toReact(SAMPLE)).toContain("import { Button, EmptyState } from '@caielum/react';");
+    expect(toReact(SAMPLE)).toContain("import { Button, EmptyState } from '@sanketux/react';");
     expect(toReact(SAMPLE)).toContain('action={<Button>Ask us about this destination</Button>}');
     expect(toReact(SAMPLE)).toContain('illustration="/illustrations/no-packages.svg"');
   });

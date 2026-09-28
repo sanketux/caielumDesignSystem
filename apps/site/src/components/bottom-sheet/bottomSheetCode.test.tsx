@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { BottomSheet, Button, Checkbox, Radio } from '@caielum/react';
+import { BottomSheet, Button, Checkbox, Radio } from '@sanketux/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';

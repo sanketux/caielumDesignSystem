@@ -67,5 +67,5 @@ export function toJsx(cfg: RadioConfig): string {
 
 /** A complete snippet: the import plus the element. */
 export function toReact(cfg: RadioConfig): string {
-  return `import { Radio } from '@caielum/react';\n\n${toJsx(cfg)}`;
+  return `import { Radio } from '@sanketux/react';\n\n${toJsx(cfg)}`;
 }

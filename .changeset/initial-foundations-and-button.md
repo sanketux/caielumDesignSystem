@@ -1,7 +1,7 @@
 ---
-'@caielum/tokens': minor
-'@caielum/web': minor
-'@caielum/react': minor
+'@sanketux/tokens': minor
+'@sanketux/web': minor
+'@sanketux/react': minor
 ---
 
-First development release. `@caielum/tokens` provides the Brand, Alias, Mapped and Responsive tokens, 34 text styles, elevation, gradients and layout grids as CSS variables, typography classes, JavaScript and JSON. `@caielum/web` provides the stylesheet with the Button component. `@caielum/react` provides `Button` and `IconButton`.
+First development release. `@sanketux/tokens` provides the Brand, Alias, Mapped and Responsive tokens, 34 text styles, elevation, gradients and layout grids as CSS variables, typography classes, JavaScript and JSON. `@sanketux/web` provides the stylesheet with the Button component. `@sanketux/react` provides `Button` and `IconButton`.

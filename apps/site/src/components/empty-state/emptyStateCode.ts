@@ -64,7 +64,7 @@ export function toReact(cfg: EmptyStateConfig): string {
   if (cfg.illustration) props.push(`illustration="${ILLUSTRATIONS[cfg.illustration].src}"`);
   if (cfg.action) props.push(`action={<Button>${jsxText(cfg.action)}</Button>}`);
   const imports = cfg.action ? 'Button, EmptyState' : 'EmptyState';
-  return `import { ${imports} } from '@caielum/react';
+  return `import { ${imports} } from '@sanketux/react';
 
 <EmptyState
   ${props.join('\n  ')}

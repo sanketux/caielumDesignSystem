@@ -15,7 +15,7 @@ export const toHtml = (cfg: Pick<ScrimConfig, 'open'>) =>
 /** A scrim behind a side panel, with the state that opens and closes both. */
 export function toReact(cfg: ScrimConfig): string {
   const dismiss = cfg.dismissible ? ' onDismiss={() => setOpen(false)}' : '';
-  return `import { Scrim } from '@caielum/react';
+  return `import { Scrim } from '@sanketux/react';
 import { useState } from 'react';
 
 const [open, setOpen] = useState(${cfg.open});

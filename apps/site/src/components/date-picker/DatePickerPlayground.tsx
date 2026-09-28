@@ -1,4 +1,4 @@
-import { addDays, DatePicker, formatShort, todayDate, type DateRange } from '@caielum/react';
+import { addDays, DatePicker, formatShort, todayDate, type DateRange } from '@sanketux/react';
 import { useEffect, useMemo, useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Segmented, Toggle } from '../input-field/InputFieldPlayground';

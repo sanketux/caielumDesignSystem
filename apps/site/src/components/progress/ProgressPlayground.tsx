@@ -1,4 +1,4 @@
-import { Button, Progress } from '@caielum/react';
+import { Button, Progress } from '@sanketux/react';
 import { useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Segmented } from '../input-field/InputFieldPlayground';

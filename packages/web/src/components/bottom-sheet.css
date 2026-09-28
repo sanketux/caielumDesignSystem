@@ -3,7 +3,7 @@
  *
  * A modal panel that rises from the bottom of a phone screen, for a short secondary choice: sort,
  * filters, a select list, traveller counts, tier selection. Tablets and desktops use Dialog.
- * Built by @caielum/react's BottomSheet, which also adds drag to dismiss.
+ * Built by @sanketux/react's BottomSheet, which also adds drag to dismiss.
  *
  * <dialog class="cai-bottom-sheet" id="tier-sheet" aria-labelledby="tier-sheet-title"
  *         aria-describedby="tier-sheet-subtitle">

@@ -24,7 +24,7 @@ export interface DialogConfig {
 export interface DialogContent {
   html: string;
   jsx: string;
-  /** Names the React snippet imports from @caielum/react for the content. */
+  /** Names the React snippet imports from @sanketux/react for the content. */
   uses?: string[];
 }
 
@@ -156,7 +156,7 @@ export function toReact(cfg: DialogConfig, content: DialogContent | undefined, t
   const names = ['Button', 'Dialog', ...(content?.uses ?? [])].sort();
   const focus = !!cfg.footer && !!cfg.focusPrimary;
   return [
-    `import { ${[...new Set(names)].join(', ')} } from '@caielum/react';`,
+    `import { ${[...new Set(names)].join(', ')} } from '@sanketux/react';`,
     `import { ${focus ? 'useRef, useState' : 'useState'} } from 'react';`,
     '',
     'export function Example() {',

@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { SegmentedControl } from '@caielum/react';
+import { SegmentedControl } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DATES, TIERS, toHtml, toReact, type SegmentedConfig } from './segmentedCode';
@@ -85,7 +85,7 @@ describe('copied HTML matches the React component', () => {
 
   it('writes a complete React snippet', () => {
     const code = toReact({ label: 'Hotel tier', name: 'tier', options: TIERS, value: 'standard' });
-    expect(code).toContain("import { SegmentedControl } from '@caielum/react';");
+    expect(code).toContain("import { SegmentedControl } from '@sanketux/react';");
     expect(code).toContain("{ value: 'standard', label: 'Standard', sublabel: '₹22,400' },");
     expect(code).toContain('defaultValue="standard"');
   });

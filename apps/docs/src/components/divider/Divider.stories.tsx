@@ -1,4 +1,4 @@
-import { Divider } from '@caielum/react';
+import { Divider } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {

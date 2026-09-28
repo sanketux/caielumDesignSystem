@@ -1,4 +1,4 @@
-import { Accordion } from '@caielum/react';
+import { Accordion } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

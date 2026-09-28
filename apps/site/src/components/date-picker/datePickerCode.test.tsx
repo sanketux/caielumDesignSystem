@@ -13,7 +13,7 @@ describe('date picker docs code', () => {
   it('computes the earliest date in the copied code instead of fixing one', () => {
     const code = toReact({ months: 2, daysAhead: 15, note: DEMO.note });
     expect(code).toContain(
-      "import { DatePicker, addDays, formatShort, todayDate } from '@caielum/react';",
+      "import { DatePicker, addDays, formatShort, todayDate } from '@sanketux/react';",
     );
     expect(code).toContain('const minDate = addDays(todayDate(), 15);');
     expect(code).toContain('months={2}');

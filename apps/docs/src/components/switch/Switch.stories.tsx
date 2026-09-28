@@ -1,4 +1,4 @@
-import { Switch } from '@caielum/react';
+import { Switch } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

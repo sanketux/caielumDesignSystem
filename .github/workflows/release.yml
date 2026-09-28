@@ -1,8 +1,9 @@
 name: Release
 
-# Switched off until the npm scope, licence and publishing access are settled.
-# To switch on: set the repository variable RELEASE_ENABLED to "true" and configure
-# npm trusted publishing for this workflow on each package.
+# Publishes @sanketux/tokens, @sanketux/web and @sanketux/react to GitHub Packages, privately.
+# Switched off until the repository variable RELEASE_ENABLED is "true". It also needs the
+# repository setting "Allow GitHub Actions to create and approve pull requests", for the release
+# pull request. The workflow's own GITHUB_TOKEN publishes, so no token is stored.
 
 on:
   push:
@@ -11,7 +12,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  id-token: write
+  packages: write
 
 concurrency: release
 
@@ -27,7 +28,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-          registry-url: https://registry.npmjs.org
+          registry-url: https://npm.pkg.github.com
+          scope: '@sanketux'
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       # Opens or updates the release pull request while changesets are pending.
@@ -40,3 +42,4 @@ jobs:
           commit: 'chore: release packages'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

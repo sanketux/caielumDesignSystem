@@ -1,4 +1,4 @@
-import { OtpInput, type OtpInputStatus } from '@caielum/react';
+import { OtpInput, type OtpInputStatus } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 

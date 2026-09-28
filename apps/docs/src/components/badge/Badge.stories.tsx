@@ -1,4 +1,4 @@
-import { Badge } from '@caielum/react';
+import { Badge } from '@sanketux/react';
 import { Clock, Star, Tag } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

@@ -1,4 +1,4 @@
-import { Badge } from '@caielum/react';
+import { Badge } from '@sanketux/react';
 import { useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Icon, type IconKey } from '../button/icons';

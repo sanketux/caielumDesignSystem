@@ -1,4 +1,4 @@
-import { Button, IconButton } from '@caielum/react';
+import { Button, IconButton } from '@sanketux/react';
 import { useState, type FormEvent } from 'react';
 
 const Heart = () => (

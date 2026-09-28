@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { Progress } from '@caielum/react';
+import { Progress } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { progressJsx, toHtml, toReact, type ProgressConfig } from './progressCode';
@@ -58,7 +58,7 @@ describe('copied HTML matches the React component', () => {
       '<Progress label="Trip builder" value={3} />',
     );
     expect(toReact({ label: 'Checkout', value: 1, steps: 3, valueText: 'Payment' })).toBe(
-      "import { Progress } from '@caielum/react';\n\n" +
+      "import { Progress } from '@sanketux/react';\n\n" +
         '<Progress label="Checkout" value={1} steps={3} valueText="Payment" />',
     );
     expect(progressJsx({ label: 'Say "hi"', value: 0 })).toBe(

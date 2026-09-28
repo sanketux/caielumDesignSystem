@@ -1,4 +1,4 @@
-import { Scrim } from '@caielum/react';
+import { Scrim } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 

@@ -1,4 +1,4 @@
-import { Chip } from '@caielum/react';
+import { Chip } from '@sanketux/react';
 import { useEffect, useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Icon } from '../button/icons';

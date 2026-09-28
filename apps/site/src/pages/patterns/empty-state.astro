@@ -21,7 +21,7 @@ import StatusBar from '../../components/page/StatusBar.astro';
 import Tabs from '../../components/page/Tabs.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 /** Ids for the still pictures, so each region is named by its own title. */
 let n = 0;
@@ -224,7 +224,7 @@ const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Breakpoints', value: 'Mobile · Tablet 744 · Desktop 1024' },
         { label: 'Parts', value: 'Illustration · Title · Message · Action' },
@@ -233,7 +233,7 @@ const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

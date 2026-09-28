@@ -139,7 +139,7 @@ export function toReact(input: HeaderConfig): string {
   }
   if (cfg.elevated) props.push('elevated');
   if (cfg.sticky) props.push('sticky');
-  let out = "import { AppHeader } from '@caielum/react';\n";
+  let out = "import { AppHeader } from '@sanketux/react';\n";
   if (glyphs.length) out += `import { ${glyphs.join(', ')} } from '@phosphor-icons/react';\n`;
   return `${out}\n<AppHeader\n  ${props.join('\n  ')}\n/>`;
 }
@@ -159,7 +159,7 @@ export function scrollScript(): string {
   ].join('\n');
 }
 
-export const SCROLL_REACT = `import { AppHeader } from '@caielum/react';
+export const SCROLL_REACT = `import { AppHeader } from '@sanketux/react';
 import { useEffect, useState } from 'react';
 
 export function TripHeader({ onBack }: { onBack: () => void }) {

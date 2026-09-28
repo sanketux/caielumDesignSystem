@@ -1,6 +1,6 @@
-# @caielum/web
+# @sanketux/web
 
-The Caielum stylesheet, for HTML, PHP and other server-rendered pages. `@caielum/react` uses the same CSS.
+The Caielum stylesheet, for HTML, PHP and other server-rendered pages. `@sanketux/react` uses the same CSS.
 
 | File              | Contents                                                                    |
 | ----------------- | --------------------------------------------------------------------------- |
@@ -17,3 +17,5 @@ The Caielum stylesheet, for HTML, PHP and other server-rendered pages. `@caielum
 ```
 
 Fonts are not included: load Aspekta and Ubuntu Bold in your page. See the documentation site for each component's markup.
+
+Proprietary: for Caielum's own products. Published privately to GitHub Packages; see the documentation site's Installation page for access.

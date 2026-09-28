@@ -1,8 +1,16 @@
 {
-  "name": "@caielum/tokens",
+  "name": "@sanketux/tokens",
   "version": "0.0.0",
   "description": "Caielum design tokens: colour, typography, spacing, radius, borders, elevation and gradients, as CSS variables, JavaScript and JSON.",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sanketux/caielumDesignSystem.git",
+    "directory": "packages/tokens"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"
