@@ -1,0 +1,148 @@
+/*
+ * Empty state
+ *
+ * What a page or list shows when it has nothing to show: no packages match, no bookings yet. It
+ * says what happened in a title, what to do in a message, and can offer the next step as a button.
+ *
+ * <section class="cai-empty-state" aria-labelledby="empty-title">
+ *   <img class="cai-empty-state__illustration" src="/illustrations/no-packages.svg" alt="">
+ *   <div class="cai-empty-state__copy">
+ *     <h2 class="cai-empty-state__title" id="empty-title">We can customise this trip for you</h2>
+ *     <p class="cai-empty-state__message">Tell us where you want to go and we'll see what we can shape.</p>
+ *   </div>
+ *   <button class="cai-button cai-button--primary cai-button--md cai-empty-state__action" type="button">
+ *     <span class="cai-button__label">Ask us about this destination</span>
+ *   </button>
+ * </section>
+ *
+ * The illustration is decoration, so its alt is empty; the title says what happened. Use the
+ * heading level that fits the page. The illustration, the message and the action are optional.
+ *
+ * Breakpoints, as in Figma: the mobile layout by default, tablet from 744 and desktop from 1024.
+ * Each step changes more than the scale: the title and message drop a text style, and on a phone
+ * the button spans the width at Button's sm size. A media query cannot read the breakpoint tokens,
+ * so their values are written out. It is at most Figma's 320, 380 or 420 wide, centred.
+ *
+ * Illustrations share Figma's 280 × 180 slot, shown 160, 220 or 280 wide, so any of them swaps in
+ * without moving the text. They carry their own colours, outside the tokens.
+ *
+ * Motion: it fades up 8 as it appears, so arriving at nothing does not feel like a blank page.
+ * With reduced motion it appears at once.
+ */
+.cai-empty-state {
+  /* Mobile. There are no scale tokens for the illustration widths or the three frame widths. */
+  --_max: 320px;
+  --_pad-block: var(--cai-spacing-28);
+  --_gap: var(--cai-spacing-16);
+  --_illustration-w: 160px;
+  --_copy-gap: var(--cai-spacing-4);
+  --_title-family: var(--cai-typography-body-family);
+  --_title-size: var(--cai-typography-body-md-size);
+  --_title-line-height: var(--cai-typography-body-md-line-height);
+  --_message-size: var(--cai-typography-body-sm-size);
+  --_message-line-height: var(--cai-typography-body-sm-line-height);
+  --_action-align: stretch;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--_gap);
+  inline-size: 100%;
+  max-inline-size: var(--_max);
+  margin-inline: auto;
+  padding: var(--_pad-block) var(--cai-spacing-24);
+  text-align: center;
+  animation: cai-empty-state-in 300ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.cai-empty-state__illustration {
+  display: block;
+  inline-size: var(--_illustration-w);
+  max-inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 280 / 180;
+  object-fit: contain;
+}
+
+.cai-empty-state__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--_copy-gap);
+  inline-size: 100%;
+}
+
+.cai-empty-state__title {
+  margin: 0;
+  color: var(--cai-surface-text-brand);
+  font-family: var(--_title-family);
+  font-size: var(--_title-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--_title-line-height);
+  text-wrap: balance;
+}
+
+.cai-empty-state__message {
+  margin: 0;
+  color: var(--cai-surface-text-tertiary);
+  font-family: var(--cai-typography-body-family);
+  font-size: var(--_message-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--_message-line-height);
+  text-wrap: pretty;
+}
+
+.cai-empty-state__action {
+  align-self: var(--_action-align);
+}
+
+/* On a phone the button steps down to Button's sm size: these are the values .cai-button--sm sets. */
+@media (max-width: 743.98px) {
+  .cai-empty-state__action.cai-button {
+    --_height: var(--cai-scale-40);
+    --_padding: var(--cai-spacing-16);
+    --_radius: var(--cai-radius-md);
+    --_font-size: var(--cai-typography-label-lg-size);
+    --_line-height: var(--cai-typography-label-lg-line-height);
+  }
+}
+
+@media (min-width: 744px) {
+  .cai-empty-state {
+    --_max: 380px;
+    --_pad-block: var(--cai-spacing-32);
+    --_gap: var(--cai-spacing-20);
+    --_illustration-w: 220px;
+    --_copy-gap: var(--cai-spacing-8);
+    --_title-family: var(--cai-typography-heading-family);
+    --_title-size: var(--cai-typography-heading-md-size);
+    --_title-line-height: var(--cai-typography-heading-md-line-height);
+    --_action-align: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cai-empty-state {
+    --_max: 420px;
+    --_pad-block: var(--cai-spacing-40);
+    --_gap: var(--cai-spacing-24);
+    --_illustration-w: 280px;
+    --_title-size: var(--cai-typography-heading-lg-size);
+    --_title-line-height: var(--cai-typography-heading-lg-line-height);
+    --_message-size: var(--cai-typography-body-md-size);
+    --_message-line-height: var(--cai-typography-body-md-line-height);
+  }
+}
+
+@keyframes cai-empty-state-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--cai-spacing-8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-empty-state {
+    animation: none;
+  }
+}

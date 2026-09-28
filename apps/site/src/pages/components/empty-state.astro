@@ -1,0 +1,562 @@
+---
+import '../../styles/component-page.css';
+import EmptyStatePlayground from '../../components/empty-state/EmptyStatePlayground';
+import {
+  SAMPLE,
+  toHtml,
+  toReact,
+  type EmptyStateConfig,
+} from '../../components/empty-state/emptyStateCode';
+import { toHtml as alertHtml } from '../../components/alert/alertCode';
+import { display, token } from '../../components/foundations/tokens';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+/** Ids for the still pictures, so each region is named by its own title. */
+let n = 0;
+const html = (cfg: EmptyStateConfig) => toHtml({ ...cfg, id: `es-title-${++n}` });
+const framed = (cfg: EmptyStateConfig, size: 'mobile' | 'tablet' | 'desktop' = 'mobile') =>
+  `<div class="es-frame es-frame--${size}">${html(cfg)}</div>`;
+
+const noMatch: EmptyStateConfig = {
+  title: 'No packages match these filters',
+  message: 'Try fewer filters, or other dates.',
+  illustration: 'packages',
+  action: 'Clear filters',
+};
+const noBookings: EmptyStateConfig = {
+  title: 'No bookings yet',
+  message: 'Trips you book show here, with their tickets and vouchers.',
+  illustration: 'bookings',
+  action: 'Find a trip',
+};
+
+const choose = [
+  {
+    name: 'Empty state',
+    text: 'A list or page with nothing in it: no results, or nothing yet. It says why and what to do.',
+    stage: framed({ ...noBookings, action: null }),
+  },
+  {
+    name: 'Alert',
+    text: 'Something went wrong while loading. An error is not an empty list.',
+    stage: alertHtml({
+      intent: 'negative',
+      title: 'We could not load your bookings',
+      message: 'Check your connection and try again.',
+    }),
+  },
+  {
+    name: 'Nothing at all',
+    text: 'A small section that is empty on purpose, such as no notes on a booking. A line of text is enough.',
+    stage: '<p class="es-quiet">No notes on this booking.</p>',
+  },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: framed(noMatch),
+    text: 'Say what happened in the title, and offer the way out as the action.',
+  },
+  {
+    kind: 'dont',
+    stage: framed({ ...noMatch, title: 'Oops!', message: 'Something happened.' }),
+    text: 'A cheerful word in place of a reason. It tells people nothing to do.',
+  },
+  {
+    kind: 'do',
+    stage: framed({ ...noBookings, action: 'Find a trip' }),
+    text: 'One action, the likeliest next step.',
+  },
+  {
+    kind: 'dont',
+    stage: `<div class="es-frame es-frame--mobile">${html({ ...noBookings, action: null }).replace(
+      '</section>',
+      '<button class="cai-button cai-button--primary cai-button--sm cai-empty-state__action" type="button"><span class="cai-button__label">Find a trip</span></button><button class="cai-button cai-button--secondary cai-button--sm cai-empty-state__action" type="button"><span class="cai-button__label">See offers</span></button></section>',
+    )}</div>`,
+    text: 'Two buttons. With nothing on the page, a choice of two slows people down.',
+  },
+] as const;
+
+const resultsList = (cfg: EmptyStateConfig) =>
+  `<div class="es-list"><div class="es-list-head"><b>Kerala packages</b></div><div class="es-chips"><span>Houseboat</span><span>Under ₹30,000</span><span>5 nights</span></div>${html(cfg)}</div>`;
+
+const recipes = [
+  {
+    title: 'No results for these filters',
+    text: 'In place of the list, under the filters that caused it. The action clears them.',
+    stage: resultsList(noMatch),
+    react: toReact(noMatch),
+    html: toHtml(noMatch),
+  },
+  {
+    title: 'Nothing yet',
+    text: 'A list someone has not started, such as their bookings. The action starts it.',
+    stage: framed(noBookings),
+    react: toReact(noBookings),
+    html: toHtml(noBookings),
+  },
+  {
+    title: 'The trip builder, when nothing fits',
+    text: 'Figma’s own copy: the team can still shape a trip, so the action asks them.',
+    stage: framed(SAMPLE),
+    react: toReact(SAMPLE),
+    html: toHtml(SAMPLE),
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Container',
+    specs: [
+      { property: 'Padding, mobile', token: 'spacing.28' },
+      { property: 'Padding, tablet', token: 'spacing.32' },
+      { property: 'Padding, desktop', token: 'spacing.40' },
+      { property: 'Padding, sides', token: 'spacing.24' },
+      { property: 'Gap, mobile / tablet / desktop', value: '16 · 20 · 24' },
+      { property: 'Width, at most', value: '320 · 380 · 420' },
+    ],
+  },
+  {
+    name: 'Illustration',
+    optional: true,
+    note: 'Decoration',
+    specs: [
+      { property: 'Slot', value: '280 × 180' },
+      { property: 'Width, mobile / tablet / desktop', value: '160 · 220 · 280' },
+      { property: 'Colours', value: 'Its own, outside the tokens' },
+    ],
+  },
+  {
+    name: 'Title',
+    specs: [
+      { property: 'Mobile', token: 'typography.body.md.size' },
+      { property: 'Tablet', token: 'typography.heading.md.size' },
+      { property: 'Desktop', token: 'typography.heading.lg.size' },
+      { property: 'Weight', token: 'font.weight.semibold' },
+      { property: 'Colour', token: 'surface.text.brand' },
+    ],
+  },
+  {
+    name: 'Message',
+    optional: true,
+    specs: [
+      { property: 'Mobile and tablet', token: 'typography.body.sm.size' },
+      { property: 'Desktop', token: 'typography.body.md.size' },
+      { property: 'Colour', token: 'surface.text.tertiary' },
+      { property: 'Gap to the title, mobile', token: 'spacing.4' },
+      { property: 'Gap to the title, tablet and desktop', token: 'spacing.8' },
+    ],
+  },
+  {
+    name: 'Action',
+    optional: true,
+    specs: [{ property: 'Button', value: 'Primary, md; sm and full width on a phone' }],
+  },
+];
+
+const props = [
+  ['title', 'ReactNode', '—', 'Says what happened, such as “No packages match these filters”.'],
+  ['message', 'ReactNode', '—', 'Says what to do next.'],
+  [
+    'illustration',
+    'string | ReactNode',
+    '—',
+    'An image URL, drawn with an empty alt, or an element of your own, hidden from screen readers.',
+  ],
+  ['action', 'ReactNode', '—', 'The next step, usually a primary Button.'],
+  ['headingLevel', '2 | 3 | 4 | 5 | 6', '2', 'The title’s heading level, to fit the page.'],
+] as const;
+
+const classes = [
+  ['cai-empty-state', '<section aria-labelledby>', 'The empty state, named by its title.', true],
+  ['cai-empty-state__illustration', '<img alt="">', 'The artwork, first.'],
+  ['cai-empty-state__copy', '<div>', 'Holds the title and message.', true],
+  ['cai-empty-state__title', '<h2> or the level that fits', 'What happened.', true],
+  ['cai-empty-state__message', '<p>', 'What to do next.'],
+  ['cai-empty-state__action', '<button class="cai-button …">', 'The next step, last.'],
+] as const;
+
+const usedTokens = ['surface.text.brand', 'surface.text.tertiary'].map((name) => ({
+  name,
+  t: token(name),
+}));
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/EmptyState/EmptyState.tsx', 'caielum/EmptyState/EmptyState.tsx'),
+  source('packages/react/src/EmptyState/index.ts', 'caielum/EmptyState/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/empty-state.css', 'empty-state.css')];
+const usage = `import { EmptyState } from './caielum/EmptyState';
+import { Button } from './caielum/Button';
+
+<EmptyState
+  title="No packages match these filters"
+  message="Try fewer filters, or other dates."
+  illustration="/illustrations/no-packages.svg"
+  action={<Button onClick={clearFilters}>Clear filters</Button>}
+/>`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+---
+
+<DocsLayout
+  title="Empty state"
+  crumbs="Components"
+  lede="What a page or list shows when it has nothing to show: why, and what to do next."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Breakpoints', value: 'Mobile · Tablet 744 · Desktop 1024' },
+        { label: 'Parts', value: 'Illustration · Title · Message · Action' },
+        { label: 'Label', value: 'Its title' },
+        { label: 'Script', value: 'None' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <EmptyStatePlayground client:load />
+
+  <Tabs label="Empty state documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">An empty state is for a list or page that is empty, not broken.</p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--segmented" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        A centred stack: the illustration, then the title and message as one block, then the action.
+        The gap inside the block is smaller than the gaps around it, so they read together.
+      </p>
+      <div class="anatomy es-anatomy" set:html={framed(SAMPLE, 'desktop')} />
+      <AnatomySpec
+        parts={anatomy}
+        caption="Anatomy of an empty state: each part, its tokens and their values."
+      />
+    </div>
+
+    <div>
+      <h2>Every breakpoint</h2>
+      <p class="sub">
+        Figma's six variants: three breakpoints, with and without an action. Each step drops the
+        title and message a text style, not just the scale; on a phone the button spans the width.
+      </p>
+      <div class="es-breakpoints">
+        {(['mobile', 'tablet', 'desktop'] as const).map((size) => (
+          <figure>
+            <Fragment set:html={framed(SAMPLE, size)} />
+            <figcaption>
+              {size === 'mobile'
+                ? 'Mobile · up to 743'
+                : size === 'tablet'
+                  ? 'Tablet · 744 to 1023'
+                  : 'Desktop · 1024 and up'}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real empty states, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work. The action is a Button, from its own page.
+            </p>
+            <p class="step-note">Empty state keeps no state, so it works in server components.</p>
+          </li>
+          <li>
+            <p>Import and render, in place of the empty list.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>Paste the markup. No script needed. Give each title its own id.</p>
+            <CodeBlock code={toHtml(SAMPLE)} lang="html" />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>EmptyState props</h2>
+      <p class="sub">
+        Also accepts every <code>&lt;section&gt;</code> attribute. The ref points to the section.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {name === 'title' && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">For HTML and PHP pages.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">
+                A region named by its title, then the title as a heading, the message and the
+                button. The illustration is decoration and is skipped.
+              </td>
+            </tr>
+            <tr>
+              <td>Arriving at nothing</td>
+              <td class="desc">
+                When filters empty a list on the same page, say so where screen readers hear it: put
+                the result count, such as "0 packages", in a live region by the filters.
+              </td>
+            </tr>
+            <tr>
+              <td>Heading level</td>
+              <td class="desc">
+                h2 by default. Pick the level that fits the page, so the outline stays in order.
+              </td>
+            </tr>
+            <tr>
+              <td>Contrast</td>
+              <td class="desc">The title is 11.2:1 on white, the message 6.8:1.</td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">
+                It fades up 8 as it appears. With reduced motion it appears at once.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            The region and its name, the heading level, illustrations as a URL or an element, the
+            action, other props and the ref.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>
+            Automated accessibility checks with and without an illustration and an action.
+          </span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">
+        Empty state has no tokens of its own. The illustrations carry their own colours, outside the
+        tokens, so they do not follow a brand colour change.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usedTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>
