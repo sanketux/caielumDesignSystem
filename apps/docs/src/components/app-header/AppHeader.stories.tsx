@@ -3,7 +3,7 @@ import { List, MagnifyingGlass } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {
-  title: 'Components/App header',
+  title: 'Patterns/App header',
   component: AppHeader,
   parameters: { layout: 'fullscreen' },
   args: {
