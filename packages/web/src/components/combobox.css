@@ -1,0 +1,243 @@
+/*
+ * Combobox
+ *
+ * A field people type in to find a choice in a list: "Kash" finds Kashmir. As the Figma specs say,
+ * it is the Listbox under a typeable Input Field, where Select is the Listbox under a pick-only
+ * one. It uses Input Field's wrapper, label, control, input and message classes, and adds a
+ * clear button, the caret, and chips for several choices.
+ *
+ * On HTML and PHP pages it is a native <input list> with a <datalist>: the browser filters as
+ * people type and shows its own suggestions, with no script. One choice only; for several, use a
+ * group of Checkboxes.
+ *
+ * <div class="cai-input-field cai-combobox">
+ *   <label class="cai-input-field__label" for="dest">Destination</label>
+ *   <div class="cai-input-field__control cai-combobox__control">
+ *     <input class="cai-input-field__input" id="dest" name="destination" list="dest-options"
+ *            autocomplete="off" placeholder="Search destinations">
+ *     <span class="cai-icon cai-icon--sm cai-combobox__caret" aria-hidden="true"><svg>…</svg></span>
+ *   </div>
+ *   <datalist id="dest-options">
+ *     <option value="Kashmir"></option>
+ *     <option value="Kerala"></option>
+ *   </datalist>
+ *   <p class="cai-input-field__message" id="dest-message"></p>
+ * </div>
+ *
+ * @caielum/react's Combobox draws the same field. From tablet width the input is a combobox that
+ * filters a Listbox opened under it. On phones the field is a button that opens a tall Bottom
+ * sheet with its own search field, so the list has the room the keyboard leaves. Several choices
+ * show as Chips under the field; pressing one removes it.
+ *
+ * Motion: the clear button fades in with the first letter typed. With reduced motion it appears
+ * at once.
+ */
+.cai-combobox__control {
+  /* The caret sits 12 from the edge, as Select's does. */
+  padding-inline-end: var(--cai-spacing-12);
+}
+
+.cai-combobox__caret {
+  flex: none;
+  color: var(--cai-surface-icon-color-subtle);
+  pointer-events: none;
+}
+
+.cai-combobox__control:has(:disabled) .cai-combobox__caret {
+  color: var(--cai-surface-icon-color-disabled);
+}
+
+/* The browser's own arrow on an <input list> gives way to the caret. */
+.cai-combobox .cai-input-field__input::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+/* Clears what is typed and the choice. 32 square around its 20 icon, pulled into the gap so the
+   field keeps its spacing. */
+.cai-combobox__clear {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--cai-scale-32);
+  block-size: var(--cai-scale-32);
+  margin-inline: calc(var(--cai-spacing-6) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cai-radius-full);
+  background: transparent;
+  color: var(--cai-surface-icon-color-subtle);
+  cursor: pointer;
+  animation: cai-combobox-fade 120ms ease-out;
+}
+
+@media (hover: hover) {
+  .cai-combobox__clear:hover {
+    background: var(--cai-button-tertiary-bg-hover);
+    color: var(--cai-surface-icon-color-default);
+  }
+}
+
+.cai-combobox__clear:focus-visible {
+  outline: var(--cai-stroke-width-lg) solid var(--cai-border-color-focus);
+  outline-offset: calc(var(--cai-stroke-width-lg) * -1);
+}
+
+/* On phones the field is a button that opens the sheet. It draws its text as the input does. */
+.cai-combobox__button {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--cai-typography-body-md-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-md-line-height);
+  color: var(--cai-input-fg-value);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cai-combobox__button--placeholder {
+  color: var(--cai-input-fg-placeholder);
+}
+
+.cai-combobox__button:disabled {
+  color: var(--cai-input-fg-disabled);
+  cursor: not-allowed;
+}
+
+.cai-input-field__control:has(.cai-combobox__button:disabled) {
+  --_border: var(--cai-input-border-default);
+  --_ring: 0px;
+
+  background: var(--cai-input-bg-disabled);
+  cursor: not-allowed;
+}
+
+.cai-input-field__control:has(.cai-combobox__button[aria-invalid='true']) {
+  --_border: var(--cai-input-border-error);
+  --_ring: calc(var(--cai-stroke-width-md) - var(--cai-stroke-width-sm));
+}
+
+.cai-combobox:has(.cai-combobox__button[aria-invalid='true']) .cai-input-field__message {
+  color: var(--cai-input-error-text);
+}
+
+/* Several choices, as pressed Chips under the field. */
+.cai-combobox__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cai-spacing-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cai-combobox__chips > li {
+  display: flex;
+  max-inline-size: 100%;
+}
+
+.cai-combobox__remove {
+  margin-inline-end: calc(var(--cai-spacing-4) * -1);
+}
+
+/* The list under the field. It sits in the top layer, so no card or scroll area cuts it off. */
+.cai-combobox__popover {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+/* On phones: the search field stays at the top of the sheet while the list scrolls under it. */
+.cai-combobox__search {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  padding: var(--cai-spacing-4) var(--cai-spacing-16) var(--cai-spacing-12);
+  background: var(--cai-dialog-bg);
+}
+
+.cai-combobox__sheet .cai-listbox {
+  padding-block: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cai-combobox__sheet .cai-listbox__list {
+  max-block-size: none;
+  overflow: visible;
+}
+
+/* How many options match, for screen readers only. */
+.cai-combobox__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes cai-combobox-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-combobox__clear {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cai-combobox__caret,
+  .cai-combobox__clear {
+    color: FieldText;
+  }
+
+  .cai-combobox__clear:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/*
+ * Several choices on an HTML page: a <datalist> offers one, so a group of Checkboxes stands in,
+ * under the field's label.
+ *
+ * <fieldset class="cai-combobox-choices">
+ *   <legend class="cai-input-field__label">Destinations</legend>
+ *   <label class="cai-checkbox">…Kashmir…</label>
+ * </fieldset>
+ */
+.cai-combobox-choices {
+  display: grid;
+  gap: var(--cai-spacing-12);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--cai-typography-body-family);
+}
+
+.cai-combobox-choices > legend {
+  margin-block-end: var(--cai-spacing-6);
+  padding: 0;
+}

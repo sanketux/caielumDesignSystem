@@ -1,0 +1,766 @@
+---
+import '../../styles/component-page.css';
+import ComboboxPlayground from '../../components/combobox/ComboboxPlayground';
+import {
+  chipsHtml,
+  openHtml,
+  sheetHtml,
+  toHtml,
+  toReact,
+  type ComboboxConfig,
+} from '../../components/combobox/comboboxCode';
+import { toHtml as selectHtml } from '../../components/select/selectCode';
+import { toHtml as chipHtml } from '../../components/chip/chipCode';
+import { TIERS } from '../../components/listbox/listboxCode';
+import { display, token } from '../../components/foundations/tokens';
+import AnatomySpec, { type AnatomyPart } from '../../components/page/AnatomySpec.astro';
+import CodeBlock from '../../components/page/CodeBlock.astro';
+import DoDont from '../../components/page/DoDont.astro';
+import Panel from '../../components/page/Panel.astro';
+import Recipe from '../../components/page/Recipe.astro';
+import SetupLine from '../../components/page/SetupLine.astro';
+import SourceFile from '../../components/page/SourceFile.astro';
+import { fileId, source } from '../../components/page/source';
+import StatusBar from '../../components/page/StatusBar.astro';
+import Tabs from '../../components/page/Tabs.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { componentSections } from '../../nav';
+import caielumCss from '@caielum/web/caielum.css?url';
+
+const dest = (id: string, more: Partial<ComboboxConfig> = {}): ComboboxConfig => ({
+  id,
+  label: 'Destination',
+  placeholder: 'Search destinations',
+  ...more,
+});
+/** A single field, without the datalist a picture does not need. */
+const field = (cfg: ComboboxConfig) => toHtml(cfg).replace(/\s*<datalist[\s\S]*?<\/datalist>/, '');
+/** Several choices as React draws them: the field, then the chips. */
+const several = (id: string, values: string[]) =>
+  field(dest(id, { label: 'Destinations' })).replace(
+    /(\s*<p class="cai-input-field__message")/,
+    `${chipsHtml(values)}$1`,
+  );
+
+const choose = [
+  {
+    name: 'Combobox',
+    text: 'Many options, or ones people know by name: destinations, cities, hotels. Typing finds them.',
+    stage: field(dest('ch-combobox', { text: 'Kas' })),
+  },
+  {
+    name: 'Select',
+    text: 'A short list to scan, such as a tier. Nothing to type: people pick.',
+    stage: selectHtml({ id: 'ch-select', label: 'Tier', options: TIERS, value: 'deluxe' }),
+  },
+  {
+    name: 'Chips',
+    text: 'A few filters people turn on and off, all on screen at once.',
+    stage: chipHtml({
+      label: 'Themes',
+      chips: [
+        { value: 'beaches', label: 'Beaches' },
+        { value: 'hills', label: 'Hills' },
+        { value: 'heritage', label: 'Heritage' },
+      ],
+      selected: ['hills'],
+    }),
+  },
+];
+
+const states = [
+  { name: 'Empty', html: field(dest('st-empty')) },
+  {
+    name: 'Typing: the list filters, the first match is highlighted',
+    html: openHtml(dest('st-open', { text: 'Ka' })),
+  },
+  { name: 'Chosen', html: field(dest('st-chosen', { text: 'Kerala' })) },
+  { name: 'Several chosen, as Chips', html: several('st-several', ['goa', 'kashmir']) },
+  {
+    name: 'Error',
+    html: field(dest('st-error', { text: 'Atlantis', state: 'error' })),
+  },
+  { name: 'Disabled', html: field(dest('st-disabled', { state: 'disabled' })) },
+];
+
+const doDont = [
+  {
+    kind: 'do',
+    stage: openHtml(dest('dd-meta', { text: 'Ka' })),
+    text: 'Show what helps people choose, such as the package count, after each option.',
+  },
+  {
+    kind: 'dont',
+    stage: field(dest('dd-long', { label: 'Tier', placeholder: 'Search tiers' })),
+    text: 'A combobox for four options. Nobody types to find one of four: use a Select.',
+  },
+  {
+    kind: 'do',
+    stage: field(dest('dd-strict', { text: 'Kerala', helperText: 'Pick a place from the list.' })),
+    text: 'Keep to the list when the product must know the place. Other text goes back on leaving.',
+  },
+  {
+    kind: 'dont',
+    stage: field(
+      dest('dd-free', {
+        text: 'Kerla',
+        allowCustomValue: true,
+        helperText: 'Saved as “Kerla”.',
+      }),
+    ),
+    text: 'Accept free text for places you then search for. A typo becomes a place nobody sells.',
+  },
+] as const;
+
+const serverReact = `import { Combobox, type ListboxOption } from '@caielum/react';
+import { useState } from 'react';
+
+const [options, setOptions] = useState<ListboxOption[]>([]);
+const [loading, setLoading] = useState(false);
+
+async function search(text: string) {
+  setLoading(true);
+  const response = await fetch(\`/api/destinations?q=\${encodeURIComponent(text)}\`);
+  setOptions(await response.json()); // [{ value, label, meta: '8 packages' }]
+  setLoading(false);
+}
+
+<Combobox
+  label="Destination"
+  placeholder="Search destinations"
+  options={options}
+  filter={false}
+  loading={loading}
+  onInputChange={search}
+  onChange={setDestination}
+/>`;
+
+const hotelReact = `import { Combobox } from '@caielum/react';
+
+<Combobox
+  label="Hotel"
+  placeholder="Search or type a hotel"
+  options={hotels}
+  allowCustomValue
+  helperText="Not listed? Type its name."
+  onChange={setHotel}
+/>`;
+
+const recipes = [
+  {
+    title: 'Destination search',
+    text: 'One place, found by typing, with the package count after each option as the Listbox spec asks.',
+    stage: openHtml(dest('rc-search', { text: 'Ka', leadingIcon: 'pin' })),
+    react: toReact(dest('destination', { leadingIcon: 'pin' })),
+    html: toHtml(dest('destination', { leadingIcon: 'pin' })),
+  },
+  {
+    title: 'Several destinations',
+    text: 'For a trip across places. Each choice becomes a Chip under the field; pressing it removes it. HTML pages get a group of Checkboxes.',
+    stage: several('rc-several', ['kashmir', 'ladakh']),
+    react: toReact(dest('destinations', { label: 'Destinations', multiple: true })),
+    html: toHtml(dest('destinations', { label: 'Destinations', multiple: true })),
+  },
+  {
+    title: 'Search a server',
+    text: 'When the options come from a search, turn the filter off, fetch as people type, and say it is searching until they arrive.',
+    stage: openHtml(dest('rc-server', { text: 'Kas' })),
+    react: serverReact,
+    html: `<!-- Fill the datalist from the server, on the page or as people type. -->
+${toHtml(dest('destination'))}`,
+  },
+  {
+    title: 'A hotel the list may not know',
+    text: 'allowCustomValue keeps what is typed. The list offers “Use …” for it, and leaving the field keeps it.',
+    stage: field(
+      dest('rc-hotel', {
+        label: 'Hotel',
+        placeholder: 'Search or type a hotel',
+        text: 'Spice Village, Thekkady',
+        helperText: 'Not listed? Type its name.',
+      }),
+    ),
+    react: hotelReact,
+    html: `<!-- An <input list> always accepts typed text. -->
+${toHtml(dest('hotel', { label: 'Hotel', placeholder: 'Search or type a hotel', helperText: 'Not listed? Type its name.' }))}`,
+  },
+];
+
+const anatomy: AnatomyPart[] = [
+  {
+    name: 'Field',
+    specs: [
+      { property: 'Component', value: 'Input Field, typeable' },
+      { property: 'Height', token: 'scale.48' },
+      { property: 'Padding, start', token: 'spacing.16' },
+      { property: 'Padding, end', token: 'spacing.12' },
+    ],
+  },
+  {
+    name: 'Clear button',
+    specs: [
+      { property: 'Size', token: 'scale.32' },
+      { property: 'Icon', value: 'x, CaielumIcons sm' },
+      { property: 'Icon colour', token: 'surface.icon.color.subtle' },
+      { property: 'Hover', token: 'button.tertiary.bg.hover' },
+    ],
+  },
+  {
+    name: 'Caret',
+    specs: [
+      { property: 'Icon', value: 'caret-down, caret-up while open' },
+      { property: 'Colour', token: 'surface.icon.color.subtle' },
+    ],
+  },
+  {
+    name: 'List',
+    specs: [
+      { property: 'Component', value: 'Listbox, Single or Multi' },
+      { property: 'Gap to the field', value: '4' },
+    ],
+  },
+  {
+    name: 'Chips',
+    specs: [
+      { property: 'Component', value: 'Chip, selected' },
+      { property: 'Gap', token: 'spacing.8' },
+    ],
+  },
+  {
+    name: 'Phone sheet',
+    specs: [
+      { property: 'Component', value: 'Bottom sheet, Tall' },
+      { property: 'Search field', value: 'Input Field with magnifying-glass' },
+      { property: 'Search padding', value: '4 16 12' },
+    ],
+  },
+];
+
+const props = [
+  ['label', 'ReactNode', '—', 'Names the field, and titles the sheet on phones.'],
+  [
+    'options',
+    'ListboxOption[]',
+    '—',
+    'The choices. A meta, such as a package count, follows the label.',
+  ],
+  ['multiple', 'boolean', 'false', 'Several choices, shown as Chips under the field.'],
+  ['value', 'string | null, or string[]', '—', 'The choice, when you control it.'],
+  ['defaultValue', 'string | null, or string[]', 'null or []', 'The choice to start with.'],
+  ['onChange', '(value) => void', '—', 'The new choice: a value or null, or the list of values.'],
+  [
+    'allowCustomValue',
+    'boolean',
+    'false',
+    'One choice only: typed text that matches no option can be the value.',
+  ],
+  [
+    'filter',
+    '(option, query) => boolean | false',
+    'Label contains the text',
+    'Which options match. False when you filter yourself, such as on a server.',
+  ],
+  ['onInputChange', '(text) => void', '—', 'The text as people type, to fetch options for.'],
+  ['loading', 'boolean', 'false', 'Options are on their way.'],
+  ['loadingMessage', 'ReactNode', '“Searching…”', 'Shown while loading with nothing to show.'],
+  ['emptyMessage', 'ReactNode', '“No matches”', 'Shown when nothing matches.'],
+  ['emptyHint', 'ReactNode', '—', 'A line under emptyMessage.'],
+  ['placeholder', 'string', '—', 'Shown in the empty field.'],
+  ['leadingIcon', 'ReactNode', '—', 'A Phosphor glyph before the text, such as MapPin.'],
+  ['helperText / error', 'ReactNode', '—', 'Help under the field, or what to fix.'],
+  ['required / disabled', 'boolean', 'false', 'As for Input Field.'],
+  ['name', 'string', '—', 'Submits the choice with a form: one hidden input a value.'],
+  ['searchLabel', 'string', '“Search”', 'Names the sheet’s search field on phones.'],
+  ['clearLabel', 'string', '“Clear”', 'Names the clear button.'],
+  ['doneLabel', 'string', '“Done”', 'Several choices: the sheet’s closing button on phones.'],
+] as const;
+
+const classes = [
+  ['cai-combobox', 'the cai-input-field wrapper', 'Marks the field as a combobox.', true],
+  [
+    'cai-combobox__control',
+    'the cai-input-field__control',
+    'Moves the caret 12 from the edge.',
+    true,
+  ],
+  [
+    'cai-combobox__caret',
+    'a cai-icon',
+    'The caret. The browser’s own datalist arrow gives way to it.',
+    true,
+  ],
+  ['cai-combobox__clear', '<button>', 'The clear button. React only.', false],
+  ['cai-combobox__chips', '<ul>', 'Several choices, as selected Chips. React only.', false],
+  [
+    'cai-combobox-choices',
+    '<fieldset>',
+    'Several choices on HTML pages: a group of Checkboxes.',
+    false,
+  ],
+] as const;
+
+const usedTokens = [
+  'surface.icon.color.subtle',
+  'surface.icon.color.disabled',
+  'button.tertiary.bg.hover',
+  'border-color.focus',
+].map((name) => ({ name, t: token(name) }));
+
+const reactFiles = [
+  source('packages/react/src/utils/cx.ts', 'caielum/utils/cx.ts'),
+  source('packages/react/src/utils/useWide.ts', 'caielum/utils/useWide.ts'),
+  source('packages/react/src/utils/usePopoverUnder.ts', 'caielum/utils/usePopoverUnder.ts'),
+  source('packages/react/src/Combobox/Combobox.tsx', 'caielum/Combobox/Combobox.tsx'),
+  source('packages/react/src/Combobox/index.ts', 'caielum/Combobox/index.ts'),
+];
+const cssFiles = [source('packages/web/src/components/combobox.css', 'combobox.css')];
+const parts = [
+  ['Input field', '/components/input-field/'],
+  ['Listbox', '/components/listbox/'],
+  ['Bottom sheet', '/components/bottom-sheet/'],
+  ['Chip', '/components/chip/'],
+  ['Button', '/components/button/'],
+];
+const usage = `import { Combobox } from './caielum/Combobox';
+
+<Combobox label="Destination" options={destinations} onChange={setDestination} />`;
+const cssImport = `// In your app's entry file, once
+import './styles/caielum.css';`;
+const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
+
+const keys = [
+  ['Typing', 'Opens the list and filters it. The first match is highlighted.'],
+  ['Down / Up', 'Opens the list, then moves the highlight, past disabled options.'],
+  ['Alt + Down', 'Opens the list without moving the highlight.'],
+  ['Page Down / Page Up', 'Moves the highlight ten options.'],
+  ['Enter', 'Picks the highlighted option. Several: adds or removes it and keeps the list open.'],
+  ['Escape', 'Closes the list. Pressed again, clears the field.'],
+  ['Tab', 'Closes the list without picking, and moves on.'],
+  ['Backspace', 'Several, in an empty field: removes the last choice.'],
+] as const;
+---
+
+<DocsLayout
+  title="Combobox"
+  crumbs="Components"
+  lede="A field people type in to find a choice in a list, for one choice or several. The Listbox under a typeable Input Field."
+  prose={false}
+  sectionToc
+>
+  <Fragment slot="intro">
+    <StatusBar
+      statuses={['React · Experimental', 'HTML and CSS · Experimental']}
+      note="Not yet on npm"
+      facts={[
+        { label: 'Choices', value: 'One, or several as Chips' },
+        { label: 'Typed text', value: 'Must match, unless allowed' },
+        { label: 'Phones', value: 'A tall sheet with search' },
+        { label: 'HTML', value: 'A native datalist, no script' },
+      ]}
+    />
+    <SetupLine
+      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
+    />
+  </Fragment>
+
+  <ComboboxPlayground client:load />
+
+  <Tabs label="Combobox documentation" tabs={componentSections} />
+
+  <Panel id="overview" first>
+    <div>
+      <h2>Choose the right pattern</h2>
+      <p class="sub">
+        As the Select spec says: if the field is typeable it is a Combobox. Same Listbox, different
+        field.
+      </p>
+      <div class="grid-3">
+        {choose.map((item) => (
+          <div class="card">
+            <div class="card-stage card-stage--combobox" set:html={item.stage} />
+            <div class="card-body">
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>Anatomy</h2>
+      <p class="sub">
+        Figma has no Combobox of its own: the Listbox and Select specs define it as the Listbox
+        under a typeable Input Field. These are the parts it adds, and the ones it borrows.
+      </p>
+      <AnatomySpec parts={anatomy} caption="Anatomy of a combobox: each part and its tokens." />
+    </div>
+
+    <div>
+      <h2>Every state</h2>
+      <p class="sub">The field's states are Input Field's; the list's are Listbox's.</p>
+      <div class="cb-states">
+        {states.map((s) => (
+          <figure>
+            <Fragment set:html={s.html} />
+            <figcaption>{s.name}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2>On phones</h2>
+      <p class="sub">
+        Below tablet width the field opens a tall Bottom sheet, titled by the label, with its own
+        search field at the top, so the list has the room the keyboard leaves. One choice closes it;
+        several keep it open until Done.
+      </p>
+      <div class="cb-phones">
+        <Fragment
+          set:html={sheetHtml({
+            id: 'ph-one',
+            label: 'Destination',
+            placeholder: 'Search destinations',
+            query: 'ka',
+          })}
+        />
+        <Fragment
+          set:html={sheetHtml({
+            id: 'ph-several',
+            label: 'Destinations',
+            placeholder: 'Search destinations',
+            multiple: true,
+            chosen: ['goa', 'kerala'],
+          })}
+        />
+      </div>
+    </div>
+
+    <div>
+      <h2>Do and don't</h2>
+      <p class="sub">Real comboboxes, rendered with the shipped stylesheet.</p>
+      <DoDont items={[...doDont]} />
+    </div>
+  </Panel>
+
+  <Panel id="examples">
+    <div>
+      <h2>Recipes</h2>
+      <p class="sub">Common uses, ready to copy in either format.</p>
+      <div class="recipes">
+        {recipes.map((r) => (
+          <Recipe {...r} />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="code">
+    <div class="source" data-formats>
+      <div class="section-head">
+        <div>
+          <h2>Use it in your project</h2>
+          <p class="sub">
+            The complete component, copied from the packages when this page is built, so it is
+            always the code that ships.
+          </p>
+        </div>
+        <div class="seg-mini" role="group" aria-label="Code for">
+          <button type="button" data-format-btn="react">
+            React
+          </button>
+          <button type="button" data-format-btn="html">
+            HTML and CSS
+          </button>
+        </div>
+      </div>
+
+      <div data-format="react">
+        <ol class="steps">
+          <li>
+            <p>
+              Add the styles once.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>{' '}
+              and import it at your app's root.
+            </p>
+            <CodeBlock code={cssImport} lang="js" />
+          </li>
+          <li>
+            <p>
+              Copy the components it is built from, from their pages:{' '}
+              {parts.map(([name, href], i) => (
+                <>
+                  <a href={href}>{name}</a>
+                  {i < parts.length - 1 ? ', ' : '.'}
+                </>
+              ))}
+            </p>
+          </li>
+          <li>
+            <p>
+              Copy the {reactFiles.length} files below, keeping the <code>caielum/</code> folders so
+              the imports work.
+            </p>
+            <p class="step-note">
+              It keeps what is typed and whether it is open, so it is a client component.
+            </p>
+          </li>
+          <li>
+            <p>Import and render.</p>
+            <CodeBlock code={usage} lang="react" />
+          </li>
+        </ol>
+        <nav class="file-index" aria-label="Files">
+          {reactFiles.map((file) => (
+            <a href={`#${fileId(file)}`}>{file.path.split('/').pop()}</a>
+          ))}
+        </nav>
+        {reactFiles.map((file) => (
+          <SourceFile file={file} />
+        ))}
+      </div>
+
+      <div data-format="html" hidden>
+        <ol class="steps">
+          <li>
+            <p>
+              Link the stylesheet once per page.{' '}
+              <a href={caielumCss} download="caielum.css">
+                Download caielum.css
+              </a>
+              .
+            </p>
+            <CodeBlock code={cssLink} lang="html" />
+          </li>
+          <li>
+            <p>
+              Paste the field with its datalist. The browser filters the options as people type and
+              shows them in its own list, so there is no script. It sends the typed text: check it
+              is one of the options on the server.
+            </p>
+            <CodeBlock code={toHtml(dest('destination'))} lang="html" />
+          </li>
+          <li>
+            <p>For several choices, use a group of Checkboxes under the label.</p>
+            <CodeBlock
+              code={toHtml(dest('destinations', { label: 'Destinations', multiple: true }))}
+              lang="html"
+            />
+          </li>
+        </ol>
+        {cssFiles.map((file) => (
+          <SourceFile file={file} note="Already inside caielum.css." />
+        ))}
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="api">
+    <div>
+      <h2>Combobox props</h2>
+      <p class="sub">
+        The ref points to the input, or on phones to the button that opens the sheet.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type, def, desc]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {(name === 'label' || name === 'options') && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def === '—' ? def : <code>{def}</code>}</td>
+                <td class="desc">{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>HTML classes</h2>
+      <p class="sub">
+        Around Input Field's own classes. The input takes <code>list</code> for its datalist and{' '}
+        <code>autocomplete="off"</code>, so the browser's form history does not cover it.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>On</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map(([name, on, effect, req]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                  {req && <span class="req">*</span>}
+                </td>
+                <td>
+                  <code>{on}</code>
+                </td>
+                <td class="desc">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="accessibility">
+    <div>
+      <h2>Keyboard</h2>
+      <p class="sub">The WAI-ARIA combobox pattern, with a list that filters as people type.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            {keys.map(([key, what]) => (
+              <tr>
+                <td>
+                  <kbd>{key}</kbd>
+                </td>
+                <td class="desc">{what}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>What people hear and see</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Reading</td>
+              <td class="desc">
+                A combobox named by its label, with its list's state: "Destination, combobox,
+                collapsed". Its options are read as the highlight moves, with their counts.
+              </td>
+            </tr>
+            <tr>
+              <td>Matches</td>
+              <td class="desc">
+                Half a second after typing stops it says how many options match, such as "3
+                options". With none, the list says "No matches".
+              </td>
+            </tr>
+            <tr>
+              <td>Several choices</td>
+              <td class="desc">
+                The list is multi-select, and each choice is a pressed Chip in a list named by the
+                label. Pressing a Chip removes that choice and returns focus to the field.
+              </td>
+            </tr>
+            <tr>
+              <td>Clear button</td>
+              <td class="desc">
+                Named "Clear". It is not a Tab stop, so Tab goes on to the next field; Escape clears
+                from the keyboard.
+              </td>
+            </tr>
+            <tr>
+              <td>Phones</td>
+              <td class="desc">
+                The field is a button that opens a dialog, the sheet, which is named by the label
+                and holds focus in its search field until it closes.
+              </td>
+            </tr>
+            <tr>
+              <td>Motion</td>
+              <td class="desc">
+                The clear button fades in over 120ms. With reduced motion it appears at once.
+              </td>
+            </tr>
+            <tr>
+              <td>High contrast mode</td>
+              <td class="desc">The caret and the clear button take the field's text colour.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <p class="sub">What has been checked so far, and what has not.</p>
+      <div class="evidence">
+        <div class="ev">
+          <b>Component tests</b>
+          <span>
+            Filtering with accents, the count, Enter, arrows past disabled options, Escape, keeping
+            to the list, free text, clearing, several choices and chips, loading, pressing outside,
+            the phone sheet for one and several, and the props.
+          </span>
+        </div>
+        <div class="ev">
+          <b>axe checks</b>
+          <span>
+            Automated checks on the closed and filtered field, several choices, and phones.
+          </span>
+        </div>
+        <div class="ev ev--pending">
+          <b>Pending</b>
+          <span>Manual screen reader review is still to do.</span>
+        </div>
+      </div>
+    </div>
+  </Panel>
+
+  <Panel id="tokens">
+    <div>
+      <h2>Tokens</h2>
+      <p class="sub">
+        The combobox's own. The field, list, chips and sheet use theirs, listed on their pages.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usedTokens.map(({ name, t }) => (
+              <tr>
+                <td>
+                  <span class="token-cell">
+                    <span class="swatch" style={`background: var(${t?.cssVar})`}></span>
+                    <code>{t?.cssVar ?? name}</code>
+                  </span>
+                </td>
+                <td>
+                  <code>{t ? display(t.value) : '—'}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Panel>
+
+  <script>
+    import '../../components/page/page';
+  </script>
+</DocsLayout>

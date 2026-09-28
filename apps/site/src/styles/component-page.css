@@ -2669,3 +2669,44 @@
   box-shadow: inset 0 0 0 1px var(--site-line);
   font-size: 14px;
 }
+
+/* Combobox page */
+.pg-stage > .cb-stage,
+.cb-stage {
+  display: block;
+  width: min(400px, 100%);
+  /* The stage centres its children; the field fills this frame instead. */
+  justify-items: stretch;
+}
+.cb-open {
+  display: grid;
+  gap: 4px;
+  width: min(400px, 100%);
+}
+.cb-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 24px 32px;
+  align-items: start;
+}
+.cb-states figure {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.cb-states figcaption {
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+.cb-phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.card-stage--combobox,
+.dd-stage:has(> .cai-combobox, > .cb-open, > .cai-combobox-choices) {
+  display: block;
+  /* Stages centre their children; a field fills the stage instead, as it would a column. */
+  justify-items: stretch;
+  padding: 16px;
+}

@@ -10,6 +10,7 @@ export * from './CarouselDots';
 export * from './CaielumIcons';
 export * from './Checkbox';
 export * from './Chip';
+export * from './Combobox';
 export * from './InputField';
 export * from './Link';
 export * from './Radio';
