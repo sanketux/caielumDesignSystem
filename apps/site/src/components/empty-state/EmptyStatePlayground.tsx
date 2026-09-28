@@ -1,4 +1,4 @@
-import { Button, EmptyState } from '@caielum/react';
+import { Button, EmptyState } from '@sanketux/react';
 import { useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Segmented, Toggle } from '../input-field/InputFieldPlayground';

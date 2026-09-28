@@ -1,5 +1,5 @@
 /* The documentation site's own look. Light only, built on Caielum tokens.
-   Components on these pages use the real stylesheet (@caielum/web), never these rules. */
+   Components on these pages use the real stylesheet (@sanketux/web), never these rules. */
 
 @font-face {
   font-family: 'Aspekta';

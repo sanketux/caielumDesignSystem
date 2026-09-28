@@ -25,7 +25,7 @@ import StatusBar from '../../components/page/StatusBar.astro';
 import Tabs from '../../components/page/Tabs.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const dest = (id: string, more: Partial<ComboboxConfig> = {}): ComboboxConfig => ({
   id,
@@ -112,7 +112,7 @@ const doDont = [
   },
 ] as const;
 
-const serverReact = `import { Combobox, type ListboxOption } from '@caielum/react';
+const serverReact = `import { Combobox, type ListboxOption } from '@sanketux/react';
 import { useState } from 'react';
 
 const [options, setOptions] = useState<ListboxOption[]>([]);
@@ -135,7 +135,7 @@ async function search(text: string) {
   onChange={setDestination}
 />`;
 
-const hotelReact = `import { Combobox } from '@caielum/react';
+const hotelReact = `import { Combobox } from '@sanketux/react';
 
 <Combobox
   label="Hotel"
@@ -350,7 +350,7 @@ const keys = [
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Choices', value: 'One, or several as Chips' },
         { label: 'Typed text', value: 'Must match, unless allowed' },
@@ -359,7 +359,7 @@ const keys = [
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

@@ -25,7 +25,7 @@ import StatusBar from '../../components/page/StatusBar.astro';
 import Tabs from '../../components/page/Tabs.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const sanket: AvatarConfig = { name: 'Sanket Patil', size: 'md' };
 const asha: AvatarConfig = { ...PEOPLE.asha, size: 'md' };
@@ -89,7 +89,7 @@ const recipes = [
     title: 'A review’s author',
     text: 'The name is written beside the avatar, so the avatar is decorative. Most reviewers have no photo, so initials are the default.',
     stage: testimonial,
-    react: `import { Avatar } from '@caielum/react';
+    react: `import { Avatar } from '@sanketux/react';
 
 <figure>
   <blockquote>Asha had a driver waiting when our flight landed at 2am.</blockquote>
@@ -110,7 +110,7 @@ const recipes = [
     title: 'Your trip manager',
     text: 'The large size, with a real photo. The name and role are written beside it.',
     stage: person(manager, 'Your trip manager'),
-    react: `import { Avatar } from '@caielum/react';
+    react: `import { Avatar } from '@sanketux/react';
 
 <Avatar name="Asha Menon" src="/people/asha.jpg" size="lg" decorative />
 <b>Asha Menon</b> Your trip manager`,
@@ -228,7 +228,7 @@ const markup = toHtml(sanket);
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Sizes', value: 'sm 32 · md 40 · lg 56' },
         { label: 'Content', value: 'Initials · Photo' },
@@ -237,7 +237,7 @@ const markup = toHtml(sanket);
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

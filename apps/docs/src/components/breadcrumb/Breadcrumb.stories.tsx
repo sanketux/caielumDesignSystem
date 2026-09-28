@@ -1,4 +1,4 @@
-import { Breadcrumb } from '@caielum/react';
+import { Breadcrumb } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const trail = [

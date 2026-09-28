@@ -1,4 +1,4 @@
-import { IconButton, Tooltip } from '@caielum/react';
+import { IconButton, Tooltip } from '@sanketux/react';
 import { useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Icon } from '../button/icons';

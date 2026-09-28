@@ -1,6 +1,6 @@
 // One description of a listbox, turned into React code and into the markup React renders.
 // The HTML is React's own output, so the copied markup can never drift from the component.
-import { Listbox, Option, type ListboxMode, type ListboxOption } from '@caielum/react';
+import { Listbox, Option, type ListboxMode, type ListboxOption } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ICONS, Icon, type IconKey } from '../button/icons';
 
@@ -100,7 +100,7 @@ export function toReact(cfg: ListConfig): string {
     props.push(`defaultValue={${JSON.stringify(cfg.value)}}`);
   if (cfg.emptyHint) props.push(`emptyHint="${cfg.emptyHint}"`);
   props.push('onChange={setValue}');
-  let out = `import { Listbox } from '@caielum/react';\n`;
+  let out = `import { Listbox } from '@sanketux/react';\n`;
   if (icons.length)
     out += `import { ${icons.map((k) => ICONS[k].component).join(', ')} } from '@phosphor-icons/react';\n`;
   return `${out}\nconst options = [\n${options}\n];\n\n<Listbox\n  ${props.join('\n  ')}\n/>`;

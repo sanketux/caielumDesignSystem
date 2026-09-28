@@ -184,7 +184,7 @@ export function toReact(cfg: SelectConfig): string {
   if (r.disabled) props.push('disabled');
   if (cfg.name) props.push(`name="${cfg.name}"`);
   props.push('onChange={setValue}');
-  let out = `import { Select } from '@caielum/react';\n`;
+  let out = `import { Select } from '@sanketux/react';\n`;
   if (icons.length) {
     out += `import { ${icons.map((k) => ICONS[k].component).join(', ')} } from '@phosphor-icons/react';\n`;
   }

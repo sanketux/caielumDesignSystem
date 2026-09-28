@@ -25,7 +25,7 @@ import StatusBar from '../../components/page/StatusBar.astro';
 import Tabs from '../../components/page/Tabs.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const trip: HeaderConfig = {
   type: 'actions',
@@ -323,7 +323,7 @@ const markup = toHtml(trip);
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Types', value: 'Title + Actions · Title + Icon · Logo + Icon' },
         { label: 'Height', value: '56' },
@@ -332,7 +332,7 @@ const markup = toHtml(trip);
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

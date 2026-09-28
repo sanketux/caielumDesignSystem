@@ -1,4 +1,4 @@
-import { Link } from '@caielum/react';
+import { Link } from '@sanketux/react';
 import { useEffect, useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Icon } from '../button/icons';

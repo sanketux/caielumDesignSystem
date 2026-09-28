@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { Button, IconButton } from '@caielum/react';
+import { Button, IconButton } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { INTENTS, SIZES, toHtml, type ButtonConfig, type State } from './buttonCode';

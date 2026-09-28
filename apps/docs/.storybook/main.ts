@@ -27,7 +27,7 @@ export default defineMain({
       resolve: {
         alias: [
           {
-            find: /^@caielum\/react$/,
+            find: /^@sanketux\/react$/,
             replacement: fileURLToPath(
               new URL('../../../packages/react/src/index.ts', import.meta.url),
             ),

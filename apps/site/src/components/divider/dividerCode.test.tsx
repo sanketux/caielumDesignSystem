@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { Divider } from '@caielum/react';
+import { Divider } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { dividerJsx, ORIENTATIONS, toHtml, VARIANTS, type DividerConfig } from './dividerCode';

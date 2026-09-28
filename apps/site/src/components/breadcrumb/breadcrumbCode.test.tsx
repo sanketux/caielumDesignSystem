@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { Breadcrumb } from '@caielum/react';
+import { Breadcrumb } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { toHtml, toReact, TRAIL, type BreadcrumbConfig } from './breadcrumbCode';
@@ -61,7 +61,7 @@ describe('copied HTML matches the React component', () => {
 
   it('writes React with the trail and only the props that differ from the defaults', () => {
     expect(toReact({ items: TRAIL.slice(3), maxItems: 3, variant: 'back' })).toBe(
-      "import { Breadcrumb } from '@caielum/react';\n\n" +
+      "import { Breadcrumb } from '@sanketux/react';\n\n" +
         'const trail = [\n' +
         "  { label: 'Munnar', href: '/packages/kerala/munnar' },\n" +
         "  { label: 'Kerala Backwaters & Hills Escape' },\n" +

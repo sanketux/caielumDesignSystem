@@ -24,7 +24,7 @@
  *   <p class="cai-input-field__message" id="dest-message"></p>
  * </div>
  *
- * @caielum/react's Combobox draws the same field. From tablet width the input is a combobox that
+ * @sanketux/react's Combobox draws the same field. From tablet width the input is a combobox that
  * filters a Listbox opened under it. On phones the field is a button that opens a tall Bottom
  * sheet with its own search field, so the list has the room the keyboard leaves. Several choices
  * show as Chips under the field; pressing one removes it.

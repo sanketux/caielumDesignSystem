@@ -1,4 +1,4 @@
-import { Alert } from '@caielum/react';
+import { Alert } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

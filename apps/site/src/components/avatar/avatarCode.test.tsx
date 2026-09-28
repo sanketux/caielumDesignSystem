@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { Avatar } from '@caielum/react';
+import { Avatar } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { avatarJsx, SIZES, toHtml, toReact, type AvatarConfig } from './avatarCode';
@@ -67,7 +67,7 @@ describe('copied HTML matches the React component', () => {
     expect(
       toReact({ name: 'Asha Menon', size: 'lg', src: '/people/asha.svg', decorative: true }),
     ).toBe(
-      "import { Avatar } from '@caielum/react';\n\n" +
+      "import { Avatar } from '@sanketux/react';\n\n" +
         '<Avatar name="Asha Menon" src="/people/asha.svg" size="lg" decorative />',
     );
     expect(avatarJsx({ name: 'Ravi "R"', size: 'md' })).toBe(

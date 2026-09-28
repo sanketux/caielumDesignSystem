@@ -21,7 +21,7 @@ import Tabs from '../../components/page/Tabs.astro';
 import TokenTable from '../../components/page/TokenTable.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const c = (cfg: CheckboxConfig) => toHtml(cfg, { pseudo: true });
 
@@ -105,14 +105,14 @@ const recipes = [
     title: 'A group of choices',
     text: 'Checkboxes that share a name submit every ticked value. The legend names the group for screen readers.',
     stage: tripTypes.html,
-    react: `import { Checkbox } from '@caielum/react';\n\n${tripTypes.react}`,
+    react: `import { Checkbox } from '@sanketux/react';\n\n${tripTypes.react}`,
     html: tripTypes.html,
   },
   {
     title: 'Agreeing to terms',
     text: 'One checkbox, required by the form, so the browser stops a submit without it.',
     stage: c({ label: 'I agree to the booking terms', name: 'terms', value: 'yes' }),
-    react: `import { Checkbox } from '@caielum/react';\n\n<Checkbox label="I agree to the booking terms" name="terms" value="yes" required />`,
+    react: `import { Checkbox } from '@sanketux/react';\n\n<Checkbox label="I agree to the booking terms" name="terms" value="yes" required />`,
     html: toHtml({ label: 'I agree to the booking terms', name: 'terms', value: 'yes' }).replace(
       'value="yes"',
       'value="yes" required=""',
@@ -122,7 +122,7 @@ const recipes = [
     title: 'A label from the row',
     text: 'With Show label off, the label is hidden on screen but still read out, for a row whose text sits beside it.',
     stage: c({ label: 'Choose Kashmir', hideLabel: true, checked: true }),
-    react: `import { Checkbox } from '@caielum/react';\n\n${toJsx({ label: 'Choose Kashmir', hideLabel: true, checked: true })}`,
+    react: `import { Checkbox } from '@sanketux/react';\n\n${toJsx({ label: 'Choose Kashmir', hideLabel: true, checked: true })}`,
     html: toHtml({ label: 'Choose Kashmir', hideLabel: true, checked: true }),
   },
 ];
@@ -242,7 +242,7 @@ const markup = toHtml({ label: 'Honeymoon', name: 'types', value: 'honeymoon' })
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Box', value: 'scale.28 · control scale.20' },
         { label: 'Corner radius', value: 'radius.xs' },
@@ -251,7 +251,7 @@ const markup = toHtml({ label: 'Honeymoon', name: 'types', value: 'honeymoon' })
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

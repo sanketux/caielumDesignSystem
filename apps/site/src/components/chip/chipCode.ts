@@ -110,7 +110,7 @@ function chipJsx(item: ChipItem, cfg: ChipConfig, indent: string): string {
 /** A complete snippet: the imports, any state, and the row. */
 export function toReact(cfg: ChipConfig): string {
   const icons = [...new Set(cfg.chips.flatMap((c) => (c.icon ? [ICONS[c.icon].component] : [])))];
-  const imports = ["import { Chip } from '@caielum/react';"];
+  const imports = ["import { Chip } from '@sanketux/react';"];
   if (cfg.single) imports.push("import { useState } from 'react';");
   if (icons.length) imports.push(`import { ${icons.join(', ')} } from '@phosphor-icons/react';`);
   const open = `<div role="group" aria-label=${JSON.stringify(cfg.label)} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>`;

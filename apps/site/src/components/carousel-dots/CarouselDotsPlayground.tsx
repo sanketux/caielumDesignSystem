@@ -1,4 +1,4 @@
-import { CarouselDots, IconButton } from '@caielum/react';
+import { CarouselDots, IconButton } from '@sanketux/react';
 import { useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Icon } from '../button/icons';

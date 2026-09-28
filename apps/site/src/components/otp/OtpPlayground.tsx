@@ -1,4 +1,4 @@
-import { OtpInput } from '@caielum/react';
+import { OtpInput } from '@sanketux/react';
 import { useEffect, useRef, useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Segmented, Toggle } from '../input-field/InputFieldPlayground';

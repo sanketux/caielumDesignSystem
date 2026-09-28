@@ -2,13 +2,13 @@
   "name": "@caielum/example-html",
   "version": "0.0.0",
   "private": true,
-  "description": "Build-free HTML and PHP pages that use the @caielum/web stylesheet.",
+  "description": "Build-free HTML and PHP pages that use the @sanketux/web stylesheet.",
   "type": "module",
   "scripts": {
     "build": "node copy-assets.js",
     "start": "php -S localhost:8080"
   },
   "dependencies": {
-    "@caielum/web": "workspace:*"
+    "@sanketux/web": "workspace:*"
   }
 }

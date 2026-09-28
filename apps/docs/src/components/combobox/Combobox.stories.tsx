@@ -1,4 +1,4 @@
-import { Combobox, type ListboxOption } from '@caielum/react';
+import { Combobox, type ListboxOption } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

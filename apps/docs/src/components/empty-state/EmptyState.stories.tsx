@@ -1,4 +1,4 @@
-import { Button, EmptyState } from '@caielum/react';
+import { Button, EmptyState } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 /** Storybook has no illustrations, so this stand-in fills the 280 × 180 slot. */

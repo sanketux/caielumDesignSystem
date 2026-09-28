@@ -1,6 +1,6 @@
 // One description of a date picker, turned into React code and into the markup React renders.
 // The HTML is React's own output, so the copied markup can never drift from the component.
-import { DatePicker, type DatePickerProps } from '@caielum/react';
+import { DatePicker, type DatePickerProps } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 export interface PickerConfig {
@@ -63,10 +63,10 @@ export function toJsx(cfg: PickerConfig): string {
 
 /** A complete snippet: imports, the earliest date when there is one, and the element. */
 export function toReact(cfg: PickerConfig): string {
-  if (!cfg.daysAhead) return `import { DatePicker } from '@caielum/react';\n\n${toJsx(cfg)}`;
+  if (!cfg.daysAhead) return `import { DatePicker } from '@sanketux/react';\n\n${toJsx(cfg)}`;
   const helpers = cfg.note === DEMO.note ? 'addDays, formatShort, todayDate' : 'addDays, todayDate';
   return (
-    `import { DatePicker, ${helpers} } from '@caielum/react';\n\n` +
+    `import { DatePicker, ${helpers} } from '@sanketux/react';\n\n` +
     `// Your product's rule. Compute it on every render, and check it on the server too.\n` +
     `const minDate = addDays(todayDate(), ${cfg.daysAhead});\n\n${toJsx(cfg)}`
   );

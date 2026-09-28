@@ -1,8 +1,16 @@
 {
-  "name": "@caielum/web",
+  "name": "@sanketux/web",
   "version": "0.0.0",
-  "description": "Caielum CSS for HTML, PHP and other server-rendered pages. Also the stylesheet behind @caielum/react.",
+  "description": "Caielum CSS for HTML, PHP and other server-rendered pages. Also the stylesheet behind @sanketux/react.",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sanketux/caielumDesignSystem.git",
+    "directory": "packages/web"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -21,7 +29,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@caielum/tokens": "workspace:*"
+    "@sanketux/tokens": "workspace:*"
   },
   "devDependencies": {
     "browserslist": "^4.29.1",

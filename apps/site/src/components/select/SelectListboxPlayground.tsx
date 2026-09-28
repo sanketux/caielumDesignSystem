@@ -1,4 +1,4 @@
-import { Listbox, Select, type ListboxMode } from '@caielum/react';
+import { Listbox, Select, type ListboxMode } from '@sanketux/react';
 import { useEffect, useMemo, useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Icon } from '../button/icons';

@@ -103,13 +103,13 @@ export function toJsx(cfg: AlertConfig): string {
 
 /** A complete snippet: the import, and for a toast the state that removes it. */
 export function toReact(cfg: AlertConfig): string {
-  if (!cfg.toast) return `import { Alert } from '@caielum/react';\n\n${toJsx(cfg)}`;
+  if (!cfg.toast) return `import { Alert } from '@sanketux/react';\n\n${toJsx(cfg)}`;
   const jsx = toJsx(cfg)
     .split('\n')
     .map((line) => `      ${line}`)
     .join('\n');
   return [
-    "import { Alert } from '@caielum/react';",
+    "import { Alert } from '@sanketux/react';",
     "import { useState } from 'react';",
     '',
     'export function Sent() {',

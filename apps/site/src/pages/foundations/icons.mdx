@@ -8,7 +8,7 @@ lede: Every icon sits in CaielumIcons, a wrapper that fixes the box, pads the gl
 import GlyphGrid from '../../components/foundations/GlyphGrid.astro';
 import IconSizes from '../../components/foundations/IconSizes.astro';
 
-CaielumIcons is the icon component in the Figma library. In code it is `CaielumIcons` in `@caielum/react` and the `cai-icon` class in `caielum.css`. The glyph inside is swapped; the wrapper never is.
+CaielumIcons is the icon component in the Figma library. In code it is `CaielumIcons` in `@sanketux/react` and the `cai-icon` class in `caielum.css`. The glyph inside is swapped; the wrapper never is.
 
 ## Sizes
 
@@ -21,7 +21,7 @@ Four sizes, each a box with the glyph padded inside it. Every measurement is a t
 In React, pass a Phosphor glyph. Install the glyphs with `npm install @phosphor-icons/react`.
 
 ```jsx
-import { CaielumIcons } from '@caielum/react';
+import { CaielumIcons } from '@sanketux/react';
 import { ArrowRight } from '@phosphor-icons/react';
 
 <CaielumIcons size="sm" glyph={<ArrowRight />} />;

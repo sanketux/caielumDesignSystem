@@ -1,4 +1,4 @@
-import { CarouselDots } from '@caielum/react';
+import { CarouselDots } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

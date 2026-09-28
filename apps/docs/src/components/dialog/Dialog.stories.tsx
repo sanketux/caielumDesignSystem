@@ -1,4 +1,4 @@
-import { Button, Dialog, Radio, type DialogProps } from '@caielum/react';
+import { Button, Dialog, Radio, type DialogProps } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 

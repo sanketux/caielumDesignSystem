@@ -1,4 +1,4 @@
-import { BottomSheet, Button, Checkbox, Radio, type BottomSheetProps } from '@caielum/react';
+import { BottomSheet, Button, Checkbox, Radio, type BottomSheetProps } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

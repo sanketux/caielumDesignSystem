@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { CarouselDots } from '@caielum/react';
+import { CarouselDots } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { dotsJsx, toHtml, toReact, type CarouselDotsConfig } from './carouselDotsCode';
@@ -54,7 +54,7 @@ describe('copied HTML matches the React component', () => {
     expect(dotsJsx({ active: 2 })).toBe('<CarouselDots active={2} />');
     expect(dotsJsx({ active: 2, count: 6 })).toBe('<CarouselDots active={2} />');
     expect(toReact({ active: 1, count: 3, label: 'Photo 1 of 3' })).toBe(
-      "import { CarouselDots } from '@caielum/react';\n\n" +
+      "import { CarouselDots } from '@sanketux/react';\n\n" +
         '<CarouselDots active={1} count={3} label="Photo 1 of 3" />',
     );
     expect(dotsJsx({ active: 1, label: 'Say "hi"' })).toBe(

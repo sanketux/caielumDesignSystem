@@ -21,7 +21,7 @@ import Tabs from '../../components/page/Tabs.astro';
 import TokenTable from '../../components/page/TokenTable.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const c = (cfg: RadioConfig) => toHtml(cfg, { pseudo: true });
 
@@ -126,21 +126,21 @@ const recipes = [
     title: 'One of a few choices',
     text: 'Radios that share a name form one group: picking one clears the others, and the form submits the picked value.',
     stage: hotelTier.html,
-    react: `import { Radio } from '@caielum/react';\n\n${hotelTier.react}`,
+    react: `import { Radio } from '@sanketux/react';\n\n${hotelTier.react}`,
     html: hotelTier.html,
   },
   {
     title: 'A choice that must be made',
     text: 'With nothing picked to start, mark one radio in the group required, so the browser stops a submit until people choose.',
     stage: travellers.html,
-    react: `import { Radio } from '@caielum/react';\n\n${travellers.react}`,
+    react: `import { Radio } from '@sanketux/react';\n\n${travellers.react}`,
     html: travellers.html,
   },
   {
     title: 'A label from the card',
     text: 'With Show label off, the label is hidden on screen but still read out, for a choice card whose own text names the option.',
     stage: c({ label: 'Choose Deluxe', hideLabel: true, checked: true }),
-    react: `import { Radio } from '@caielum/react';\n\n${toJsx({ label: 'Choose Deluxe', hideLabel: true, checked: true })}`,
+    react: `import { Radio } from '@sanketux/react';\n\n${toJsx({ label: 'Choose Deluxe', hideLabel: true, checked: true })}`,
     html: toHtml({ label: 'Choose Deluxe', hideLabel: true, checked: true }),
   },
 ];
@@ -262,7 +262,7 @@ const markup = toHtml({ label: 'Deluxe', name: 'tier', value: 'deluxe' });
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Box', value: 'scale.28 · control scale.20' },
         { label: 'Dot', value: 'scale.10' },
@@ -271,7 +271,7 @@ const markup = toHtml({ label: 'Deluxe', name: 'tier', value: 'deluxe' });
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

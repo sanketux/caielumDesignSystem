@@ -1,4 +1,4 @@
-import { Checkbox } from '@caielum/react';
+import { Checkbox } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {

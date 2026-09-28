@@ -1,4 +1,4 @@
-import { Radio } from '@caielum/react';
+import { Radio } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {

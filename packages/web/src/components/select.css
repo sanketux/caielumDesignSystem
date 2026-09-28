@@ -22,7 +22,7 @@
  *   <p class="cai-input-field__message" id="tier-message">Every tier is a full trip.</p>
  * </div>
  *
- * @caielum/react's Select draws the same field as a button with role="combobox" and opens a
+ * @sanketux/react's Select draws the same field as a button with role="combobox" and opens a
  * Listbox under it, or in a Bottom sheet on phones.
  *
  * --inset puts the label inside the field, which is then 52 tall: add

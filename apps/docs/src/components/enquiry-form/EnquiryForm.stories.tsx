@@ -1,4 +1,4 @@
-import { Button, EnquiryForm } from '@caielum/react';
+import { Button, EnquiryForm } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const CONTEXT =

@@ -26,7 +26,7 @@ import StatusBar from '../../components/page/StatusBar.astro';
 import Tabs from '../../components/page/Tabs.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const frame = (html: string, width: 'desktop' | 'tablet' | 'mobile' = 'mobile') =>
   `<div class="ef-frame ef-frame--${width}">${html}</div>`;
@@ -86,7 +86,7 @@ const doDont = [
   },
 ] as const;
 
-const successReact = `import { Button, EnquiryForm } from '@caielum/react';
+const successReact = `import { Button, EnquiryForm } from '@sanketux/react';
 import { useState } from 'react';
 
 const [reference, setReference] = useState('');
@@ -106,7 +106,7 @@ const [reference, setReference] = useState('');
   }}
 />`;
 
-const signedIn = `import { EnquiryForm } from '@caielum/react';
+const signedIn = `import { EnquiryForm } from '@sanketux/react';
 
 <EnquiryForm
   context={\`Sending: \${pkg.name} · \${pkg.tier} · \${travellers} travellers\`}
@@ -289,7 +289,7 @@ const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'States', value: 'Default, Error, Submitting, Success' },
         { label: 'Widths', value: 'Fills its column; rows from 520' },
@@ -298,7 +298,7 @@ const cssLink = `<link rel="stylesheet" href="/assets/caielum.css" />`;
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

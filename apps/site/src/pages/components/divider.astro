@@ -21,7 +21,7 @@ import StatusBar from '../../components/page/StatusBar.astro';
 import Tabs from '../../components/page/Tabs.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const rule: DividerConfig = { orientation: 'horizontal', variant: 'solid' };
 const dashed: DividerConfig = { orientation: 'horizontal', variant: 'dashed' };
@@ -91,7 +91,7 @@ const recipes = [
     title: 'Two ways to sign in',
     text: 'A labelled divider says the options are alternatives. The label is read out.',
     stage: signIn(toHtml(or)),
-    react: `import { Divider } from '@caielum/react';
+    react: `import { Divider } from '@sanketux/react';
 
 <Button intent="secondary">Continue with Google</Button>
 <Divider label="or" />
@@ -111,7 +111,7 @@ ${toHtml(or)}
     title: 'Between two legs of a trip',
     text: 'Vertical and dashed, between items in a row. The row is flex, so it stretches to their height.',
     stage: legs(toHtml({ ...vertical, variant: 'dashed' })),
-    react: `import { Divider } from '@caielum/react';
+    react: `import { Divider } from '@sanketux/react';
 
 <div style={{ display: 'flex', gap: 20 }}>
   <Leg city="Kochi" note="Fly in" />
@@ -207,7 +207,7 @@ const markup = `${toHtml(rule)}\n${toHtml(or)}`;
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Orientation', value: 'Horizontal · Vertical' },
         { label: 'Style', value: 'Solid · Dashed' },
@@ -216,7 +216,7 @@ const markup = `${toHtml(rule)}\n${toHtml(or)}`;
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

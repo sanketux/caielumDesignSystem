@@ -17,6 +17,6 @@ export default defineConfig({
   banner: { js: "'use client';" },
   async onSuccess() {
     // Ship the shared stylesheet so React apps can import it from this package.
-    copyFileSync(require.resolve('@caielum/web/caielum.css'), 'dist/styles.css');
+    copyFileSync(require.resolve('@sanketux/web/caielum.css'), 'dist/styles.css');
   },
 });

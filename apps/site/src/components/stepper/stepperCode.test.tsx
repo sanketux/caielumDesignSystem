@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React components render.
-import { Stepper, StepperRow } from '@caielum/react';
+import { Stepper, StepperRow } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
@@ -104,7 +104,7 @@ describe('copied HTML matches the React components', () => {
 
   it('writes React with only the props that are set', () => {
     expect(toReact(steppers[3]!)).toBe(
-      "import { Stepper } from '@caielum/react';\n\n" +
+      "import { Stepper } from '@sanketux/react';\n\n" +
         '<Stepper aria-label="Nights" defaultValue={3} min={1} />',
     );
     expect(rowsReact(rows[0]!)).toContain('  sublabel="12 years and above"\n');

@@ -1,4 +1,4 @@
-import { Avatar } from '@caielum/react';
+import { Avatar } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {

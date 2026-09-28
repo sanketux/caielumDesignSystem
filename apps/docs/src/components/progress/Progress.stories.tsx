@@ -1,4 +1,4 @@
-import { Progress } from '@caielum/react';
+import { Progress } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

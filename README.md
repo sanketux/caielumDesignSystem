@@ -12,7 +12,7 @@ The system is being built ahead of product development and has not been adopted 
 | Button, IconButton    | Experimental | Experimental | First pilot component.                                              |
 | Other core components | Draft        | Draft        | Next: Input, Select and Listbox, Dialog, Bottom sheet, Date picker. |
 
-Nothing is published to npm yet. The documentation site deploys to Vercel from `main`, and every pull request gets a preview. See [docs/open-decisions.md](docs/open-decisions.md) for what is still to be settled.
+The packages are proprietary and publish privately to GitHub Packages as `@sanketux/*` ([ADR 0007](docs/decisions/0007-private-github-packages.md)); nothing is released yet. The documentation site deploys to Vercel from `main`, and every pull request gets a preview. See [docs/open-decisions.md](docs/open-decisions.md) for what is still to be settled.
 
 ## What is in this repository
 
@@ -61,8 +61,8 @@ Other commands:
 React:
 
 ```tsx
-import '@caielum/react/styles.css';
-import { Button } from '@caielum/react';
+import '@sanketux/react/styles.css';
+import { Button } from '@sanketux/react';
 
 <Button onClick={pay}>Pay now</Button>;
 ```

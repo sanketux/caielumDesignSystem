@@ -46,7 +46,7 @@ ${button.replace(/^/gm, '  ')}
 export function toReact(cfg: TooltipConfig): string {
   const icon = ICONS[cfg.trigger.icon].component;
   const placement = cfg.placement === 'top' ? '' : ` placement="${cfg.placement}"`;
-  return `import { IconButton, Tooltip } from '@caielum/react';
+  return `import { IconButton, Tooltip } from '@sanketux/react';
 import { ${icon} } from '@phosphor-icons/react';
 
 <Tooltip label=${jsxAttr(cfg.label)}${placement}>

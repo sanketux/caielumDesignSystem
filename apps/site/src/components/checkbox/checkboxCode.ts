@@ -69,5 +69,5 @@ export function toJsx(cfg: CheckboxConfig): string {
 
 /** A complete snippet: the import plus the element. */
 export function toReact(cfg: CheckboxConfig): string {
-  return `import { Checkbox } from '@caielum/react';\n\n${toJsx(cfg)}`;
+  return `import { Checkbox } from '@sanketux/react';\n\n${toJsx(cfg)}`;
 }

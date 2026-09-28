@@ -1,7 +1,7 @@
 // One description of a breadcrumb, turned into HTML markup and React code.
 // The playground, the static examples and the copy buttons all use these, and
 // breadcrumbCode.test.tsx checks the HTML against what the React component renders.
-import type { BreadcrumbItem } from '@caielum/react';
+import type { BreadcrumbItem } from '@sanketux/react';
 
 export interface BreadcrumbConfig {
   items: BreadcrumbItem[];
@@ -82,7 +82,7 @@ export function toReact(cfg: BreadcrumbConfig): string {
     props.push(`label=${jsxAttr(cfg.label)}`);
   if (cfg.maxItems !== undefined) props.push(`maxItems={${cfg.maxItems}}`);
   if (cfg.variant === 'back') props.push('variant="back"');
-  return `import { Breadcrumb } from '@caielum/react';
+  return `import { Breadcrumb } from '@sanketux/react';
 
 const trail = [
 ${items}

@@ -1,7 +1,7 @@
 // One description of an avatar, turned into HTML markup and React code.
 // The playground, the static examples and the copy buttons all use these, and
 // avatarCode.test.tsx checks the HTML against what the React component renders.
-import { initialsOf } from '@caielum/react';
+import { initialsOf } from '@sanketux/react';
 
 export type AvatarSize = 'sm' | 'md' | 'lg';
 
@@ -64,7 +64,7 @@ export function avatarJsx(cfg: AvatarConfig): string {
 
 /** A complete snippet: the import and the avatars. */
 export function toReact(...avatars: AvatarConfig[]): string {
-  return `import { Avatar } from '@caielum/react';\n\n${avatars.map(avatarJsx).join('\n')}`;
+  return `import { Avatar } from '@sanketux/react';\n\n${avatars.map(avatarJsx).join('\n')}`;
 }
 
 /** For HTML pages with photos: a photo that fails is removed, so the initials under it show. */

@@ -1,4 +1,4 @@
-import { Button, IconButton } from '@caielum/react';
+import { Button, IconButton } from '@sanketux/react';
 import { useEffect, useMemo, useState } from 'react';
 import { copyText } from '../page/clipboard';
 import { highlight, type Lang } from '../page/highlight';

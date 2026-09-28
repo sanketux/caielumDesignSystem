@@ -23,7 +23,7 @@ import Tabs from '../../components/page/Tabs.astro';
 import TokenTable from '../../components/page/TokenTable.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 // Radios group by name across the whole page, so every picture gets its own.
 let pictures = 0;
@@ -101,21 +101,21 @@ const recipes = [
     title: 'A tier with its price',
     text: 'The use Figma was drawn for. Every tier shows what it costs, so the choice is made with the number in view.',
     stage: picture(tier('standard')),
-    react: `import { SegmentedControl } from '@caielum/react';\n\n${optionsSource(TIERS)}\n\n${toJsx({ label: 'Hotel tier', name: 'tier', options: TIERS, value: 'standard' })}`,
+    react: `import { SegmentedControl } from '@sanketux/react';\n\n${optionsSource(TIERS)}\n\n${toJsx({ label: 'Hotel tier', name: 'tier', options: TIERS, value: 'standard' })}`,
     html: toHtml({ label: 'Hotel tier', name: 'tier', options: TIERS, value: 'standard' }),
   },
   {
     title: 'A choice with no prices',
     text: 'Leave the sublabel out. The segments keep their height, so a form lines up the same.',
     stage: picture({ label: 'Dates', options: DATES, value: 'flexible' }),
-    react: `import { SegmentedControl } from '@caielum/react';\n\n${optionsSource(DATES)}\n\n${toJsx({ label: 'Dates', name: 'dates', options: DATES, value: 'flexible' }).replace('setTier', 'setDates')}`,
+    react: `import { SegmentedControl } from '@sanketux/react';\n\n${optionsSource(DATES)}\n\n${toJsx({ label: 'Dates', name: 'dates', options: DATES, value: 'flexible' }).replace('setTier', 'setDates')}`,
     html: toHtml({ label: 'Dates', name: 'dates', options: DATES, value: 'flexible' }),
   },
   {
     title: 'A choice that must be made',
     text: 'With nothing chosen to start, required stops the form submitting until people pick one.',
     stage: picture({ label: 'Hotel tier', options: TIERS, value: null }),
-    react: `import { SegmentedControl } from '@caielum/react';\n\n${optionsSource(TIERS)}\n\n${toJsx({ label: 'Hotel tier', name: 'tier', options: TIERS, required: true })}`,
+    react: `import { SegmentedControl } from '@sanketux/react';\n\n${optionsSource(TIERS)}\n\n${toJsx({ label: 'Hotel tier', name: 'tier', options: TIERS, required: true })}`,
     html: toHtml({ label: 'Hotel tier', name: 'tier', options: TIERS, required: true }),
   },
 ];
@@ -260,7 +260,7 @@ const markup = toHtml({ label: 'Hotel tier', name: 'tier', options: TIERS, value
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Options', value: 'Two to four' },
         { label: 'Segment', value: 'scale.64 tall · radius.md' },
@@ -269,7 +269,7 @@ const markup = toHtml({ label: 'Hotel tier', name: 'tier', options: TIERS, value
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

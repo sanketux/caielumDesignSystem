@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { Alert } from '@caielum/react';
+import { Alert } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { INTENTS, toHtml, toReact, type AlertConfig } from './alertCode';

@@ -23,7 +23,7 @@ import StatusBar from '../../components/page/StatusBar.astro';
 import Tabs from '../../components/page/Tabs.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const arrow = (label: string, icon: 'back' | 'arrow', disabled = false) =>
   buttonHtml({
@@ -107,7 +107,7 @@ const recipes = [
     title: 'A package gallery',
     text: 'The photos of a package. The dots sit on a dark band at the photo’s foot, so they pass 3:1 however pale the photo, and the arrows go under it.',
     stage: card({ active: 1, label: 'Photo 1 of 6' }, 'Houseboat, Alleppey'),
-    react: `import { CarouselDots, IconButton } from '@caielum/react';
+    react: `import { CarouselDots, IconButton } from '@sanketux/react';
 import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
 import { useState } from 'react';
 // The dark band and the dots' place: the same rules as the HTML tab's <style>.
@@ -238,7 +238,7 @@ const drawn = Array.from({ length: 6 }, (_, i) => ({
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Dots', value: '6 · a prop in code' },
         { label: 'Size', value: '6, active 18' },
@@ -247,7 +247,7 @@ const drawn = Array.from({ length: 6 }, (_, i) => ({
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

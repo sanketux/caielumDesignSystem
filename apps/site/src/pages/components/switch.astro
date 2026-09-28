@@ -21,7 +21,7 @@ import Tabs from '../../components/page/Tabs.astro';
 import TokenTable from '../../components/page/TokenTable.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { componentSections } from '../../nav';
-import caielumCss from '@caielum/web/caielum.css?url';
+import caielumCss from '@sanketux/web/caielum.css?url';
 
 const c = (cfg: SwitchConfig) => toHtml(cfg, { pseudo: true });
 /** A still picture of the knob mid-press, from the stylesheet's own :active rule. */
@@ -43,7 +43,7 @@ const updatesHtml = [
   '  });',
   '</script>',
 ].join('\n');
-const updatesReact = `import { Switch } from '@caielum/react';
+const updatesReact = `import { Switch } from '@sanketux/react';
 import { useState } from 'react';
 
 const [updates, setUpdates] = useState(true);
@@ -103,7 +103,7 @@ const recipes = [
     title: 'The WhatsApp confirmation',
     text: 'The main product use: on the enquiry form, on to start. With it off the form sends nothing for it, so read a missing value as off.',
     stage: toHtml({ ...whatsapp, name: 'whatsapp-example' }),
-    react: `import { Switch } from '@caielum/react';\n\n${toJsx(whatsapp)}`,
+    react: `import { Switch } from '@sanketux/react';\n\n${toJsx(whatsapp)}`,
     html: toHtml(whatsapp),
   },
   {
@@ -117,7 +117,7 @@ const recipes = [
     title: 'A label from the row',
     text: 'With Show label off, the label is hidden on screen but still read out, for a settings row whose own text names the setting.',
     stage: c({ label: 'Email me trip updates', hideLabel: true, checked: true }),
-    react: `import { Switch } from '@caielum/react';\n\n${toJsx({ label: 'Email me trip updates', hideLabel: true, checked: true })}`,
+    react: `import { Switch } from '@sanketux/react';\n\n${toJsx({ label: 'Email me trip updates', hideLabel: true, checked: true })}`,
     html: toHtml({ label: 'Email me trip updates', hideLabel: true, checked: true }),
   },
 ];
@@ -245,7 +245,7 @@ const markup = toHtml(whatsapp);
   <Fragment slot="intro">
     <StatusBar
       statuses={['React · Experimental', 'HTML and CSS · Experimental']}
-      note="Not yet on npm"
+      note="Not yet released"
       facts={[
         { label: 'Track', value: 'scale.52 × scale.32' },
         { label: 'Knob', value: 'scale.28' },
@@ -254,7 +254,7 @@ const markup = toHtml(whatsapp);
       ]}
     />
     <SetupLine
-      react={"npm install @caielum/react\nimport '@caielum/react/styles.css';"}
+      react={"npm install @sanketux/react\nimport '@sanketux/react/styles.css';"}
       html={'<link rel="stylesheet" href="/assets/caielum.min.css" />'}
     />
   </Fragment>

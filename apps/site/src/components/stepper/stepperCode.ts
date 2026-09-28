@@ -98,11 +98,11 @@ export function rowJsx(cfg: StepperRowConfig): string {
 }
 
 export function toReact(cfg: StepperConfig): string {
-  return `import { Stepper } from '@caielum/react';\n\n${stepperJsx(cfg)}`;
+  return `import { Stepper } from '@sanketux/react';\n\n${stepperJsx(cfg)}`;
 }
 
 export function rowsReact(...rows: StepperRowConfig[]): string {
-  return `import { StepperRow } from '@caielum/react';\n\n${rows.map(rowJsx).join('\n')}`;
+  return `import { StepperRow } from '@sanketux/react';\n\n${rows.map(rowJsx).join('\n')}`;
 }
 
 /** For HTML pages: the buttons change the value within data-min and data-max. */

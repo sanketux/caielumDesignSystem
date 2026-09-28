@@ -23,7 +23,7 @@ export interface SheetConfig {
 export interface SheetContent {
   html: string;
   jsx: string;
-  /** Names the React snippet imports from @caielum/react for the content. */
+  /** Names the React snippet imports from @sanketux/react for the content. */
   uses?: string[];
 }
 
@@ -145,7 +145,7 @@ export function toJsx(cfg: SheetConfig, content: string): string {
 export function toReact(cfg: SheetConfig, content: SheetContent, trigger: string): string {
   const names = ['BottomSheet', 'Button', ...(content.uses ?? [])].sort();
   return [
-    `import { ${[...new Set(names)].join(', ')} } from '@caielum/react';`,
+    `import { ${[...new Set(names)].join(', ')} } from '@sanketux/react';`,
     "import { useState } from 'react';",
     '',
     'export function Example() {',

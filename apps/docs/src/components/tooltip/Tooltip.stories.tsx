@@ -1,4 +1,4 @@
-import { IconButton, Tooltip } from '@caielum/react';
+import { IconButton, Tooltip } from '@sanketux/react';
 import { Info } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

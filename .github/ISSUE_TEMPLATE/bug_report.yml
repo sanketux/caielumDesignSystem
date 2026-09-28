@@ -40,4 +40,4 @@ body:
     id: environment
     attributes:
       label: Browser, device and package version
-      placeholder: Safari 19, iPhone 15, @caielum/react 0.1.0
+      placeholder: Safari 19, iPhone 15, @sanketux/react 0.1.0

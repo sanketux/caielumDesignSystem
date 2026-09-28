@@ -1,4 +1,4 @@
-import { InputField } from '@caielum/react';
+import { InputField } from '@sanketux/react';
 import { CalendarBlank, EnvelopeSimple, MagnifyingGlass } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

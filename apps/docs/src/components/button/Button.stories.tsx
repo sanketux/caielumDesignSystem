@@ -1,4 +1,4 @@
-import { Button, IconButton } from '@caielum/react';
+import { Button, IconButton } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ArrowLeft, ArrowRight, Plus, Trash } from '@phosphor-icons/react';
 

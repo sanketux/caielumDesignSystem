@@ -1,5 +1,5 @@
 // The HTML the docs tell people to copy must match what the React component renders.
-import { Button, Dialog } from '@caielum/react';
+import { Button, Dialog } from '@sanketux/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -130,7 +130,7 @@ describe('copied HTML matches the React component', () => {
     };
     expect(toJsx(cfg)).toMatch(/^<Dialog\n[\s\S]*\n\/>$/);
     const code = toReact(cfg, undefined, 'Exit');
-    expect(code).toContain("import { Button, Dialog } from '@caielum/react';");
+    expect(code).toContain("import { Button, Dialog } from '@sanketux/react';");
     expect(code).toContain('<Button intent="secondary" onClick={() => setOpen(false)}>');
     expect(code).not.toContain('useRef');
   });

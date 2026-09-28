@@ -1,7 +1,7 @@
 // The HTML pages copy is a native <input list>, which React does not render, so this checks the
 // field around it: the wrapper, label, control, icon, caret and message must be the classes the
 // React combobox draws from tablet width, and the chips the ones it draws for several choices.
-import { Combobox } from '@caielum/react';
+import { Combobox } from '@sanketux/react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';

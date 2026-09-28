@@ -1,4 +1,4 @@
-import { Textarea } from '@caielum/react';
+import { Textarea } from '@sanketux/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {

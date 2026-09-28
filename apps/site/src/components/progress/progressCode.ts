@@ -42,7 +42,7 @@ export function progressJsx(cfg: ProgressConfig): string {
 
 /** A complete snippet: the import and the bar. */
 export const toReact = (cfg: ProgressConfig) =>
-  `import { Progress } from '@caielum/react';\n\n${progressJsx(cfg)}`;
+  `import { Progress } from '@sanketux/react';\n\n${progressJsx(cfg)}`;
 
 /** For HTML pages that move between steps without reloading: one function sets the step. */
 export const toScript = () => `<script>

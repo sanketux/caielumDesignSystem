@@ -1,4 +1,4 @@
-import { Button, Scrim } from '@caielum/react';
+import { Button, Scrim } from '@sanketux/react';
 import { useEffect, useRef, useState } from 'react';
 import { CopyButton } from '../button/ButtonPlayground';
 import { Toggle } from '../input-field/InputFieldPlayground';

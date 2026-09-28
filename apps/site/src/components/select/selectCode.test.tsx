@@ -1,5 +1,5 @@
 // The field markup the docs draw and copy must match what the React component renders.
-import { Select } from '@caielum/react';
+import { Select } from '@sanketux/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DESTINATIONS } from '../listbox/listboxCode';
