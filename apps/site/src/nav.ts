@@ -82,6 +82,7 @@ export const nav: NavGroup[] = [
       { label: 'OTP input', href: '/patterns/otp-input/', sections: componentSections },
       { label: 'Empty state', href: '/patterns/empty-state/', sections: componentSections },
       { label: 'App header', href: '/patterns/app-header/', sections: componentSections },
+      { label: 'Enquiry form', href: '/patterns/enquiry-form/', sections: componentSections },
     ],
   },
   {

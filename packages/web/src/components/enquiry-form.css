@@ -1,0 +1,157 @@
+/*
+ * Enquiry form
+ *
+ * A pattern: the card someone fills in to ask about a package. It is built only from components
+ * the system already has (Input field, Select, Checkbox, Textarea, Alert and Button), and adds
+ * nothing but the card and the layout around them.
+ *
+ * <form class="cai-enquiry-form" aria-labelledby="enquiry-title" novalidate>
+ *   <div class="cai-enquiry-form__head">
+ *     <h2 class="cai-enquiry-form__title" id="enquiry-title">Ask about this package</h2>
+ *     <p class="cai-enquiry-form__description">Your selections come through with the enquiry…</p>
+ *   </div>
+ *   <p class="cai-enquiry-form__context">Sending: Kerala Backwaters & Hills Escape · …</p>
+ *   <div class="cai-alert cai-alert--negative cai-enquiry-form__alert" role="alert">…</div>
+ *   <div class="cai-enquiry-form__fields">
+ *     <div class="cai-enquiry-form__row">…Name… …Mobile…</div>
+ *     <div class="cai-enquiry-form__row">…Email… …Travel month…</div>
+ *     …WhatsApp checkbox… …Anything we should know…
+ *   </div>
+ *   <button class="cai-button cai-button--primary cai-button--md cai-enquiry-form__submit" type="submit">
+ *     <span class="cai-button__label">Send enquiry</span>
+ *   </button>
+ *   <p class="cai-enquiry-form__footnote">A destination expert calls you, usually the same day…</p>
+ * </form>
+ *
+ * The states are those of the parts inside it, in Figma's order: head, context, Alert, fields,
+ * Button, footnote. Error adds the Negative Alert above the fields and puts the fields that need
+ * fixing in their error state. Submitting disables the fields and puts the Button in its loading
+ * state. Success keeps the head with new words, shows the Positive Alert, and swaps the fields,
+ * context and footnote for one Secondary Button.
+ *
+ * The footnote is the promise that one person calls back. Keep it.
+ *
+ * Width: Figma draws it 760, 600 and 358 wide. In code it fills its column, and its rows put two
+ * fields side by side once the card is 520 wide, whatever the screen: a container query, so it
+ * also stacks in a narrow sidebar on a desktop. There is no token for 520.
+ *
+ * Motion: an Alert fades in as it appears, 4 down, so a new message is noticed. With reduced
+ * motion it appears at once.
+ */
+.cai-enquiry-form {
+  box-sizing: border-box;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-20);
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--cai-spacing-24);
+  border-radius: var(--cai-radius-xl);
+  /* Drawn inside, as Figma's stroke is. */
+  box-shadow: inset 0 0 0 var(--cai-border-thin) var(--cai-border-color-subtle);
+  background: var(--cai-surface-bg-page);
+  color: var(--cai-surface-text-primary);
+}
+
+.cai-enquiry-form__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-6);
+}
+
+.cai-enquiry-form__title {
+  margin: 0;
+  color: var(--cai-surface-text-brand);
+  font-family: var(--cai-typography-heading-family);
+  font-size: var(--cai-typography-heading-md-size);
+  font-weight: var(--cai-font-weight-semibold);
+  line-height: var(--cai-typography-heading-md-line-height);
+}
+
+/* The title takes focus when the enquiry is sent, so a screen reader starts there. */
+.cai-enquiry-form__title:focus {
+  outline: none;
+}
+
+.cai-enquiry-form__description,
+.cai-enquiry-form__context {
+  margin: 0;
+  color: var(--cai-surface-text-secondary);
+  font-family: var(--cai-typography-body-family);
+  font-size: var(--cai-typography-body-sm-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-sm-line-height);
+}
+
+.cai-enquiry-form__context {
+  padding: var(--cai-spacing-12) var(--cai-spacing-16);
+  border-radius: var(--cai-radius-md);
+  background: var(--cai-surface-bg-brand-subtle);
+}
+
+.cai-enquiry-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cai-spacing-16);
+}
+
+.cai-enquiry-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cai-spacing-16);
+  align-items: start;
+}
+
+@container (min-width: 520px) {
+  .cai-enquiry-form__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cai-enquiry-form__submit.cai-button,
+.cai-enquiry-form__action.cai-button {
+  inline-size: 100%;
+}
+
+.cai-enquiry-form__footnote {
+  margin: 0;
+  color: var(--cai-surface-text-tertiary);
+  font-family: var(--cai-typography-body-family);
+  font-size: var(--cai-typography-body-xs-size);
+  font-weight: var(--cai-font-weight-regular);
+  line-height: var(--cai-typography-body-xs-line-height);
+}
+
+.cai-enquiry-form__alert {
+  animation: cai-enquiry-form-in 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* On HTML pages the Negative Alert waits on the form, hidden, for the script to show. */
+.cai-enquiry-form__alert[hidden] {
+  display: none;
+}
+
+@keyframes cai-enquiry-form-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--cai-spacing-4) * -1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cai-enquiry-form__alert {
+    animation: none;
+  }
+}
+
+/* System colours drop shadows and fills: the card and the context get real borders. */
+@media (forced-colors: active) {
+  .cai-enquiry-form {
+    border: var(--cai-border-thin) solid CanvasText;
+  }
+
+  .cai-enquiry-form__context {
+    border: var(--cai-border-thin) solid CanvasText;
+  }
+}
