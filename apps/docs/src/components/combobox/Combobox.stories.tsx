@@ -23,7 +23,7 @@ const common = {
 // The value type depends on `multiple`, so each story renders the combobox directly. Below 744
 // wide, as in the Mobile viewport, the field opens a bottom sheet with its own search.
 const meta: Meta = {
-  title: 'Components/Combobox',
+  title: 'Patterns/Combobox',
   component: Combobox,
   parameters: { layout: 'padded' },
   decorators: [

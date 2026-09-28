@@ -56,7 +56,6 @@ export const nav: NavGroup[] = [
       { label: 'Date picker', href: '/components/date-picker/', sections: componentSections },
       { label: 'Listbox', href: '/components/listbox/', sections: componentSections },
       { label: 'Select', href: '/components/select/', sections: componentSections },
-      { label: 'Combobox', href: '/components/combobox/', sections: componentSections },
       { label: 'Stepper', href: '/components/stepper/', sections: componentSections },
       {
         label: 'Segmented control',
@@ -80,6 +79,7 @@ export const nav: NavGroup[] = [
   {
     title: 'Patterns',
     items: [
+      { label: 'Combobox', href: '/patterns/combobox/', sections: componentSections },
       { label: 'OTP input', href: '/patterns/otp-input/', sections: componentSections },
       { label: 'Empty state', href: '/patterns/empty-state/', sections: componentSections },
       { label: 'App header', href: '/patterns/app-header/', sections: componentSections },
