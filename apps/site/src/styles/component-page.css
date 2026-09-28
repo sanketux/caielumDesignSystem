@@ -2600,7 +2600,7 @@
 }
 
 /* Enquiry form page. Docs only: a frame is one of Figma's three widths, and the form's own
-   container query does the rest. The playground stacks, so the stage is wide enough for 760. */
+   rows do the rest. The playground stacks, so the stage is wide enough for 760. */
 .playground--stacked .pg-top {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -2617,13 +2617,15 @@
 .pg-stage > .ef-frame,
 .ef-frame {
   display: block;
-  width: min(760px, 100%);
+  width: min(var(--ef-width, 760px), 100%);
+  /* The stage centres its children; the form inside fills the frame instead. */
+  justify-items: stretch;
 }
 .ef-frame--tablet {
-  width: min(600px, 100%);
+  --ef-width: 600px;
 }
 .ef-frame--mobile {
-  width: min(358px, 100%);
+  --ef-width: 358px;
 }
 .ef-states {
   display: grid;

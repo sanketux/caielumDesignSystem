@@ -31,16 +31,16 @@
  *
  * The footnote is the promise that one person calls back. Keep it.
  *
- * Width: Figma draws it 760, 600 and 358 wide. In code it fills its column, and its rows put two
- * fields side by side once the card is 520 wide, whatever the screen: a container query, so it
- * also stacks in a narrow sidebar on a desktop. There is no token for 520.
+ * Width: Figma draws it 760, 600 and 358 wide. In code it fills its column, and each row puts its
+ * two fields side by side once each can be 228 wide, so once the card is 520: at Figma's desktop
+ * and tablet widths, not its phone width. A row measures its own space, not the screen's, so the
+ * form also stacks in a narrow sidebar on a desktop. There is no token for 228.
  *
  * Motion: an Alert fades in as it appears, 4 down, so a new message is noticed. With reduced
  * motion it appears at once.
  */
 .cai-enquiry-form {
   box-sizing: border-box;
-  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--cai-spacing-20);
@@ -98,15 +98,14 @@
 
 .cai-enquiry-form__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  /*
+   * Two fields side by side once each has 228, else one under the other. auto-fit rather than a
+   * container query: a query container has no width of its own, so the form would shrink to
+   * nothing in anything that sizes to its content.
+   */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 228px), 1fr));
   gap: var(--cai-spacing-16);
   align-items: start;
-}
-
-@container (min-width: 520px) {
-  .cai-enquiry-form__row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .cai-enquiry-form__submit.cai-button,

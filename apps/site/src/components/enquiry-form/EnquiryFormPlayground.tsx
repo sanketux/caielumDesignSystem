@@ -118,7 +118,8 @@ export default function EnquiryFormPlayground() {
           )}
           <p className="pg-hint">
             Figma draws three widths: 760, 600 and 358. In code the form fills its column, and puts
-            two fields side by side once it is 520 wide, so it also stacks in a narrow sidebar.
+            two fields side by side once it is 520 wide, measuring its own space rather than the
+            screen, so it also stacks in a narrow sidebar.
           </p>
         </div>
       </div>
