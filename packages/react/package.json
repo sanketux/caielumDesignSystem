@@ -16,7 +16,8 @@
     "*.css"
   ],
   "files": [
-    "dist"
+    "dist",
+    "AGENTS.md"
   ],
   "exports": {
     ".": {
@@ -24,7 +25,8 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./AGENTS.md": "./AGENTS.md"
   },
   "scripts": {
     "build": "tsup",

@@ -79,6 +79,24 @@ The system uses **Aspekta** for body, heading and label text and **Ubuntu Bold**
 
 How the font files will be distributed with the packages is still being decided. This documentation site hosts both fonts for its own pages.
 
+## AI agents
+
+`@sanketux/react` ships an `AGENTS.md`: instructions that tell AI coding agents to build with these components and tokens only, and list every component, prop, token and class, so they do not invent any. The same file is at [/AGENTS.md](/AGENTS.md).
+
+- **ChatGPT and Codex, and other agents that read `AGENTS.md`:** copy it to your app's root, and copy it again when you upgrade the package.
+
+```bash
+cp node_modules/@sanketux/react/AGENTS.md AGENTS.md
+```
+
+- **Claude Code:** add this line to your app's `CLAUDE.md`. It reads the installed copy, so it stays current when you upgrade.
+
+```text
+@node_modules/@sanketux/react/AGENTS.md
+```
+
+- **Grok, and chat assistants without file access:** attach the file, or paste it into the project's instructions.
+
 ## Tokens only
 
 Use the tokens without the components:
