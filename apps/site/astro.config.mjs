@@ -6,6 +6,12 @@ export default defineConfig({
   integrations: [mdx(), react()],
   trailingSlash: 'ignore',
   build: { format: 'directory' },
+  // Pages that moved from Components to Patterns keep their old addresses working.
+  redirects: {
+    '/components/otp-input': '/patterns/otp-input/',
+    '/components/empty-state': '/patterns/empty-state/',
+    '/components/app-header': '/patterns/app-header/',
+  },
   markdown: {
     shikiConfig: { theme: 'github-light', wrap: false },
   },

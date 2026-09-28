@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 const PROMPT = 'Enter the code sent to +91 98220 00000.';
 
 const meta = {
-  title: 'Components/OTP input',
+  title: 'Patterns/OTP input',
   component: OtpInput,
   parameters: { layout: 'centered' },
   args: {
