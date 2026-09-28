@@ -92,3 +92,7 @@ Sanket owns and maintains the project. Read [CONTRIBUTING.md](CONTRIBUTING.md) b
 ## Licence
 
 Public reuse has been approved in principle, but the licence has not been chosen yet. Until a licence is added, the packages are marked `UNLICENSED` and no reuse rights are granted.
+
+## AI agents
+
+`@sanketux/react` ships [`AGENTS.md`](packages/react/AGENTS.md), instructions that keep AI coding agents to this design system's components, tokens and classes. The site serves it at `/AGENTS.md`, and a test keeps it in step with the package's exports, tokens and classes.
