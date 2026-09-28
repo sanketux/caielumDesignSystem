@@ -2503,3 +2503,98 @@
   border-radius: 999px;
   font-size: 13px;
 }
+
+/* Carousel dots page. Docs only: the photos are stand-ins drawn with gradients, each with the dark
+   band at its foot that the dots sit on. */
+.pg-stage > .cd-gallery,
+.cd-gallery {
+  display: grid;
+  gap: 12px;
+  width: min(400px, 100%);
+  justify-items: stretch;
+}
+.cd-photo {
+  --_scene: linear-gradient(180deg, #f3d9a4 0%, #8fc3b3 45%, #2f6e5e 72%, #1d4a3f 100%);
+  box-sizing: border-box;
+  display: grid;
+  place-items: end center;
+  width: min(400px, 100%);
+  aspect-ratio: 16 / 10;
+  padding: 16px;
+  border-radius: 16px;
+  background:
+    linear-gradient(to top, var(--cai-surface-bg-scrim) 32px, transparent 72px), var(--_scene);
+}
+.cd-photo--bare {
+  background: var(--_scene);
+}
+.cd-photo--light {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--site-line);
+}
+.cd-photo--2 {
+  --_scene: linear-gradient(180deg, #cfe3ee 0%, #9cc98d 40%, #4f8f4a 72%, #2e5e2f 100%);
+}
+.cd-photo--3 {
+  --_scene: linear-gradient(180deg, #f7c59a 0%, #e59866 40%, #b5653d 68%, #6b3a26 100%);
+}
+.cd-photo--4 {
+  --_scene: linear-gradient(180deg, #bfe4f5 0%, #7cc6e0 45%, #f1dcb2 72%, #e6cb9c 100%);
+}
+.cd-photo--5 {
+  --_scene: linear-gradient(180deg, #f6e3c1 0%, #edc58b 50%, #d69a55 76%, #b87a3d 100%);
+}
+.cd-photo--6 {
+  --_scene: linear-gradient(180deg, #f2c6c2 0%, #b8a8d6 40%, #6f7fb8 72%, #3e4c86 100%);
+}
+.cd-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cd-caption {
+  flex: 1;
+  margin: 0;
+  font: 600 14px/20px var(--cai-typography-body-family);
+  color: var(--cai-surface-text-primary);
+}
+.cd-range {
+  width: 100%;
+  accent-color: var(--cai-surface-bg-brand);
+}
+.cd-counter {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--cai-surface-bg-scrim);
+  font: 600 13px/20px var(--cai-typography-body-family);
+  color: var(--cai-surface-text-inverse);
+}
+.cd-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 16px;
+}
+.cd-steps figure {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.cd-steps .cd-tile {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  border-radius: 12px;
+  background: var(--cai-surface-bg-inverse);
+}
+.cd-steps figcaption {
+  font-size: 13px;
+  color: var(--site-quiet);
+}
+.card-stage--photo,
+.dd-stage:has(> .cd-photo) {
+  padding: 16px;
+}
+.card-stage--photo > .cd-photo,
+.dd-stage > .cd-photo {
+  width: min(280px, 100%);
+}
