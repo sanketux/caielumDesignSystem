@@ -9,7 +9,7 @@ const artwork =
   );
 
 const meta = {
-  title: 'Components/EmptyState',
+  title: 'Patterns/Empty state',
   component: EmptyState,
   parameters: { layout: 'padded' },
   args: {
