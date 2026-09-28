@@ -11,6 +11,7 @@ export default defineConfig({
     '/components/otp-input': '/patterns/otp-input/',
     '/components/empty-state': '/patterns/empty-state/',
     '/components/app-header': '/patterns/app-header/',
+    '/components/combobox': '/patterns/combobox/',
   },
   markdown: {
     shikiConfig: { theme: 'github-light', wrap: false },
