@@ -76,6 +76,7 @@ export const nav: NavGroup[] = [
       { label: 'Scrim', href: '/components/scrim/', sections: componentSections },
       { label: 'Divider', href: '/components/divider/', sections: componentSections },
       { label: 'Empty state', href: '/components/empty-state/', sections: componentSections },
+      { label: 'Carousel dots', href: '/components/carousel-dots/', sections: componentSections },
     ],
   },
   {

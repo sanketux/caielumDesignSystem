@@ -6,6 +6,7 @@ export * from './Badge';
 export * from './Breadcrumb';
 export * from './BottomSheet';
 export * from './Button';
+export * from './CarouselDots';
 export * from './CaielumIcons';
 export * from './Checkbox';
 export * from './Chip';
