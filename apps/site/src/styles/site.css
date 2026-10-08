@@ -196,6 +196,13 @@ a {
 .topbar-end a:hover {
   color: var(--site-text);
 }
+.nav-scrim {
+  display: none;
+}
+.menu-btn[aria-expanded='true'] .menu-icon--open,
+.menu-btn:not([aria-expanded='true']) .menu-icon--close {
+  display: none;
+}
 .menu-btn {
   display: none;
   width: 38px;
@@ -662,12 +669,30 @@ a {
     height: auto;
     background: #fff;
     border-right: 1px solid var(--site-line);
+    /* The desktop rule's align-self: start would shrink a fixed box to its content and pin it
+       over the top bar. Stretch it between the top bar and the bottom of the screen instead. */
+    align-self: stretch;
+    visibility: hidden;
     transform: translateX(-100%);
-    transition: transform 200ms ease;
+    transition:
+      transform 200ms ease,
+      visibility 0s linear 200ms;
   }
   body.nav-open .sidebar {
+    visibility: visible;
     transform: none;
     box-shadow: var(--cai-elevation-3);
+    transition: transform 200ms ease;
+  }
+  body.nav-open {
+    overflow: hidden;
+  }
+  body.nav-open .nav-scrim {
+    display: block;
+    position: fixed;
+    inset: var(--site-topbar) 0 0 0;
+    z-index: 25;
+    background: var(--cai-color-scrim);
   }
   .menu-btn {
     display: inline-grid;
@@ -706,6 +731,7 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .nav-toggle svg,
   .sidebar,
+  body.nav-open .sidebar,
   .card-link {
     transition: none;
   }
