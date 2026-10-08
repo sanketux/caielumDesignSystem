@@ -14,10 +14,11 @@
   "dependencies": {
     "@astrojs/mdx": "^8.0.2",
     "@astrojs/react": "^7.0.0",
+    "@phosphor-icons/core": "^2.1.1",
     "@sanketux/react": "workspace:*",
     "@sanketux/tokens": "workspace:*",
     "@sanketux/web": "workspace:*",
-    "@phosphor-icons/core": "^2.1.1",
+    "@vercel/analytics": "^2.0.1",
     "astro": "^7.3.5",
     "prismjs": "^1.30.0",
     "react": "^19.3.0",
